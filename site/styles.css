@@ -633,7 +633,9 @@ footer.site-footer {
 }
 
 .sev-pill.is-zero {
-  opacity: 0.55;
+  color: #4b5563;
+  background: #f3f4f6;
+  border-color: #d1d5db;
 }
 
 .finding-group {

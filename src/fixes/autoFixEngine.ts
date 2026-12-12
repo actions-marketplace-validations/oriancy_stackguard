@@ -481,7 +481,7 @@ function isSensitiveHostPath(hostPath: string): boolean {
 function autoFixDockerCompose(content: string): { fixed: string; changes: AutoFixChange[] } {
   const changes: AutoFixChange[] = [];
   const doc = parseDocument(content);
-  if (!doc.contents || !isMap(doc.contents)) return { fixed: content, changes };
+  if (doc.errors.length > 0 || !doc.contents || !isMap(doc.contents)) return { fixed: content, changes };
 
   const servicesNode = doc.get("services", true);
   if (!servicesNode || !isMap(servicesNode)) return { fixed: content, changes };
@@ -929,7 +929,7 @@ function autoFixCaddy(content: string): { fixed: string; changes: AutoFixChange[
 function autoFixTraefik(content: string): { fixed: string; changes: AutoFixChange[] } {
   const changes: AutoFixChange[] = [];
   const doc = parseDocument(content);
-  if (!doc.contents || !isMap(doc.contents)) return { fixed: content, changes };
+  if (doc.errors.length > 0 || !doc.contents || !isMap(doc.contents)) return { fixed: content, changes };
 
   const api = doc.get("api", true);
   if (api && isMap(api) && api.get("insecure") === true) {

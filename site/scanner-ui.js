@@ -416,6 +416,7 @@
     proPreviewEl.appendChild(tabs);
 
     var pre = el("pre", "pro-preview-code", sliced.previewText);
+    pre.tabIndex = 0;
     pre.setAttribute("data-testid", "pro-preview-code");
     proPreviewEl.appendChild(pre);
 
@@ -672,6 +673,7 @@
 
         if (f.snippet) {
           var snip = el("pre", "finding-snippet");
+          snip.tabIndex = 0;
           snip.textContent = "Line " + f.line + " | " + f.snippet;
           card.appendChild(snip);
         }

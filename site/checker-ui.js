@@ -599,6 +599,7 @@
         var snippet = extractLineSnippet(rawSource, f.line);
         if (snippet) {
           var pre = el("pre", "finding-snippet");
+          pre.tabIndex = 0;
           pre.textContent = "L" + f.line + " | " + snippet;
           card.appendChild(pre);
         }

@@ -107,6 +107,9 @@ export default {
     }
     const cc = cacheControlFor(url.pathname);
     if (cc) headers.set("Cache-Control", cc);
+    if (url.pathname === "/checker.html" || url.pathname === "/checker") {
+      return new Response(resp.body, { status: resp.status, statusText: resp.statusText, headers });
+    }
     return withBeacon(resp, headers);
   },
 };
