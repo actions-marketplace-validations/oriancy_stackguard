@@ -1,46 +1,62 @@
 # Oriancy AI Search & Crawler Policy (Content Signals + Explicit Search Bots)
+# RFC 9309: explicit User-agent groups do NOT inherit from `User-agent: *`,
+# so /go/ checkout redirects are disallowed in every group below.
 User-agent: *
 Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Allow: /
+Disallow: /go/
 
 User-agent: Googlebot
 Allow: /
+Disallow: /go/
 
 User-agent: Google-Extended
 Allow: /
+Disallow: /go/
 
 User-agent: GPTBot
 Allow: /
+Disallow: /go/
 
 User-agent: OAI-SearchBot
 Allow: /
+Disallow: /go/
 
 User-agent: ChatGPT-User
 Allow: /
+Disallow: /go/
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /go/
 
 User-agent: Perplexity-User
 Allow: /
+Disallow: /go/
 
 User-agent: ClaudeBot
 Allow: /
+Disallow: /go/
 
 User-agent: Claude-SearchBot
 Allow: /
+Disallow: /go/
 
 User-agent: Claude-User
 Allow: /
+Disallow: /go/
 
 User-agent: Applebot
 Allow: /
+Disallow: /go/
 
 User-agent: Applebot-Extended
 Allow: /
+Disallow: /go/
 
 User-agent: Bingbot
 Allow: /
+Disallow: /go/
 
 # LLM Documentation Index
 # https://stackguard.oriancy.com/llms.txt

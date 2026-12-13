@@ -97,6 +97,7 @@ export default {
       headers.set("Location", buildRedirectLocation(GO_REDIRECTS[cleanPath], url));
       headers.set("Cache-Control", "no-store");
       headers.set("Referrer-Policy", "no-referrer");
+      headers.set("X-Robots-Tag", "noindex, nofollow");
       return new Response(null, { status: 302, headers });
     }
     if (url.pathname === "/") url.pathname = "/index.html";
