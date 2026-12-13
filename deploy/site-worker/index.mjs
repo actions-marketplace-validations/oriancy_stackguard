@@ -30,6 +30,7 @@ const EMAIL_RE = /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]{1,64}@[a-z0-9](?:[a-z0-9-]{0,61}
 const TRACKING_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content"];
 const TRACKING_VALUE_RE = /^[a-zA-Z0-9._-]{1,64}$/;
 const DISCOUNT_CODE_RE = /^[A-Za-z0-9_-]{2,32}$/;
+const POLAR_BOT_UA_RE = /\b(?:GPTBot|ClaudeBot|Claude-SearchBot|OAI-SearchBot|PerplexityBot|Bytespider|AhrefsBot|SemrushBot|MJ12bot|DotBot|PetalBot|Baiduspider|YandexBot|Sogou|DataForSeoBot|CCBot|Amazonbot|Meta-ExternalAgent|Scrapy|Barkrowler|BLEXBot|HeadlessChrome|Googlebot|Bingbot|Applebot)\b/i;
 
 function isPolarHost(hostname) {
   return hostname === "buy.polar.sh" || hostname === "polar.sh";
@@ -97,10 +98,15 @@ export default {
     const cleanPath = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, "") : url.pathname;
     if (Object.prototype.hasOwnProperty.call(GO_REDIRECTS, cleanPath)) {
       const headers = new Headers(SECURITY_HEADERS);
-      headers.set("Location", buildRedirectLocation(GO_REDIRECTS[cleanPath], url));
       headers.set("Cache-Control", "no-store");
       headers.set("Referrer-Policy", "no-referrer");
       headers.set("X-Robots-Tag", "noindex, nofollow");
+      const targetUrl = new URL(GO_REDIRECTS[cleanPath]);
+      const ua = request.headers.get("user-agent") || "";
+      if (isPolarHost(targetUrl.hostname) && request.method === "GET" && POLAR_BOT_UA_RE.test(ua)) {
+        return new Response(null, { status: 403, headers });
+      }
+      headers.set("Location", buildRedirectLocation(GO_REDIRECTS[cleanPath], url));
       return new Response(null, { status: 302, headers });
     }
     if (url.pathname === "/") url.pathname = "/index.html";
