@@ -3,14 +3,14 @@
   "use strict";
 
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-  const QUARTET_SOLO_URL = "https://buy.polar.sh/polar_cl_xiP6MgTNEa7FvtiUf53Vh8FB3UvMM1QYjR0mH0VbT6Y?discount_code=FOUNDING";
-  const QUARTET_TEAM_URL = "https://buy.polar.sh/polar_cl_hnJpkutnVnBghDVEi8mMHl9kWItLkTCf6kN440UiWh1";
+  const QUARTET_SOLO_URL = "/go/quartet";
+  const QUARTET_TEAM_URL = "/go/quartet-team";
 
   const PACKS = {
     stackguard: {
       title: "MCP, n8n & Docker Security Checklist (.md)",
       filename: "stackguard-mcp-security-checklist-2026.md",
-      polarUrl: "https://buy.polar.sh/polar_cl_J6TytmtWdq3JO9G8bSFp3F1WDjXFwAsrcxGHB3FglYe",
+      polarUrl: "/go/solo",
       polarLabel: "Unlock StackGuard Pro Solo — $29",
       secondaryUrl: QUARTET_SOLO_URL,
       secondaryLabel: "All 4 DevSecOps Tools (Quartet Solo) — $111.20 Founding (-20%)",
@@ -54,7 +54,7 @@
     runnerproof: {
       title: "GitHub Actions Supply-Chain Hardening Checklist (.md)",
       filename: "runnerproof-gha-hardening-checklist-2026.md",
-      polarUrl: "https://buy.polar.sh/polar_cl_R1Dv8vy1a8cYwpaF0p3oyocRHiqEk0jpfm6Cu1Jpv4n",
+      polarUrl: "/go/runnerproof",
       polarLabel: "Unlock RunnerProof Pro Solo — $49",
       secondaryUrl: QUARTET_SOLO_URL,
       secondaryLabel: "All 4 DevSecOps Tools (Quartet Solo) — $111.20 Founding (-20%)",
@@ -92,7 +92,7 @@
     leastproof: {
       title: "AWS IAM & Terraform Zero-Trust Checklist (.md)",
       filename: "leastproof-iam-zero-trust-checklist-2026.md",
-      polarUrl: "https://buy.polar.sh/polar_cl_aVvSk09UTJUH7xuHK78XNv6En7Li6XFvjGvg92V2XPQ",
+      polarUrl: "/go/leastproof",
       polarLabel: "Unlock LeastProof Pro Solo — $49",
       secondaryUrl: QUARTET_SOLO_URL,
       secondaryLabel: "All 4 DevSecOps Tools (Quartet Solo) — $111.20 Founding (-20%)",
@@ -128,7 +128,7 @@
     complyproof: {
       title: "EU AI Act & DORA / NIS2 Readiness Checklist (.md)",
       filename: "complyproof-dora-nis2-readiness-checklist-2026.md",
-      polarUrl: "https://buy.polar.sh/polar_cl_kaCzarfNUC0jcV74WCv0HUxutN3KXU90pgFLd2Qun1S",
+      polarUrl: "/go/complyproof",
       polarLabel: "Unlock ComplyProof Pro Solo — $59",
       secondaryUrl: QUARTET_SOLO_URL,
       secondaryLabel: "All 4 DevSecOps Tools (Quartet Solo) — $111.20 Founding (-20%)",
@@ -234,6 +234,9 @@
     u.searchParams.set("utm_source", "waitlist_unlock");
     u.searchParams.set("utm_medium", product || "oriancy");
     u.searchParams.set("utm_campaign", source || "web");
+    if (u.pathname.startsWith("/go/")) {
+      return `${u.pathname}${u.search}${u.hash}`;
+    }
     return u.toString();
   }
 

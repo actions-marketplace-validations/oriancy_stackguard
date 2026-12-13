@@ -20,13 +20,18 @@
     try {
       var base = (window.location && window.location.origin) || "https://stackguard.oriancy.com";
       var parsed = new URL(href, base);
-      if (parsed.hostname !== "buy.polar.sh" && parsed.hostname !== "polar.sh") {
+      var isGoCheckout = parsed.pathname.indexOf("/go/") === 0;
+      var isPolar = parsed.hostname === "buy.polar.sh" || parsed.hostname === "polar.sh";
+      if (!isGoCheckout && !isPolar) {
         return href;
       }
       if (!parsed.searchParams.has("discount_code")) {
         parsed.searchParams.set("discount_code", code);
       }
-      return parsed.toString();
+      if (isPolar) {
+        return parsed.toString();
+      }
+      return parsed.pathname + parsed.search + parsed.hash;
     } catch (_) {
       return href;
     }
@@ -35,7 +40,7 @@
   function propagateDiscountCodeToPolarLinks(code) {
     if (!code || typeof document === "undefined") return 0;
     var updatedCount = 0;
-    var links = document.querySelectorAll('a[href*="polar.sh"]');
+    var links = document.querySelectorAll('a[href^="/go/"], a[href*="polar.sh"]');
     for (var i = 0; i < links.length; i++) {
       var current = links[i].getAttribute("href");
       var next = appendDiscountCode(current, code);
@@ -262,8 +267,8 @@
   }
 
   var PREVIEW_LINE_LIMIT = 3;
-  var POLAR_SOLO_URL = "https://buy.polar.sh/polar_cl_J6TytmtWdq3JO9G8bSFp3F1WDjXFwAsrcxGHB3FglYe";
-  var POLAR_TEAM_URL = "https://buy.polar.sh/polar_cl_ZWxJuhHR2xyzovQIGU9TqwcuymtwDGlgdkMIv14TOuF?discount_code=FOUNDING";
+  var POLAR_SOLO_URL = "/go/solo";
+  var POLAR_TEAM_URL = "/go/team";
 
   function slicePreviewLines(fullText, maxLines) {
     var allLines = String(fullText || "").split("\n");

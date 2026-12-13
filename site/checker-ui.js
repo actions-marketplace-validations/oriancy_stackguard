@@ -131,15 +131,17 @@
       var params = new URLSearchParams(window.location.search || "");
       var code = (params.get("discount_code") || "").trim();
       if (!code || !DISCOUNT_CODE_RE.test(code)) return;
-      var links = document.querySelectorAll('a[href*="polar.sh"]');
+      var links = document.querySelectorAll('a[href^="/go/"], a[href*="polar.sh"]');
       for (var i = 0; i < links.length; i++) {
         var href = links[i].getAttribute("href");
         if (!href) continue;
         var parsed = new URL(href, window.location.origin);
-        if (parsed.hostname !== "buy.polar.sh" && parsed.hostname !== "polar.sh") continue;
+        var isGoCheckout = parsed.pathname.indexOf("/go/") === 0;
+        var isPolar = parsed.hostname === "buy.polar.sh" || parsed.hostname === "polar.sh";
+        if (!isGoCheckout && !isPolar) continue;
         if (!parsed.searchParams.has("discount_code")) {
           parsed.searchParams.set("discount_code", code);
-          links[i].setAttribute("href", parsed.toString());
+          links[i].setAttribute("href", isPolar ? parsed.toString() : parsed.pathname + parsed.search + parsed.hash);
         }
       }
     } catch (_) {

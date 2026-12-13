@@ -6,8 +6,10 @@ import vm from "node:vm";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const SITE_DIR = path.join(ROOT, "site");
-const POLAR_SOLO = "https://buy.polar.sh/polar_cl_J6TytmtWdq3JO9G8bSFp3F1WDjXFwAsrcxGHB3FglYe";
-const POLAR_TEAM = "https://buy.polar.sh/polar_cl_ZWxJuhHR2xyzovQIGU9TqwcuymtwDGlgdkMIv14TOuF";
+const POLAR_SOLO = "/go/solo";
+const POLAR_TEAM = "/go/team";
+const POLAR_SOLO_ABS = "https://stackguard.oriancy.com/go/solo";
+const POLAR_TEAM_ABS = "https://stackguard.oriancy.com/go/team";
 
 function loadScannerApi() {
   const code = fs.readFileSync(path.join(SITE_DIR, "scanner-bundle.js"), "utf8");
@@ -40,8 +42,8 @@ function assertDedicatedScannerPage({ file, canonical, category, expectedCount, 
     html.includes('href="https://github.com/oriancy/stackguard/releases/latest"'),
     `${file} must link to GitHub latest .vsix release`,
   );
-  assert.ok(html.includes(POLAR_SOLO), `${file} must include Polar Solo $29 link`);
-  assert.ok(html.includes(POLAR_TEAM), `${file} must include Polar Team $49 link`);
+  assert.ok(html.includes(`href="${POLAR_SOLO}"`), `${file} must include Polar Solo $29 link via /go/solo`);
+  assert.ok(html.includes(`href="${POLAR_TEAM}"`), `${file} must include Polar Team $49 link via /go/team`);
   assert.ok(html.includes('<script defer src="/scanner-bundle.js"></script>'), `${file} must load scanner-bundle.js`);
   assert.ok(html.includes('<script defer src="/scanner-ui.js"></script>'), `${file} must load scanner-ui.js`);
 
@@ -196,8 +198,9 @@ test("site/llms.txt documents all 74 exact rules (18 MCP, 22 n8n, 18 Docker, 16 
     "https://stackguard.oriancy.com/caddy-traefik-hardening.html",
     "https://github.com/oriancy/stackguard/releases/latest",
     "https://open-vsx.org/extension/oriancy/stackguard",
-    POLAR_SOLO,
-    POLAR_TEAM,
+    POLAR_SOLO_ABS,
+    POLAR_TEAM_ABS,
+    "https://stackguard.oriancy.com/go/quartet",
     "$29",
     "$49",
   ]) {
@@ -226,8 +229,8 @@ test("site/llms.txt documents all 74 exact rules (18 MCP, 22 n8n, 18 Docker, 16 
 });
 
 test("Wave 4 remediation guide pages have TechArticle + FAQPage JSON-LD, Polar/Quartet CTAs, embedded scanners, sitemap, llms.txt & index links", () => {
-  const QUARTET_SOLO = "https://buy.polar.sh/polar_cl_xiP6MgTNEa7FvtiUf53Vh8FB3UvMM1QYjR0mH0VbT6Y";
-  const QUARTET_TEAM = "https://buy.polar.sh/polar_cl_hnJpkutnVnBghDVEi8mMHl9kWItLkTCf6kN440UiWh1";
+  const QUARTET_SOLO = "/go/quartet";
+  const QUARTET_TEAM = "/go/quartet-team";
   const guides = [
     {
       file: "fix-mcp-json-hardcoded-secrets.html",
@@ -267,10 +270,10 @@ test("Wave 4 remediation guide pages have TechArticle + FAQPage JSON-LD, Polar/Q
     assert.ok(html.includes(`data-default-mode="${g.defaultMode}"`), `${g.file} missing default mode`);
     assert.ok(html.includes('data-cta="free-scan"'), `${g.file} missing free-scan hero CTA`);
     assert.ok(html.includes('data-cta="paid-pro"'), `${g.file} missing paid-pro hero CTA`);
-    assert.ok(html.includes(POLAR_SOLO), `${g.file} missing Polar Solo $29 link`);
-    assert.ok(html.includes(POLAR_TEAM), `${g.file} missing Polar Team $49 link`);
-    assert.ok(html.includes(QUARTET_SOLO), `${g.file} missing Quartet Solo $139 link`);
-    assert.ok(html.includes(QUARTET_TEAM), `${g.file} missing Quartet Team $249 link`);
+    assert.ok(html.includes(`href="${POLAR_SOLO}"`), `${g.file} missing Polar Solo $29 link via /go/solo`);
+    assert.ok(html.includes(`href="${POLAR_TEAM}"`), `${g.file} missing Polar Team $49 link via /go/team`);
+    assert.ok(html.includes(`href="${QUARTET_SOLO}"`), `${g.file} missing Quartet Solo $139 link via /go/quartet`);
+    assert.ok(html.includes(`href="${QUARTET_TEAM}"`), `${g.file} missing Quartet Team $249 link via /go/quartet-team`);
     assert.ok(html.includes('<script defer src="/scanner-bundle.js"></script>'), `${g.file} missing scanner-bundle.js`);
     assert.ok(html.includes('<script defer src="/scanner-ui.js"></script>'), `${g.file} missing scanner-ui.js`);
     assert.ok(html.includes("diff-head-bad") && html.includes("diff-head-good"), `${g.file} missing vulnerable vs fixed diff`);
@@ -310,8 +313,8 @@ test("BOFU /vs/* and /guides/* pages have TechArticle + FAQPage JSON-LD, exact c
     const canonical = `https://stackguard.oriancy.com/${page.rel}`;
     assert.ok(html.includes(`<link rel="canonical" href="${canonical}" />`), `${page.rel} canonical mismatch`);
     assert.ok(html.includes("npx @oriancy/stackguard@0.3.3"), `${page.rel} missing npx @oriancy/stackguard@0.3.3 snippet`);
-    assert.ok(html.includes(POLAR_SOLO), `${page.rel} missing Polar Solo link`);
-    assert.ok(html.includes(POLAR_TEAM), `${page.rel} missing Polar Team link`);
+    assert.ok(html.includes(`href="${POLAR_SOLO}"`), `${page.rel} missing Polar Solo link via /go/solo`);
+    assert.ok(html.includes(`href="${POLAR_TEAM}"`), `${page.rel} missing Polar Team link via /go/team`);
     assert.ok(html.includes('content="https://stackguard.oriancy.com/og.png"'), `${page.rel} missing og:image`);
     for (const r of page.rules) {
       assert.ok(html.includes(r), `${page.rel} missing verified rule ${r}`);

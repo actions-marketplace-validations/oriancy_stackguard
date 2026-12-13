@@ -23,8 +23,8 @@ test("StackGuard index.html includes 20s ungated demo, Trust Block Option B, and
   assert.ok(demoHtml.includes('id="sg-demo-replay"'), "#demo must include Replay button");
   assert.ok(demoHtml.includes('href="#scanner"'), "#demo must link to #scanner");
   assert.ok(
-    demoHtml.includes("https://buy.polar.sh/polar_cl_J6TytmtWdq3JO9G8bSFp3F1WDjXFwAsrcxGHB3FglYe"),
-    "#demo must link to Polar Pro Solo ($29)",
+    demoHtml.includes('href="/go/solo"'),
+    "#demo must link to Polar Pro Solo ($29) via /go/solo",
   );
 
   const trustMatch = html.match(/<section class="trust-block-b"[\s\S]*?<\/section>/);
@@ -46,16 +46,16 @@ test("StackGuard index.html includes 20s ungated demo, Trust Block Option B, and
   assert.ok(sampleHtml.includes('id="sa-panel-sarif"'), "#sample-audit must include SARIF 2.1.0 panel");
   assert.ok(sampleHtml.includes('id="sa-panel-plan"'), "#sample-audit must include Executive Fix Plan panel");
   assert.ok(
-    html.includes("https://buy.polar.sh/polar_cl_ZWxJuhHR2xyzovQIGU9TqwcuymtwDGlgdkMIv14TOuF?discount_code=FOUNDING"),
-    "Team checkout must auto-propagate ?discount_code=FOUNDING",
+    html.includes('href="/go/team"'),
+    "Team checkout must route via /go/team (worker injects ?discount_code=FOUNDING)",
   );
   assert.ok(
-    html.includes("https://buy.polar.sh/polar_cl_xiP6MgTNEa7FvtiUf53Vh8FB3UvMM1QYjR0mH0VbT6Y?discount_code=FOUNDING"),
-    "Quartet Solo checkout must auto-propagate ?discount_code=FOUNDING",
+    html.includes('href="/go/quartet"'),
+    "Quartet Solo checkout must route via /go/quartet (worker injects ?discount_code=FOUNDING)",
   );
 });
 
-test("StackGuard scanner-ui.js propagates validated ?discount_code=FOUNDING strictly to Polar checkout links", () => {
+test("StackGuard scanner-ui.js propagates validated ?discount_code=FOUNDING strictly to /go/* and Polar checkout links", () => {
   const code = fs.readFileSync(path.join(SITE_DIR, "scanner-ui.js"), "utf8");
   const fakeLinks = [
     {
@@ -73,6 +73,16 @@ test("StackGuard scanner-ui.js propagates validated ?discount_code=FOUNDING stri
       getAttribute(k) { return k === "href" ? this.href : null; },
       setAttribute(k, v) { if (k === "href") this.href = v; },
     },
+    {
+      href: "/go/solo",
+      getAttribute(k) { return k === "href" ? this.href : null; },
+      setAttribute(k, v) { if (k === "href") this.href = v; },
+    },
+    {
+      href: "/go/team?utm_source=cursor",
+      getAttribute(k) { return k === "href" ? this.href : null; },
+      setAttribute(k, v) { if (k === "href") this.href = v; },
+    },
   ];
 
   const sandbox = {
@@ -84,7 +94,8 @@ test("StackGuard scanner-ui.js propagates validated ?discount_code=FOUNDING stri
     location: { origin: "https://stackguard.oriancy.com", search: "?discount_code=FOUNDING" },
     document: {
       getElementById: () => null,
-      querySelectorAll: (sel) => (sel === 'a[href*="polar.sh"]' ? fakeLinks : []),
+      querySelectorAll: (sel) =>
+        sel === 'a[href^="/go/"], a[href*="polar.sh"]' || sel === 'a[href*="polar.sh"]' ? fakeLinks : [],
     },
   };
   sandbox.window = sandbox;
@@ -110,6 +121,16 @@ test("StackGuard scanner-ui.js propagates validated ?discount_code=FOUNDING stri
     fakeLinks[2].href,
     "https://github.com/oriancy/stackguard",
     "Non-Polar links must never be rewritten",
+  );
+  assert.equal(
+    fakeLinks[3].href,
+    "/go/solo?discount_code=FOUNDING",
+    "/go/* links must stay relative while gaining the discount code",
+  );
+  assert.equal(
+    fakeLinks[4].href,
+    "/go/team?utm_source=cursor&discount_code=FOUNDING",
+    "/go/* links must keep existing params and stay relative",
   );
 });
 

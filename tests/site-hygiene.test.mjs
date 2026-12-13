@@ -173,3 +173,79 @@ test("site-worker /go/* 302 responses carry X-Robots-Tag: noindex, nofollow and 
   const location = new URL(resp.headers.get("Location"));
   assert.equal(location.hostname, "buy.polar.sh");
 });
+
+test("site/ carries zero direct buy.polar.sh checkout links outside _headers CSP and JS domain guards, and every /go/* path resolves to a live 302", async () => {
+  const { default: worker } = await import("../deploy/site-worker/index.mjs");
+  const env = { ASSETS: { fetch: async () => new Response("ok") } };
+
+  // 1. Class-wide non-regression: no direct Polar checkout URL anywhere in site/
+  //    except the _headers CSP form-action allowlist and the JS hostname parsing guards.
+  const ALLOWED_FILES = new Set(["_headers", "checker-ui.js", "scanner-ui.js"]);
+  for (const file of listSiteTextFiles(SITE_DIR)) {
+    const rel = path.relative(SITE_DIR, file);
+    if (ALLOWED_FILES.has(rel)) continue;
+    const content = fs.readFileSync(file, "utf8");
+    assert.ok(
+      !content.includes("https://buy.polar.sh"),
+      `${rel} must route Polar checkouts via /go/* redirects (zero direct buy.polar.sh links for bots to follow)`,
+    );
+  }
+
+  // 2. The two allowed locations stay intentional: CSP form-action target + JS domain guards only.
+  const headers = fs.readFileSync(path.join(SITE_DIR, "_headers"), "utf8");
+  assert.match(
+    headers,
+    /form-action[^\n]*https:\/\/buy\.polar\.sh/,
+    "_headers CSP form-action must keep the Polar checkout as the only allowed buy.polar.sh reference",
+  );
+  for (const jsFile of ["checker-ui.js", "scanner-ui.js"]) {
+    const content = fs.readFileSync(path.join(SITE_DIR, jsFile), "utf8");
+    assert.doesNotMatch(
+      content,
+      /https:\/\/buy\.polar\.sh\/polar_cl_/,
+      `${jsFile} must only keep buy.polar.sh as a hostname parsing guard, never a direct checkout URL`,
+    );
+    assert.ok(
+      content.includes('"/go/"'),
+      `${jsFile} must recognize and enrich relative /go/* checkout links`,
+    );
+  }
+
+  // 3. Zero dead links: every /go/* path referenced across site/ must 302 through the worker.
+  const goPaths = new Set();
+  for (const file of listSiteTextFiles(SITE_DIR)) {
+    const content = fs.readFileSync(file, "utf8");
+    for (const match of content.matchAll(/\/go\/[a-z0-9-]+/g)) {
+      goPaths.add(match[0]);
+    }
+  }
+  assert.ok(goPaths.size >= 8, `site/ must reference at least 8 distinct /go/* paths, got ${goPaths.size}`);
+  for (const required of ["/go/solo", "/go/team", "/go/quartet", "/go/quartet-team"]) {
+    assert.ok(goPaths.has(required), `site/ must reference ${required}`);
+  }
+  for (const go of goPaths) {
+    const resp = await worker.fetch(new Request(`https://stackguard.oriancy.com${go}`), env);
+    assert.equal(resp.status, 302, `/go path ${go} must be a live worker 302 redirect, not a dead link`);
+    assert.equal(resp.headers.get("X-Robots-Tag"), "noindex, nofollow");
+    assert.equal(resp.headers.get("Cache-Control"), "no-store");
+  }
+
+  // 4. waitlist.js unlock packs must hit live /go/* redirects (incl. legacy checkout IDs).
+  const waitlist = fs.readFileSync(path.join(SITE_DIR, "waitlist.js"), "utf8");
+  for (const required of ["/go/runnerproof", "/go/leastproof", "/go/complyproof"]) {
+    assert.ok(waitlist.includes(`"${required}"`), `waitlist.js must route ${required} through the worker`);
+    const resp = await worker.fetch(new Request(`https://stackguard.oriancy.com${required}`), env);
+    assert.equal(resp.status, 302, `${required} must be a live worker 302 redirect`);
+    assert.equal(new URL(resp.headers.get("Location")).hostname, "buy.polar.sh");
+  }
+
+  // 5. llms.txt / llms-full.txt must expose crawlable absolute /go/* URLs, never buy.polar.sh.
+  for (const llmsFile of ["llms.txt", "llms-full.txt"]) {
+    const llms = fs.readFileSync(path.join(SITE_DIR, llmsFile), "utf8");
+    assert.ok(
+      llms.includes("https://stackguard.oriancy.com/go/team"),
+      `${llmsFile} must document the absolute /go/team checkout URL`,
+    );
+    assert.ok(!llms.includes("buy.polar.sh"), `${llmsFile} must not leak direct Polar checkout URLs`);
+  }
+});

@@ -89,12 +89,15 @@ test.describe("StackGuard Web Real Browser E2E (CSP + Mobile 390px + Axe + 0-Egr
         - link /Team \\$39\\.20/
     `);
 
-    // Verify FOUNDING discount code propagated to Polar checkout links
-    const polarHrefs = await page.locator('a[href*="buy.polar.sh"]').evaluateAll((els) => els.map((e) => e.getAttribute("href")));
-    expect(polarHrefs.length).toBeGreaterThanOrEqual(2);
-    for (const href of polarHrefs) {
-      expect(href, `Polar link missing discount_code=FOUNDING: ${href}`).toContain("discount_code=FOUNDING");
+    // Verify FOUNDING discount code propagated to /go/* checkout redirect links
+    const goHrefs = await page.locator('a[href^="/go/"]').evaluateAll((els) => els.map((e) => e.getAttribute("href")));
+    expect(goHrefs.length).toBeGreaterThanOrEqual(2);
+    for (const href of goHrefs) {
+      expect(href, `/go/* link missing discount_code=FOUNDING: ${href}`).toContain("discount_code=FOUNDING");
+      expect(href, `/go/* link must stay relative: ${href}`).toMatch(/^\/go\//);
     }
+    const directPolar = await page.locator('a[href*="buy.polar.sh"]').count();
+    expect(directPolar).toBe(0);
 
     // Verify interactive demo samples on landing page actually work in DOM
     const mcpSampleBtn = page.locator('[data-sample="mcp"]').first();

@@ -6,8 +6,10 @@ import vm from "node:vm";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const SITE_DIR = path.join(ROOT, "site");
-const POLAR_SOLO = "https://buy.polar.sh/polar_cl_J6TytmtWdq3JO9G8bSFp3F1WDjXFwAsrcxGHB3FglYe";
-const POLAR_TEAM = "https://buy.polar.sh/polar_cl_ZWxJuhHR2xyzovQIGU9TqwcuymtwDGlgdkMIv14TOuF";
+const POLAR_SOLO = "/go/solo";
+const POLAR_TEAM = "/go/team";
+const POLAR_SOLO_ABS = "https://stackguard.oriancy.com/go/solo";
+const POLAR_TEAM_ABS = "https://stackguard.oriancy.com/go/team";
 
 const EXPECTED_RULE_IDS = [
   "MCP001",
@@ -65,8 +67,11 @@ test("checker.html has valid SEO metadata, WebApplication + FAQPage JSON-LD, CSP
   assert.ok(html.includes('<script defer src="/checker-ui.js"></script>'));
   assert.ok(html.includes("npx @oriancy/stackguard@0.3.3"));
   assert.ok(html.includes("uses: oriancy/stackguard@v0.3.3"));
-  assert.ok(html.includes(POLAR_SOLO));
-  assert.ok(html.includes(POLAR_TEAM));
+  assert.ok(html.includes(`href="${POLAR_SOLO}"`), "checker.html Solo CTA must route via /go/solo");
+  assert.ok(html.includes(`href="${POLAR_TEAM}"`), "checker.html Team CTA must route via /go/team");
+  assert.ok(html.includes(POLAR_SOLO_ABS), "checker.html JSON-LD offer url must be the absolute /go/solo URL");
+  assert.ok(html.includes(POLAR_TEAM_ABS), "checker.html JSON-LD offer url must be the absolute /go/team URL");
+  assert.ok(!html.includes("https://buy.polar.sh"), "checker.html must not expose direct Polar checkout links");
 
   // 3 one-click preset buttons
   assert.ok(html.includes('data-checker-sample="vulnMcp"'));

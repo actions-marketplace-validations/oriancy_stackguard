@@ -151,8 +151,9 @@ test("Site SEO metadata, JSON-LD, robots.txt, sitemap.xml & Show HN title length
   assert.match(html, /name="twitter:card"/);
   assert.match(html, /"@type":\s*"SoftwareApplication"/);
   assert.match(html, /"@type":\s*"FAQPage"/);
-  assert.ok(html.includes("https://buy.polar.sh/polar_cl_J6TytmtWdq3JO9G8bSFp3F1WDjXFwAsrcxGHB3FglYe"));
-  assert.ok(html.includes("https://buy.polar.sh/polar_cl_ZWxJuhHR2xyzovQIGU9TqwcuymtwDGlgdkMIv14TOuF"));
+  assert.ok(html.includes('href="/go/solo"'), "index.html Solo CTA must route via /go/solo");
+  assert.ok(html.includes('href="/go/team"'), "index.html Team CTA must route via /go/team");
+  assert.ok(!html.includes("https://buy.polar.sh"), "index.html must not expose direct Polar checkout links");
 
   assert.match(robots, /Sitemap:\s*https:\/\/stackguard\.oriancy\.com\/sitemap\.xml/);
   assert.match(sitemap, /https:\/\/stackguard\.oriancy\.com\//);

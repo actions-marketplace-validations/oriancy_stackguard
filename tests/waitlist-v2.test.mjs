@@ -27,7 +27,10 @@ test("waitlist.js v2 unlocks stackguard-mcp-security-checklist-2026.md via Blob 
   assert.equal(pack.filename, "stackguard-mcp-security-checklist-2026.md");
 
   const polarUrl = api.buildPolarPrefillUrl(pack.polarUrl, "dev@acme.io", "stackguard", "stackguard-home");
-  assert.ok(polarUrl.startsWith("https://buy.polar.sh/polar_cl_J6TytmtWdq3JO9G8bSFp3F1WDjXFwAsrcxGHB3FglYe"));
+  assert.ok(
+    polarUrl.startsWith("/go/solo?"),
+    "Polar prefill must route via the relative /go/solo checkout redirect",
+  );
   assert.ok(polarUrl.includes("customer_email=dev%40acme.io"));
 
   const payload = api.buildChecklistPayload(pack, "dev@acme.io");
