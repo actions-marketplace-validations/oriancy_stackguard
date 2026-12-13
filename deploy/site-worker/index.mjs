@@ -79,7 +79,10 @@ function cacheControlFor(pathname) {
   return null;
 }
 
-const CF_BEACON = '<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\'{"token":"4e2fe4a50f3c48669179b553328a9cf2"}\'></script>';
+// Cloudflare Web Analytics manual setup snippet (canonical type="module" format, T-09a).
+// Must stay in sync with the site's Web Analytics manual snippet; the zone's Web Analytics
+// site (auto_install=false, manual setup) accepts this snippet's POSTs to cloudflareinsights.com.
+const CF_BEACON = '<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\'{"token":"4e2fe4a50f3c48669179b553328a9cf2"}\'></script>';
 async function withBeacon(resp, headers) {
   if (!(headers.get("content-type") || "").toLowerCase().includes("text/html")) {
     return new Response(resp.body, { status: resp.status, statusText: resp.statusText, headers });
