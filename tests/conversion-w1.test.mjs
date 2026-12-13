@@ -36,7 +36,7 @@ test("StackGuard index.html includes 20s ungated demo, Trust Block Option B, and
   assert.ok(trustHtml.includes("0 Network Calls"), "trust block must state 0 Network Calls");
   assert.ok(trustHtml.includes("Polar.sh Merchant of Record"), "trust block must state Polar.sh MoR");
   assert.ok(trustHtml.includes("14-day refund"), "trust block must state 14-day refund");
-  assert.ok(trustHtml.includes("450+"), "trust block must include verified 450+ Open VSX installs");
+  assert.ok(trustHtml.includes("550+"), "trust block must include verified 550+ Open VSX installs (566 on Open VSX API, 2026-12-13)");
   assert.ok(!trustHtml.includes("<img"), "Option B trust block must contain 0 personal photos");
 
   const sampleMatch = html.match(/<section id="sample-audit"[\s\S]*?<\/section>/);
