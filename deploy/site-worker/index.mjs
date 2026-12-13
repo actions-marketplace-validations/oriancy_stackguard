@@ -101,9 +101,8 @@ export default {
       headers.set("Cache-Control", "no-store");
       headers.set("Referrer-Policy", "no-referrer");
       headers.set("X-Robots-Tag", "noindex, nofollow");
-      const targetUrl = new URL(GO_REDIRECTS[cleanPath]);
       const ua = request.headers.get("user-agent") || "";
-      if (isPolarHost(targetUrl.hostname) && request.method === "GET" && POLAR_BOT_UA_RE.test(ua)) {
+      if ((request.method === "GET" || request.method === "HEAD") && POLAR_BOT_UA_RE.test(ua)) {
         return new Response(null, { status: 403, headers });
       }
       headers.set("Location", buildRedirectLocation(GO_REDIRECTS[cleanPath], url));

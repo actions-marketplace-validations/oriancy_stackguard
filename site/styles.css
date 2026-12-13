@@ -1315,22 +1315,19 @@ table.rules-table td.col-sev {
   }
 
   .header-inner {
-    padding: 10px 0;
+    padding: 10px 16px;
     gap: 6px 12px;
   }
 
   nav.top-nav {
     width: 100%;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    gap: 14px;
+    gap: 6px 14px;
     font-size: 0.84rem;
     white-space: nowrap;
-    scrollbar-width: none;
   }
 
-  nav.top-nav::-webkit-scrollbar {
-    display: none;
+  .rule-card {
+    overflow-wrap: anywhere;
   }
 
   main.wrap,

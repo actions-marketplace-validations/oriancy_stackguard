@@ -250,30 +250,28 @@ test("site/ carries zero direct buy.polar.sh checkout links outside _headers CSP
   }
 });
 
-test("site-worker /go/* blocks known search/AI crawler bots with 403 on Polar GET while letting humans and non-Polar /go/* through", async () => {
+test("site-worker /go/* bloque les robots et redirige les visiteurs en GET et HEAD", async () => {
   const { default: worker } = await import("../deploy/site-worker/index.mjs");
-  const env = { ASSETS: { fetch: async () => new Response("ok") } };
-  for (const ua of ["GPTBot/1.2", "Googlebot/2.1", "ClaudeBot/1.0", "Mozilla/5.0 HeadlessChrome/120.0"]) {
-    const blocked = await worker.fetch(
-      new Request("https://stackguard.oriancy.com/go/team", { method: "GET", headers: { "user-agent": ua } }),
-      env,
-    );
-    assert.equal(blocked.status, 403, `Expected 403 for ${ua}`);
-    assert.equal(blocked.headers.get("X-Robots-Tag"), "noindex, nofollow");
-    assert.equal(blocked.headers.get("Cache-Control"), "no-store");
-    assert.equal(blocked.headers.get("Referrer-Policy"), "no-referrer");
+  const bots = ["GPTBot/1.2", "Googlebot/2.1", "ClaudeBot/1.0", "Mozilla/5.0 HeadlessChrome/120.0"];
+  const visitors = ["Mozilla/5.0 Safari/605.1.15", "Mozilla/5.0 Chrome/130.0", "Firefox/132.0", "curl/8.7.1"];
+  for (const route of ["team", "github", "openvsx", "vsix", "report"]) {
+    for (const method of ["GET", "HEAD"]) {
+      const request = (ua) => new Request(`https://stackguard.oriancy.com/go/${route}`, {
+        method, headers: { "user-agent": ua },
+      });
+      for (const ua of bots) {
+        const blocked = await worker.fetch(request(ua));
+        assert.equal(blocked.status, 403, `${method} /go/${route} · ${ua}`);
+        assert.equal(blocked.headers.has("Location"), false);
+        assert.equal(blocked.headers.get("X-Robots-Tag"), "noindex, nofollow");
+        assert.equal(blocked.headers.get("Cache-Control"), "no-store");
+        assert.equal(blocked.headers.get("Referrer-Policy"), "no-referrer");
+      }
+      for (const ua of visitors) {
+        const redirect = await worker.fetch(request(ua));
+        assert.equal(redirect.status, 302, `${method} /go/${route} · ${ua}`);
+        assert.ok(redirect.headers.has("Location"));
+      }
+    }
   }
-  const nonPolar = await worker.fetch(
-    new Request("https://stackguard.oriancy.com/go/github", { method: "GET", headers: { "user-agent": "Googlebot/2.1" } }),
-    env,
-  );
-  assert.equal(nonPolar.status, 302);
-  const human = await worker.fetch(
-    new Request("https://stackguard.oriancy.com/go/team", {
-      method: "GET",
-      headers: { "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) AppleWebKit/605.1.15 Safari/605.1.15" },
-    }),
-    env,
-  );
-  assert.equal(human.status, 302);
 });
