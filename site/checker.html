@@ -360,7 +360,7 @@
           "name": "Which critical vulnerabilities does the checker detect in mcp.json and docker-compose.yml?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "It evaluates all 36 MCP and Docker Compose AST rules (part of StackGuard's 74-rule catalog), including hardcoded API keys and plaintext N8N_ENCRYPTION_KEY (MCP001, DKR009), unpinned npx -y supply-chain risks (MCP002, MCP011), 0.0.0.0 exposed MCP/Postgres/Redis/n8n ports (MCP006, DKR001), sensitive host directories (MCP007), embedded URI credentials (MCP012), privileged containers (DKR002), docker.sock mounts (DKR003), :latest image tags (DKR004), missing memory limits (DKR011), missing N8N_ENCRYPTION_KEY (DKR015), and writable root filesystems (DKR017)."
+            "text": "It evaluates all 74 AST rules (18 MCP, 18 Docker Compose, 22 n8n workflow, and 16 Caddy/Traefik proxy rules), including hardcoded API keys and plaintext N8N_ENCRYPTION_KEY (MCP001, DKR009), unpinned npx -y supply-chain risks (MCP002, MCP011), 0.0.0.0 exposed MCP/Postgres/Redis/n8n ports (MCP006, DKR001), sensitive host directories (MCP007), embedded URI credentials (MCP012), unauthenticated n8n webhooks & SSRF (N8N001, N8N021), privileged containers (DKR002), docker.sock mounts (DKR003), :latest image tags (DKR004), missing memory limits (DKR011), missing N8N_ENCRYPTION_KEY (DKR015), writable root filesystems (DKR017), and exposed Caddy/Traefik admin dashboards (PRX001, PRX009)."
           }
         },
         {
@@ -575,10 +575,10 @@
 
       <section id="audit-pdf-export" class="pdf-export-band" aria-labelledby="audit-pdf-heading">
         <div class="pdf-export-copy">
-          <span class="kicker">FREE AUDIT PDF + HARDENING CHECKLIST · 0-EGRESS PRESERVED</span>
-          <h2 id="audit-pdf-heading">Export Audit Summary Report (PDF + Hardening Checklist)</h2>
+          <span class="kicker">OPTIONAL · 2026 HARDENING CHECKLIST &amp; RULE UPDATES · 0-EGRESS</span>
+          <h2 id="audit-pdf-heading">Get the 2026 MCP, Docker &amp; n8n Hardening Checklist</h2>
           <p class="scanner-sub">
-            The AST scanner stays 100% free with zero upload. Enter your email to unlock a print-ready Audit Summary PDF plus our 2026 MCP, Docker &amp; n8n hardening checklist — <strong>zero config files ever leave your browser</strong>.
+            The AST scanner and local Print-PDF preview above stay 100% free with zero email. Subscribe optionally to download the 2026 Markdown hardening checklist and get alerts when new AST rules ship — <strong>zero config files ever leave your browser</strong>.
           </p>
           <p id="checker-pdf-summary-preview" class="pdf-summary-preview" aria-live="polite">
             Local audit snapshot: ready
@@ -599,7 +599,7 @@
           data-polar-secondary-label="StackGuard Pro Solo — $29 One-Time (3 seats)"
           novalidate
         >
-          <label class="sr-only" for="sg-checker-email">Work or personal email for Audit PDF export</label>
+          <label class="sr-only" for="sg-checker-email">Work or personal email for 2026 Hardening Checklist</label>
           <input
             id="sg-checker-email"
             name="email"
@@ -613,7 +613,7 @@
             <label for="sg-checker-website-hp">Website</label>
             <input id="sg-checker-website-hp" name="website_hp" type="text" tabindex="-1" autocomplete="off" />
           </div>
-          <button type="submit" class="btn btn-primary">Unlock Audit PDF + Checklist</button>
+          <button type="submit" class="btn btn-primary">Download 2026 Checklist</button>
           <label class="pdf-optin-label" for="sg-include-score">
             <input id="sg-include-score" type="checkbox" checked />
             <span>Include aggregate score only (zero config text or secrets sent)</span>
@@ -824,7 +824,7 @@
         <div class="faq-item">
           <h3>Which critical vulnerabilities does the checker detect?</h3>
           <p>
-            It runs all 36 MCP and Docker Compose rules from StackGuard's 74-rule catalog—including hardcoded API keys (<a href="/rules/mcp001.html">MCP001</a>, <a href="/rules/dkr009.html">DKR009</a>), unpinned <code>npx -y</code> supply-chain risks (<a href="/rules/mcp002.html">MCP002</a>, <a href="/rules/mcp011.html">MCP011</a>), <code>0.0.0.0</code> exposed MCP/Postgres/Redis/n8n ports (<a href="/rules/mcp006.html">MCP006</a>, <a href="/rules/dkr001.html">DKR001</a>), <code>privileged: true</code> (<a href="/rules/dkr002.html">DKR002</a>), <code>/var/run/docker.sock</code> mounts (<a href="/rules/dkr003.html">DKR003</a>), <code>:latest</code> tags (<a href="/rules/dkr004.html">DKR004</a>), missing memory limits (<a href="/rules/dkr011.html">DKR011</a>), missing <code>N8N_ENCRYPTION_KEY</code> (<a href="/rules/dkr015.html">DKR015</a>), and missing <code>read_only: true</code> (<a href="/rules/dkr017.html">DKR017</a>).
+            It runs all 74 AST rules (18 MCP, 18 Docker Compose, 22 n8n workflow, and 16 Caddy/Traefik proxy rules)—including hardcoded API keys (<a href="/rules/mcp001.html">MCP001</a>, <a href="/rules/dkr009.html">DKR009</a>), unpinned <code>npx -y</code> supply-chain risks (<a href="/rules/mcp002.html">MCP002</a>, <a href="/rules/mcp011.html">MCP011</a>), <code>0.0.0.0</code> exposed MCP/Postgres/Redis/n8n ports (<a href="/rules/mcp006.html">MCP006</a>, <a href="/rules/dkr001.html">DKR001</a>), unauthenticated n8n webhooks &amp; SSRF (<a href="/rules/n8n001.html">N8N001</a>, <a href="/rules/n8n021.html">N8N021</a>), <code>privileged: true</code> (<a href="/rules/dkr002.html">DKR002</a>), <code>/var/run/docker.sock</code> mounts (<a href="/rules/dkr003.html">DKR003</a>), <code>:latest</code> tags (<a href="/rules/dkr004.html">DKR004</a>), missing memory limits (<a href="/rules/dkr011.html">DKR011</a>), missing <code>N8N_ENCRYPTION_KEY</code> (<a href="/rules/dkr015.html">DKR015</a>), missing <code>read_only: true</code> (<a href="/rules/dkr017.html">DKR017</a>), and exposed reverse-proxy admin surfaces (<a href="/rules/prx001.html">PRX001</a>, <a href="/rules/prx009.html">PRX009</a>).
           </p>
         </div>
         <div class="faq-item">

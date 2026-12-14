@@ -96,10 +96,22 @@ async function withBeacon(resp, headers) {
   return new Response(out, { status: resp.status, statusText: resp.statusText, headers });
 }
 
+const LEGACY_REDIRECT_HOSTS = new Set(["runnerproof.oriancy.com", "leastproof.oriancy.com"]);
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const cleanPath = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, "") : url.pathname;
+    if (LEGACY_REDIRECT_HOSTS.has(url.hostname.toLowerCase())) {
+      const target =
+        cleanPath === "/checker" || cleanPath === "/checker.html"
+          ? "https://stackguard.oriancy.com/checker.html"
+          : "https://stackguard.oriancy.com/";
+      const headers = new Headers(SECURITY_HEADERS);
+      headers.set("Location", target);
+      headers.set("Cache-Control", "public, max-age=3600");
+      return new Response(null, { status: 301, headers });
+    }
     if (cleanPath === "/benchmark" || cleanPath === "/benchmark.html") {
       const headers = new Headers(SECURITY_HEADERS);
       headers.set("Location", "https://stackguard.oriancy.com/n8n-mcp-security-benchmark-2026.html");

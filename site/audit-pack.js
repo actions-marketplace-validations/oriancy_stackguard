@@ -94,7 +94,8 @@ body{overflow-wrap:anywhere}.cta>div{flex-wrap:wrap}
     input.dispatchEvent(new Event("input"));
     activeFile = key;
     run.click();
-    panel.focus();
+    if (typeof panel.scrollIntoView === "function") panel.scrollIntoView({ block: "start" });
+    panel.focus({ preventScroll: true });
   }
 
   demo.addEventListener("click", () => openSample("n8n"));

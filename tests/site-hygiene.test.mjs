@@ -236,9 +236,21 @@ test("site/ carries zero direct buy.polar.sh checkout links outside _headers CSP
     const content = fs.readFileSync(file, "utf8");
     assert.doesNotMatch(
       content,
-      /\/go\/quartet(?:-[a-z]+)?|quartet-band|DevSecOps Quartet|Quartet Solo|Quartet Team|\/go\/(?:runnerproof|leastproof|complyproof)/i,
+      /\/go\/quartet(?:-[a-z]+)?|quartet-band|DevSecOps Quartet|Quartet Solo|Quartet Team|\/go\/(?:runnerproof|leastproof|complyproof)|https?:\/\/(?:runnerproof|leastproof|complyproof)\.oriancy\.com/i,
       `${rel} must not contain discontinued Quartet CTAs or links`,
     );
+  }
+  // Legacy RunnerProof / LeastProof hostnames redirect 301 cleanly to StackGuard (0 NXDOMAIN leaks).
+  for (const [legacyUrl, expectedLoc] of [
+    ["https://runnerproof.oriancy.com/checker.html", "https://stackguard.oriancy.com/checker.html"],
+    ["https://runnerproof.oriancy.com/checker", "https://stackguard.oriancy.com/checker.html"],
+    ["https://leastproof.oriancy.com/checker.html", "https://stackguard.oriancy.com/checker.html"],
+    ["https://runnerproof.oriancy.com/", "https://stackguard.oriancy.com/"],
+    ["https://leastproof.oriancy.com/rules.html", "https://stackguard.oriancy.com/"],
+  ]) {
+    const resp = await worker.fetch(new Request(legacyUrl), env);
+    assert.equal(resp.status, 301, `${legacyUrl} must 301 redirect`);
+    assert.equal(resp.headers.get("Location"), expectedLoc, `${legacyUrl} location mismatch`);
   }
   // Legacy /go/quartet* redirects gracefully to StackGuard pricing (no 404, no dead Quartet checkout).
   for (const legacy of ["/go/quartet", "/go/quartet-solo", "/go/quartet-team"]) {
