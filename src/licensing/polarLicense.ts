@@ -205,8 +205,8 @@ export class PolarLicenseManager {
         };
       }
 
-      // 5xx server error -> fall back to 14-day offline grace
-      if (ageMs <= OFFLINE_GRACE_MS && isActiveStatus(stored.status)) {
+      // 5xx server error -> fall back to 14-day offline grace (clock rollback blocked: ageMs >= 0)
+      if (ageMs >= 0 && ageMs <= OFFLINE_GRACE_MS && isActiveStatus(stored.status)) {
         return {
           valid: true,
           offlineGrace: true,
@@ -217,8 +217,8 @@ export class PolarLicenseManager {
 
       return { valid: false, reason: "Offline grace period (14 days) expired; reconnect to validate license.", state: stored };
     } catch {
-      // Network unreachable -> honor 14-day offline grace period
-      if (ageMs <= OFFLINE_GRACE_MS && isActiveStatus(stored.status)) {
+      // Network unreachable -> honor 14-day offline grace period (clock rollback blocked: ageMs >= 0)
+      if (ageMs >= 0 && ageMs <= OFFLINE_GRACE_MS && isActiveStatus(stored.status)) {
         return {
           valid: true,
           offlineGrace: true,

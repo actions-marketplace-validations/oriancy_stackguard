@@ -114,6 +114,15 @@ test("PolarLicenseManager contract: real HTTP activate -> validate -> offline 14
     const graceExpired = await expiredGraceMgr.verify(true);
     assert.equal(graceExpired.valid, false);
 
+    // 6b. Clock rollback (negative ageMs) MUST NOT grant infinite offline grace
+    const rollbackMgr = new sg.PolarLicenseManager(
+      storage,
+      async () => { throw new Error("ENOTFOUND offline"); },
+      () => fakeNow - 10 * 24 * 60 * 60 * 1000
+    );
+    const rollbackRes = await rollbackMgr.verify(true);
+    assert.equal(rollbackRes.valid, false);
+
     // 7. Server revokes key -> immediate invalidation on online check
     mode = "revoked";
     const revokedRes = await mgr.verify(true);
