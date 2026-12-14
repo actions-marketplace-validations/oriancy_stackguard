@@ -49,9 +49,10 @@ test("StackGuard index.html includes 20s ungated demo, Trust Block Option B, and
     html.includes('href="/go/team"'),
     "Team checkout must route via /go/team (worker injects ?discount_code=FOUNDING)",
   );
-  assert.ok(
-    html.includes('href="/go/quartet"'),
-    "Quartet Solo checkout must route via /go/quartet (worker injects ?discount_code=FOUNDING)",
+  assert.doesNotMatch(
+    html,
+    /\/go\/quartet|DevSecOps Quartet|quartet-band/i,
+    "index.html must not expose discontinued Quartet CTAs",
   );
 });
 
@@ -182,11 +183,30 @@ test("StackGuard site-worker /go/* propagates validated customer_email, UTMs, ?s
     "HTML response must include explicit Cloudflare Web Analytics beacon for EU/UK parity",
   );
   assert.ok(
-    pageHtml.includes("4e2fe4a50f3c48669179b553328a9cf2"),
+    pageHtml.includes("b9c413e460e449f4b9055a131f9f585e"),
     "HTML response must include oriancy.com RUM token",
   );
   assert.ok(
     (pageResp.headers.get("Content-Security-Policy") || "").includes("https://static.cloudflareinsights.com"),
     "CSP script-src must allow Cloudflare beacon",
   );
+
+  const bench301 = await worker.fetch(new Request("https://stackguard.oriancy.com/benchmark.html"), env);
+  assert.equal(bench301.status, 301);
+  assert.equal(bench301.headers.get("Location"), "https://stackguard.oriancy.com/n8n-mcp-security-benchmark-2026.html");
+
+  const foundingResp = await worker.fetch(new Request("https://stackguard.oriancy.com/go/founding"), env);
+  assert.equal(foundingResp.status, 302);
+  assert.ok(foundingResp.headers.get("Location").includes("discount_code=FOUNDING"));
+
+  const agencyResp = await worker.fetch(new Request("https://stackguard.oriancy.com/go/agency"), env);
+  assert.equal(agencyResp.status, 302);
+  assert.ok(agencyResp.headers.get("Location").includes("utm_content=agency"));
+
+  const sbResp = await worker.fetch(new Request("https://stackguard.oriancy.com/go/stackblueprint"), env);
+  assert.equal(sbResp.status, 302);
+  assert.equal(sbResp.headers.get("Location"), "https://stackblueprint.oriancy.com/#kits");
+
+  const benchHtml = fs.readFileSync(path.join(SITE_DIR, "n8n-mcp-security-benchmark-2026.html"), "utf8");
+  assert.ok(benchHtml.includes('"@type": "TechArticle"'), "Benchmark page must expose TechArticle JSON-LD");
 });

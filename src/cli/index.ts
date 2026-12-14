@@ -179,22 +179,8 @@ Options:
 `);
 }
 
-function buildQuartetTip(baseDir: string): string {
-  try {
-    if (fs.existsSync(path.join(baseDir, ".github", "workflows"))) {
-      return "Tip: .github/workflows detected — audit CI/CD supply-chain & SHA pinning locally with RunnerProof (https://runnerproof.oriancy.com/)";
-    }
-    const entries = fs.readdirSync(baseDir);
-    if (entries.some((e) => e.endsWith(".tf") || /iam|policy/i.test(e))) {
-      return "Tip: Terraform/IAM files detected — audit AWS least-privilege locally with LeastProof (https://leastproof.oriancy.com/)";
-    }
-    if (entries.includes("package.json") || entries.includes("requirements.txt") || entries.includes("pyproject.toml")) {
-      return "Tip: Project manifests detected — generate a local EU AI Act / DORA AI-BOM with ComplyProof (https://complyproof.oriancy.com/)";
-    }
-  } catch {
-    // ignore filesystem inspection errors
-  }
-  return "Tip: Full Oriancy local DevSecOps Quartet (RunnerProof · LeastProof · ComplyProof) → https://oriancy.com/#quartet-bundles";
+function buildStackGuardTip(): string {
+  return "Tip: Run the 0-upload browser checker & print-PDF client report → https://stackguard.oriancy.com/checker.html";
 }
 
 function formatText(results: AuditResult[], baseDir: string, proEnabled: boolean): string {
@@ -233,7 +219,7 @@ function formatText(results: AuditResult[], baseDir: string, proEnabled: boolean
       `+${totalSuppressedPro} Pro checks available${idSuffix} — unlock all ${RULE_CATALOG.length} rules: https://stackguard.oriancy.com/?s=cli&discount_code=FOUNDING#pricing`,
     );
   }
-  lines.push(buildQuartetTip(baseDir));
+  lines.push(buildStackGuardTip());
   return lines.join("\n");
 }
 

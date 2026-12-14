@@ -650,6 +650,7 @@
       var mode = modeSelect ? modeSelect.value : "auto";
       var raw = textarea.value || "";
       var report = api.scanConfig(raw, mode);
+      window.StackGuardHandoff?.update(report);
       renderReport(report, raw);
       updateAuditPdfPreview(report);
       updateAutofixControls(report, raw);

@@ -120,6 +120,10 @@ export function detectHardcodedSecret(value: string, keyName?: string): string |
   }
 
   if (keyName && SENSITIVE_KEY_NAME_RE.test(keyName)) {
+    // Ignore non-secret auth mechanism/provider/mode selectors (e.g. POSTGRES_HOST_AUTH_METHOD=scram-sha-256)
+    if (/(?:^|_)AUTH_(?:METHOD|TYPE|MODE|PROVIDER|STRATEGY|MECHANISM|SCHEME|DRIVER|ENABLED|REQUIRED|BACKEND)$/i.test(keyName)) {
+      return null;
+    }
     // Ignore booleans, pure paths, or env interpolation inside longer strings like postgres://${USER}:${PASS}@db
     if (/^(?:true|false|none|null|headerAuth|basicAuth|oAuth2|predefinedCredentialType)$/i.test(trimmed)) {
       return null;
@@ -131,7 +135,7 @@ export function detectHardcodedSecret(value: string, keyName?: string): string |
       return null;
     }
     if (trimmed.length >= 8) {
-      return `hardcoded ${keyName}`;
+      return `${keyName} value`;
     }
   }
 

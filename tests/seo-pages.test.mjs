@@ -200,7 +200,6 @@ test("site/llms.txt documents all 74 exact rules (18 MCP, 22 n8n, 18 Docker, 16 
     "https://open-vsx.org/extension/oriancy/stackguard",
     POLAR_SOLO_ABS,
     POLAR_TEAM_ABS,
-    "https://stackguard.oriancy.com/go/quartet",
     "$29",
     "$49",
   ]) {
@@ -228,9 +227,7 @@ test("site/llms.txt documents all 74 exact rules (18 MCP, 22 n8n, 18 Docker, 16 
   assert.doesNotMatch(llms, /\b(?:sk-(?:proj|live|ant)-[A-Za-z0-9_-]{16,}|polar_oat_[A-Za-z0-9_-]{10,}|gh[pousr]_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16})\b/);
 });
 
-test("Wave 4 remediation guide pages have TechArticle + FAQPage JSON-LD, Polar/Quartet CTAs, embedded scanners, sitemap, llms.txt & index links", () => {
-  const QUARTET_SOLO = "/go/quartet";
-  const QUARTET_TEAM = "/go/quartet-team";
+test("Wave 4 remediation guide pages have TechArticle + FAQPage JSON-LD, Polar CTAs, embedded scanners, sitemap, llms.txt & index links (0 Quartet)", () => {
   const guides = [
     {
       file: "fix-mcp-json-hardcoded-secrets.html",
@@ -272,8 +269,7 @@ test("Wave 4 remediation guide pages have TechArticle + FAQPage JSON-LD, Polar/Q
     assert.ok(html.includes('data-cta="paid-pro"'), `${g.file} missing paid-pro hero CTA`);
     assert.ok(html.includes(`href="${POLAR_SOLO}"`), `${g.file} missing Polar Solo $29 link via /go/solo`);
     assert.ok(html.includes(`href="${POLAR_TEAM}"`), `${g.file} missing Polar Team $49 link via /go/team`);
-    assert.ok(html.includes(`href="${QUARTET_SOLO}"`), `${g.file} missing Quartet Solo $139 link via /go/quartet`);
-    assert.ok(html.includes(`href="${QUARTET_TEAM}"`), `${g.file} missing Quartet Team $249 link via /go/quartet-team`);
+    assert.doesNotMatch(html, /\/go\/quartet|quartet-band|DevSecOps Quartet/i, `${g.file} must not expose discontinued Quartet CTAs`);
     assert.ok(html.includes('<script defer src="/scanner-bundle.js"></script>'), `${g.file} missing scanner-bundle.js`);
     assert.ok(html.includes('<script defer src="/scanner-ui.js"></script>'), `${g.file} missing scanner-ui.js`);
     assert.ok(html.includes("diff-head-bad") && html.includes("diff-head-good"), `${g.file} missing vulnerable vs fixed diff`);

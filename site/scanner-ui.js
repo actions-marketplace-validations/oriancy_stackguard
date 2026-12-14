@@ -707,6 +707,7 @@
     var text = inputEl.value || "";
     var mode = modeEl.value || "auto";
     var report = api.scanConfig(text, mode);
+    window.StackGuardHandoff?.update(report);
     renderReport(report, text);
   }
 

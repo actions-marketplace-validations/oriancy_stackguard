@@ -1127,3 +1127,31 @@ test("v0.3.1 N8N021 catches AWS IPv6 IMDS, IPv4-mapped IPv6 IMDS, ECS task metad
   assert.equal(n21.length, 4, `Expected all 4 IMDS targets to trigger N8N021, got ${n21.length}`);
   assert.equal(n22.length, 0, "Safe $env URL must not trigger N8N022 or N8N021");
 });
+
+test("DKR009 ignores auth method/type/mode selectors (scram-sha-256) and avoids 'hardcodes hardcoded' stutter", () => {
+  const safeCompose = [
+    "services:",
+    "  postgres:",
+    "    image: postgres:17.2",
+    "    environment:",
+    "      POSTGRES_HOST_AUTH_METHOD: scram-sha-256",
+    "      POSTGRES_INITDB_AUTH_TYPE: scram-sha-256",
+    "      SMTP_AUTH_MODE: starttls",
+    "      AUTH_PROVIDER: google-oauth",
+  ].join("\n");
+  const safeRes = sg.auditContent("docker-compose.yml", safeCompose, { proEnabled: true });
+  const safeDkr009 = safeRes.findings.filter((f) => f.ruleId === "DKR009");
+  assert.equal(safeDkr009.length, 0, `Expected 0 DKR009 findings for auth selectors, got ${JSON.stringify(safeDkr009)}`);
+
+  const badCompose = [
+    "services:",
+    "  postgres:",
+    "    image: postgres:17.2",
+    "    environment:",
+    "      POSTGRES_PASSWORD: mySuperRealPlaintextPassword123",
+  ].join("\n");
+  const badRes = sg.auditContent("docker-compose.yml", badCompose, { proEnabled: true });
+  const badDkr009 = badRes.findings.filter((f) => f.ruleId === "DKR009");
+  assert.equal(badDkr009.length, 1, "Plaintext POSTGRES_PASSWORD must still trigger DKR009");
+  assert.ok(!/hardcodes\s+hardcoded/i.test(badDkr009[0].message), `Message must not stutter: ${badDkr009[0].message}`);
+});

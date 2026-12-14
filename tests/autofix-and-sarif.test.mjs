@@ -146,10 +146,10 @@ test("StackGuard buildBrowserSarifReport produces valid SARIF 2.1.0 locally and 
     'data-checker-sample="vulnNginx"',
     'href="/go/team"',
     'href="/go/solo"',
-    'href="/go/quartet"',
   ]) {
     assert.ok(html.includes(id), `checker.html missing ${id}`);
   }
+  assert.doesNotMatch(html, /\/go\/quartet|Quartet/i, "checker.html must not expose discontinued Quartet CTAs");
 });
 
 test("StackGuard autoFixConfig never fabricates 1.0.0 versions on uvx, pipx, bunx, pnpx, unknown npx, or unknown Docker images", () => {

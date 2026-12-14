@@ -12,7 +12,7 @@ const WORKER_PATH = path.join(ROOT, "deploy", "site-worker", "index.mjs");
 // (POST https://cloudflareinsights.com/cdn-cgi/rum -> 404 without CORS headers), and the
 // dashboard manual snippet is now type="module" (per Cloudflare Web Analytics FAQ).
 const BEACON_SRC = "https://static.cloudflareinsights.com/beacon.min.js";
-const RUM_TOKEN = "4e2fe4a50f3c48669179b553328a9cf2";
+const RUM_TOKEN = "b9c413e460e449f4b9055a131f9f585e";
 const CANONICAL_SNIPPET_RE = new RegExp(
   `<script type="module" src="${BEACON_SRC.replace(/[/.]/g, "\\$&")}" data-cf-beacon='\\{"token": ?"${RUM_TOKEN}"\\}'></script>`,
 );

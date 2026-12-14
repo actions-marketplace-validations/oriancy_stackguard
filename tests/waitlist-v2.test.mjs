@@ -42,14 +42,16 @@ test("waitlist.js v2 unlocks stackguard-mcp-security-checklist-2026.md via Blob 
       product: "stackguard",
       source: "stackguard-checker",
       polarUrl: "/go/team",
-      polarSecondaryUrl: "/go/quartet",
-      polarSecondaryLabel: "Quartet (All 4 Scanners) — $111.20 Founding (-20%)",
+      polarSecondaryUrl: "/go/solo",
+      polarSecondaryLabel: "StackGuard Pro Solo — $29 One-Time (3 seats)",
     },
   });
   assert.equal(checkerPack.polarUrl, "/go/team");
-  assert.equal(checkerPack.secondaryUrl, "/go/quartet");
+  assert.equal(checkerPack.secondaryUrl, "/go/solo");
+  assert.equal(pack.secondaryUrl, "/go/team");
 
   const checkerHtml = fs.readFileSync(path.join(ROOT, "site", "checker.html"), "utf8");
   assert.doesNotMatch(checkerHtml, /href="https:\/\/buy\.polar\.sh/i, "checker.html visible CTAs must route through /go/*");
-  assert.ok(checkerHtml.includes('data-polar-secondary-url="/go/quartet"'));
+  assert.ok(checkerHtml.includes('data-polar-secondary-url="/go/solo"'));
+  assert.doesNotMatch(checkerHtml, /\/go\/quartet|Quartet/i, "checker.html must not expose discontinued Quartet CTAs");
 });

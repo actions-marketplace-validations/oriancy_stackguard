@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>2026 Security Benchmark: What n8n audit, KICS &amp; mcp-scan Miss | StackGuard</title>
+    <meta
+      name="description"
+      content="Technical comparison of n8n native security audit, KICS, mcp-scan, and StackGuard across agency self-hosted n8n, MCP, Docker Compose &amp; Caddy/Traefik stacks."
+    />
+    <link rel="canonical" href="https://stackguard.oriancy.com/n8n-mcp-security-benchmark-2026.html" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="StackGuard" />
+    <meta property="og:url" content="https://stackguard.oriancy.com/n8n-mcp-security-benchmark-2026.html" />
+    <meta property="og:title" content="2026 Benchmark: What n8n audit, KICS &amp; mcp-scan Miss in Self-Hosted Agency Stacks" />
+    <meta property="og:description" content="Exact rule-by-rule coverage matrix for agency n8n workflows, mcp.json, Docker Compose, and reverse proxies." />
+    <meta property="og:image" content="https://stackguard.oriancy.com/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="2026 Benchmark: What n8n audit, KICS &amp; mcp-scan Miss" />
+    <meta name="twitter:description" content="Exact rule-by-rule security coverage matrix for self-hosted agency n8n, MCP, Docker Compose &amp; Caddy/Traefik stacks." />
+    <meta name="twitter:image" content="https://stackguard.oriancy.com/og.png" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": "2026 Security Benchmark: What n8n audit, KICS & mcp-scan Miss in Self-Hosted Agency Stacks",
+        "description": "Technical rule-by-rule comparison of native n8n security audit, KICS, mcp-scan, and StackGuard across agency self-hosted n8n, MCP, Docker Compose, and Caddy/Traefik stacks.",
+        "datePublished": "2026-12-13",
+        "dateModified": "2026-12-13",
+        "author": { "@type": "Organization", "name": "Oriancy", "url": "https://oriancy.com/" },
+        "publisher": { "@type": "Organization", "name": "Oriancy", "url": "https://oriancy.com/" },
+        "mainEntityOfPage": "https://stackguard.oriancy.com/n8n-mcp-security-benchmark-2026.html"
+      }
+    </script>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="/">StackGuard</a>
+        <nav class="nav" aria-label="Primary">
+          <a href="/checker.html">Free 74-Rule Scanner</a>
+          <a href="/sample-audit-report.html">Sample PDF Report</a>
+          <a class="btn btn-primary btn-sm" href="/go/team" rel="noopener">Pro Team $39.20 (-20%)</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap" style="padding: 36px 0 64px; max-width: 920px;">
+      <p class="kicker">TECHNICAL BENCHMARK · DECEMBER 2026 · ZERO-UPLOAD STATIC AST</p>
+      <h1>What Native <code>n8n audit</code>, <code>KICS</code> &amp; <code>mcp-scan</code> Miss in Self-Hosted Agency Stacks</h1>
+      <p class="scanner-sub">
+        Agencies shipping self-hosted n8n + MCP agents on Docker VPS stacks rarely run a single layer in isolation. A production client delivery spans four files: <code>mcp.json</code>, exported <code>*.n8n.json</code> workflows, <code>docker-compose.yml</code>, and <code>Caddyfile</code> / <code>traefik.yml</code>. Each free single-purpose tool checks one slice — leaving cross-layer handoff gaps right before client go-live.
+      </p>
+
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Cross-stack coverage benchmark">
+        <table>
+          <thead>
+            <tr>
+              <th>Failure Class (Real Agency Incident)</th>
+              <th><code>n8n audit</code> (Native)</th>
+              <th><code>KICS</code> (IaC)</th>
+              <th><code>mcp-scan</code></th>
+              <th>StackGuard (74 AST Rules)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Unpinned <code>npx -y</code> / mutable MCP supply chain</strong> (<code>MCP002</code>, <code>MCP011</code>)</td>
+              <td>Not checked</td>
+              <td>Not checked</td>
+              <td>Checked (runtime/MCP)</td>
+              <td><strong>Static AST + 1-click Quick Fix</strong></td>
+            </tr>
+            <tr>
+              <td><strong>SSRF to AWS/GCP/ECS IMDS metadata in n8n HTTP node</strong> (<code>N8N021</code>)</td>
+              <td>Partial (risky nodes only)</td>
+              <td>Not checked</td>
+              <td>Not checked</td>
+              <td><strong>Static AST on workflow JSON</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Unauthenticated production webhook + hardcoded API keys</strong> (<code>N8N001</code>, <code>N8N005</code>)</td>
+              <td>Checked post-deploy</td>
+              <td>Not checked</td>
+              <td>Not checked</td>
+              <td><strong>Pre-deploy static AST + IDE Fix</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Exposed Postgres/Redis ports &amp; missing <code>no-new-privileges</code> / <code>read_only</code></strong> (<code>DKR001</code>, <code>DKR014</code>, <code>DKR017</code>)</td>
+              <td>Not checked</td>
+              <td>Checked</td>
+              <td>Not checked</td>
+              <td><strong>Checked + n8n-aware defaults</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Exposed Caddy admin API / Traefik insecure dashboard</strong> (<code>PRX001</code>, <code>PRX009</code>)</td>
+              <td>Not checked</td>
+              <td>Not checked</td>
+              <td>Not checked</td>
+              <td><strong>16 reverse-proxy AST rules</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Client-ready branded Print-PDF + SARIF 2.1.0 handoff dossier</strong></td>
+              <td>JSON only</td>
+              <td>SARIF / JSON</td>
+              <td>CLI output</td>
+              <td><strong>White-label HTML Print-PDF + SARIF</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <section style="margin-top: 32px;">
+        <h2>Recommended 2-Minute Agency Pre-Launch Workflow</h2>
+        <ol>
+          <li>Paste your client <code>docker-compose.yml</code>, exported n8n workflow JSON, or <code>mcp.json</code> into the <a href="/checker.html">free 74-rule offline browser checker</a> (0 bytes uploaded — verify in DevTools Network tab).</li>
+          <li>Apply automated fixes for critical secrets, SSRF metadata paths, exposed DB ports, and unpinned MCP packages.</li>
+          <li>Export the branded executive Print-PDF dossier for client sign-off and lock regressions with SARIF in GitHub Actions (<a href="/go/team" rel="noopener">StackGuard Pro Team · $39.20 Founding · 10 seats</a>).</li>
+          <li>Need the hardened Docker Compose + encrypted Cloudflare R2 backup &amp; restore drill underneath? Pair with <a href="https://stackblueprint.oriancy.com/#kits" rel="noopener">StackBlueprint EP01 ($49)</a>.</li>
+        </ol>
+      </section>
+
+      <div class="upsell-strip" style="margin-top: 28px;">
+        <div class="upsell-copy">
+          <strong>Test your own client stack in 60 seconds — zero signup, zero upload.</strong>
+          All 74 AST rules run free locally in your browser; the MIT CLI/IDE runs 25 critical rules free (all 74 with Pro).
+        </div>
+        <div class="upsell-actions">
+          <a class="btn btn-primary btn-sm" href="/checker.html">Open Free 74-Rule Scanner →</a>
+          <a class="btn btn-secondary btn-sm" href="/sample-audit-report.html">Inspect Sample Client PDF</a>
+          <a class="btn btn-secondary btn-sm" href="/go/team" rel="noopener">Pro Team $39.20 Founding</a>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

@@ -600,4 +600,8 @@
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
+  <url>
+    <loc>https://stackguard.oriancy.com/n8n-mcp-security-benchmark-2026.html</loc>
+    <lastmod>2026-12-13</lastmod>
+  </url>
 </urlset>

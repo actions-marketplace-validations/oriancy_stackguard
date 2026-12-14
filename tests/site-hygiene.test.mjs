@@ -219,8 +219,8 @@ test("site/ carries zero direct buy.polar.sh checkout links outside _headers CSP
       goPaths.add(match[0]);
     }
   }
-  assert.ok(goPaths.size >= 8, `site/ must reference at least 8 distinct /go/* paths, got ${goPaths.size}`);
-  for (const required of ["/go/solo", "/go/team", "/go/quartet", "/go/quartet-team"]) {
+  assert.ok(goPaths.size >= 4, `site/ must reference at least 4 distinct /go/* paths, got ${goPaths.size}`);
+  for (const required of ["/go/solo", "/go/team", "/go/openvsx", "/go/stackblueprint"]) {
     assert.ok(goPaths.has(required), `site/ must reference ${required}`);
   }
   for (const go of goPaths) {
@@ -230,14 +230,24 @@ test("site/ carries zero direct buy.polar.sh checkout links outside _headers CSP
     assert.equal(resp.headers.get("Cache-Control"), "no-store");
   }
 
-  // 4. waitlist.js unlock packs must hit live /go/* redirects (incl. legacy checkout IDs).
-  const waitlist = fs.readFileSync(path.join(SITE_DIR, "waitlist.js"), "utf8");
-  for (const required of ["/go/runnerproof", "/go/leastproof", "/go/complyproof"]) {
-    assert.ok(waitlist.includes(`"${required}"`), `waitlist.js must route ${required} through the worker`);
-    const resp = await worker.fetch(new Request(`https://stackguard.oriancy.com${required}`), env);
-    assert.equal(resp.status, 302, `${required} must be a live worker 302 redirect`);
-    assert.equal(new URL(resp.headers.get("Location")).hostname, "buy.polar.sh");
+  // 4. Class-wide non-regression: zero discontinued Quartet CTAs or links anywhere in site/ or CLI source.
+  for (const file of listSiteTextFiles(SITE_DIR)) {
+    const rel = path.relative(SITE_DIR, file);
+    const content = fs.readFileSync(file, "utf8");
+    assert.doesNotMatch(
+      content,
+      /\/go\/quartet(?:-[a-z]+)?|quartet-band|DevSecOps Quartet|Quartet Solo|Quartet Team|\/go\/(?:runnerproof|leastproof|complyproof)/i,
+      `${rel} must not contain discontinued Quartet CTAs or links`,
+    );
   }
+  // Legacy /go/quartet* redirects gracefully to StackGuard pricing (no 404, no dead Quartet checkout).
+  for (const legacy of ["/go/quartet", "/go/quartet-solo", "/go/quartet-team"]) {
+    const resp = await worker.fetch(new Request(`https://stackguard.oriancy.com${legacy}`), env);
+    assert.equal(resp.status, 302, `${legacy} must redirect gracefully`);
+    assert.equal(resp.headers.get("Location"), "https://stackguard.oriancy.com/#pricing");
+  }
+  const cliSrc = fs.readFileSync(path.join(ROOT, "src", "cli", "index.ts"), "utf8");
+  assert.doesNotMatch(cliSrc, /Quartet|runnerproof|leastproof|complyproof/i, "CLI source must not promote discontinued Quartet");
 
   // 5. llms.txt / llms-full.txt must expose crawlable absolute /go/* URLs, never buy.polar.sh.
   for (const llmsFile of ["llms.txt", "llms-full.txt"]) {

@@ -33,7 +33,6 @@ The open-source CLI, browser scanner, and core IDE rules are MIT-licensed and fr
 
 - **Free browser scanner & sample deliverables:** [stackguard.oriancy.com/#scanner](https://stackguard.oriancy.com/?s=gh-sg#scanner) · [Sample HTML/PDF Report](https://stackguard.oriancy.com/sample-audit-report.html)
 - **Direct 1-click Pro Pack licensing (zero subscription):** [Pro Solo — `$29`](https://stackguard.oriancy.com/go/solo?s=gh-sg) · [Pro Team — `$39.20` Founding (`-20%`, reg. `$49`)](https://stackguard.oriancy.com/go/team?s=gh-sg) · [Compare all tiers](https://stackguard.oriancy.com/?s=gh-sg#pricing)
-- **Oriancy DevSecOps Quartet Bundle** (StackGuard + [ComplyProof](https://github.com/oriancy/complyproof) + [RunnerProof](https://github.com/oriancy/runnerproof) + [LeastProof](https://github.com/oriancy/leastproof) — all 4 local CLIs & auditor packs, one-time): [Quartet Solo — `$111.20` Founding (`-20%`, reg. `$139`, 3 seats)](https://stackguard.oriancy.com/go/quartet?s=gh-sg) · [Quartet Team — `$249` (15 seats)](https://stackguard.oriancy.com/go/quartet-team?s=gh-sg).
 - **Billing terms:** One-time purchase processed via Polar.sh (Merchant of Record, VAT/Sales Tax invoice, 14-day refund policy, 14-day offline license cache).
 
 <details>

@@ -1087,134 +1087,6 @@ table.rules-table td.col-sev {
   }
 }
 
-/* Oriancy Local Security Quartet cross-sell (matte editorial) */
-.quartet-band {
-  margin-top: 38px;
-  padding: 20px;
-  background: var(--surface-alt);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-}
-
-.quartet-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 6px 16px;
-  margin-bottom: 10px;
-}
-
-.quartet-kicker {
-  font-family: var(--mono);
-  font-size: 0.74rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--ink-muted);
-}
-
-.quartet-head h2 {
-  margin: 0;
-  font-size: 1.18rem;
-}
-
-.quartet-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 12px;
-  margin: 12px 0 16px;
-}
-
-.quartet-item {
-  display: block;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  padding: 12px 14px;
-  text-decoration: none;
-  color: var(--ink);
-}
-
-.quartet-item:hover {
-  border-color: var(--navy);
-  color: var(--ink);
-}
-
-.quartet-item strong {
-  display: block;
-  font-size: 0.94rem;
-  color: var(--navy);
-  margin-bottom: 4px;
-}
-
-.quartet-item span {
-  display: block;
-  font-size: 0.83rem;
-  color: var(--ink-muted);
-  line-height: 1.45;
-}
-
-.quartet-bundle {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 16px;
-  padding-top: 12px;
-  border-top: 1px solid var(--border);
-  font-size: 0.86rem;
-  color: var(--ink-muted);
-}
-
-.quartet-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.quartet-cta {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 8px 13px;
-  border-radius: 4px;
-  font-size: 0.84rem;
-  font-weight: 600;
-  text-decoration: none;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--ink);
-}
-
-.quartet-cta:hover {
-  border-color: var(--navy);
-  color: var(--ink);
-}
-
-.quartet-cta-primary {
-  background: var(--navy);
-  border-color: var(--navy);
-  color: #ffffff;
-}
-
-.quartet-cta-primary:hover {
-  background: var(--navy-hover);
-  border-color: var(--navy-hover);
-  color: #ffffff;
-}
-
-.quartet-cta-green {
-  background: var(--green);
-  border-color: var(--green);
-  color: #ffffff;
-}
-
-.quartet-cta-green:hover {
-  background: #17573d;
-  border-color: #17573d;
-  color: #ffffff;
-}
-
 /* Remediation Guide Hero CTA & Vulnerable/Fixed Diff Grid (matte editorial) */
 .hero-cta-row {
   display: flex;
@@ -1608,16 +1480,6 @@ table.rules-table td.col-sev {
 .expense-email-btn {
   font-size: 0.84rem;
   padding: 8px 12px;
-}
-
-.quartet-cta-outline {
-  background: var(--surface);
-  color: var(--ink);
-  border: 1px solid var(--border);
-}
-
-.quartet-cta-outline:hover {
-  background: var(--surface-alt);
 }
 
 /* Waitlist / Email Capture Band — Matte Editorial Light (0 glow) */
@@ -2678,4 +2540,47 @@ table.rules-table td.col-sev {
     width: 100% !important;
     font-size: 9pt;
   }
+}
+
+/* Local handover summary, shared by both scanners. */
+#agency-sample { margin-bottom: 12px; }
+#agency-sample, .audit-actions .btn { white-space: normal; text-align: center; }
+#audit-pack {
+  margin: 18px 0;
+  padding: clamp(14px, 3vw, 24px);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--navy);
+  background: var(--bg);
+  overflow-wrap: anywhere;
+}
+#audit-pack h3 { font: bold 1.35rem/1.2 var(--serif); margin: 16px 0 8px; }
+#audit-pack p, .infra-link { margin: 6px 0 12px; color: var(--ink-muted); font-size: .95rem; }
+#audit-pack [data-summary] { color: var(--crimson); }
+#audit-pack [aria-pressed="true"] { color: white; background: var(--navy); }
+.audit-brief { border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+.audit-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+#audit-pack form { margin-top: 18px; font-size: .95rem; }
+#audit-pack label { font-weight: 700; }
+#audit-pack input {
+  font: inherit;
+  font-size: 1rem;
+  padding: 8px 12px;
+  min-height: 44px;
+  min-width: 0;
+  border: 1px solid var(--slate);
+  border-radius: 4px;
+}
+#audit-pack [role="status"] { color: var(--green); }
+.infra-link { margin: 20px 0 0; }
+table.handover-table th[scope="row"] { background: var(--surface-alt); color: var(--ink); }
+@media (max-width: 620px) {
+  .facts-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
+  .fact-cell { padding: 10px; overflow-wrap: anywhere; }
+  .fact-num { font-size: 1.05rem; }
+  .scanner-mode-wrap .scanner-select { min-width: 0; max-width: 100%; }
+  .audit-actions > *, #agency-sample { width: 100%; }
+  #audit-pack [data-file] { margin-bottom: 6px; }
+}
+@media print {
+  #audit-pack, .infra-link { display: none; }
 }

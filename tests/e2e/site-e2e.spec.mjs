@@ -253,3 +253,35 @@ test.describe("StackGuard Web Real Browser E2E (CSP + Mobile 390px + Axe + 0-Egr
     expect(tel.pageErrors, `Page errors on SEO/Rule pages: ${tel.pageErrors.join(" | ")}`).toEqual([]);
   });
 });
+
+for (const [pagePath, clean] of [["/index.html", "[data-sample=cleanMcp]"], ["/checker.html", "[data-checker-sample=hardened]"]]) {
+  test(`Agency handover on ${pagePath} stays local and resets after a clean scan`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(pagePath, { waitUntil: "networkidle" });
+    const requests = [];
+    page.on("request", r => { if (/^https?:/.test(r.url())) requests.push(r.url()); });
+    const panel = page.locator("#audit-pack");
+    await page.click("#agency-sample");
+    await expect(panel.locator("[data-summary]")).toHaveText(/2 files.*[1-9]\d* critical.*[1-9]\d* high/);
+    await panel.locator("[data-file=mcp]").click();
+    await assertNoHorizontalOverflow(page, pagePath);
+    await panel.locator("#audit-email").fill("team+audit@example.org");
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      panel.locator("button[type=submit]").click(),
+    ]);
+    const checklist = fs.readFileSync(await download.path(), "utf8");
+    expect(checklist).toContain("MCP001");
+    expect(checklist).toContain("N8N001");
+    expect(checklist).not.toContain("demo_hardcoded");
+    for (const plan of ["team", "solo"]) {
+      const href = await panel.locator(`[data-plan="/go/${plan}"]`).getAttribute("href");
+      expect(href).toMatch(new RegExp(`^/go/${plan}\\?`));
+      expect(new URL(href, page.url()).searchParams.get("customer_email")).toBe("team+audit@example.org");
+    }
+    await page.click(clean);
+    await expect(panel).toBeHidden();
+    await expect(panel.locator("#audit-email")).toHaveValue("");
+    expect(requests).toEqual([]);
+  });
+}

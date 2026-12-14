@@ -12,14 +12,15 @@ const GO_REDIRECTS = {
   "/go/team": "https://buy.polar.sh/polar_cl_ZWxJuhHR2xyzovQIGU9TqwcuymtwDGlgdkMIv14TOuF?discount_code=FOUNDING",
   "/go/pro-team": "https://buy.polar.sh/polar_cl_ZWxJuhHR2xyzovQIGU9TqwcuymtwDGlgdkMIv14TOuF?discount_code=FOUNDING",
   "/go/stackguard-team": "https://buy.polar.sh/polar_cl_ZWxJuhHR2xyzovQIGU9TqwcuymtwDGlgdkMIv14TOuF?discount_code=FOUNDING",
+  "/go/founding": "https://buy.polar.sh/polar_cl_ZWxJuhHR2xyzovQIGU9TqwcuymtwDGlgdkMIv14TOuF?discount_code=FOUNDING",
+  "/go/agency": "https://buy.polar.sh/polar_cl_ZWxJuhHR2xyzovQIGU9TqwcuymtwDGlgdkMIv14TOuF?discount_code=FOUNDING&utm_content=agency",
+  "/go/stackblueprint": "https://stackblueprint.oriancy.com/#kits",
   "/go/solo": "https://buy.polar.sh/polar_cl_J6TytmtWdq3JO9G8bSFp3F1WDjXFwAsrcxGHB3FglYe",
   "/go/pro-solo": "https://buy.polar.sh/polar_cl_J6TytmtWdq3JO9G8bSFp3F1WDjXFwAsrcxGHB3FglYe",
-  "/go/quartet": "https://buy.polar.sh/polar_cl_xiP6MgTNEa7FvtiUf53Vh8FB3UvMM1QYjR0mH0VbT6Y?discount_code=FOUNDING",
-  "/go/quartet-solo": "https://buy.polar.sh/polar_cl_xiP6MgTNEa7FvtiUf53Vh8FB3UvMM1QYjR0mH0VbT6Y?discount_code=FOUNDING",
-  "/go/quartet-team": "https://buy.polar.sh/polar_cl_hnJpkutnVnBghDVEi8mMHl9kWItLkTCf6kN440UiWh1",
-  "/go/runnerproof": "https://buy.polar.sh/polar_cl_R1Dv8vy1a8cYwpaF0p3oyocRHiqEk0jpfm6Cu1Jpv4n",
-  "/go/leastproof": "https://buy.polar.sh/polar_cl_aVvSk09UTJUH7xuHK78XNv6En7Li6XFvjGvg92V2XPQ",
-  "/go/complyproof": "https://buy.polar.sh/polar_cl_kaCzarfNUC0jcV74WCv0HUxutN3KXU90pgFLd2Qun1S",
+  // Legacy Quartet links redirect cleanly to StackGuard Pro pricing (Quartet discontinued)
+  "/go/quartet": "https://stackguard.oriancy.com/#pricing",
+  "/go/quartet-solo": "https://stackguard.oriancy.com/#pricing",
+  "/go/quartet-team": "https://stackguard.oriancy.com/#pricing",
   "/go/openvsx": "https://open-vsx.org/extension/oriancy/stackguard",
   "/go/vsix": "https://github.com/oriancy/stackguard/releases/latest",
   "/go/github": "https://github.com/oriancy/stackguard",
@@ -82,7 +83,7 @@ function cacheControlFor(pathname) {
 // Cloudflare Web Analytics manual setup snippet (canonical type="module" format, T-09a).
 // Must stay in sync with the site's Web Analytics manual snippet; the zone's Web Analytics
 // site (auto_install=false, manual setup) accepts this snippet's POSTs to cloudflareinsights.com.
-const CF_BEACON = '<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\'{"token":"4e2fe4a50f3c48669179b553328a9cf2"}\'></script>';
+const CF_BEACON = '<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\'{"token":"b9c413e460e449f4b9055a131f9f585e"}\'></script>';
 async function withBeacon(resp, headers) {
   if (!(headers.get("content-type") || "").toLowerCase().includes("text/html")) {
     return new Response(resp.body, { status: resp.status, statusText: resp.statusText, headers });
@@ -99,6 +100,12 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const cleanPath = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, "") : url.pathname;
+    if (cleanPath === "/benchmark" || cleanPath === "/benchmark.html") {
+      const headers = new Headers(SECURITY_HEADERS);
+      headers.set("Location", "https://stackguard.oriancy.com/n8n-mcp-security-benchmark-2026.html");
+      headers.set("Cache-Control", "public, max-age=3600");
+      return new Response(null, { status: 301, headers });
+    }
     if (Object.prototype.hasOwnProperty.call(GO_REDIRECTS, cleanPath)) {
       const headers = new Headers(SECURITY_HEADERS);
       headers.set("Cache-Control", "no-store");

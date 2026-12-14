@@ -436,9 +436,10 @@
 
     <main class="wrap">
       <span class="kicker">v0.3.3 · 100% Client-Side AST Checker · 0 Egress · 0 Login</span>
-      <h1>Interactive <code>mcp.json</code> &amp; <code>docker-compose.yml</code> Security Checker</h1>
+      <h1>Check your client’s n8n, MCP and Docker configuration.</h1>
       <p class="lead">
-        Paste your Cursor / Claude Desktop <code>mcp.json</code> or production <code>docker-compose.yml</code> below to get an instant <strong>/100 security score</strong>, line-by-line findings, and direct remediation guides. Runs <strong>100% locally in your browser</strong> with <strong>0 bytes sent over the network</strong>.
+        Scan before production. All 74 rules are free in the browser, with a <strong>/100 security score</strong>
+        and line-by-line fixes. Check DevTools → Network while scanning to verify <strong>0 bytes uploaded</strong>.
       </p>
 
       <section class="scanner-shell" id="interactive-checker" aria-label="Interactive MCP and Docker Compose Security Checker">
@@ -450,6 +451,7 @@
           Click a preset below or paste your own config. Every finding links directly to its verified StackGuard rule documentation (<code>/rules/&lt;id&gt;.html</code>).
         </p>
 
+        <button id="agency-sample" type="button" class="btn btn-primary btn-sm">Load broken n8n + MCP agency stack</button>
         <div class="sample-row checker-sample-row" role="group" aria-label="One-click example configurations">
           <button
             type="button"
@@ -485,13 +487,13 @@
           </button>
         </div>
 
-        <label class="sr-only" for="checker-input">Paste mcp.json, docker-compose.yml, .env, or nginx.conf configuration</label>
+        <label class="sr-only" for="checker-input">Paste an n8n workflow, mcp.json, docker-compose.yml, .env, or nginx.conf configuration</label>
         <textarea
           id="checker-input"
           class="scanner-textarea"
           spellcheck="false"
           autocomplete="off"
-          aria-label="Paste mcp.json, docker-compose.yml, .env, or nginx.conf configuration"
+          aria-label="Paste an n8n workflow, mcp.json, docker-compose.yml, .env, or nginx.conf configuration"
           placeholder="Paste your .cursor/mcp.json, docker-compose.yml, .env, nginx.conf, Caddyfile, or traefik.yml here..."
         ></textarea>
 
@@ -499,7 +501,8 @@
           <label class="scanner-mode-wrap" for="checker-mode">
             <span>Format:</span>
             <select id="checker-mode" class="scanner-select">
-              <option value="auto" selected>Auto-detect (mcp.json / docker-compose.yml / .env / nginx.conf / Proxy)</option>
+              <option value="auto" selected>Auto-detect format</option>
+              <option value="n8n">n8n workflow JSON</option>
               <option value="mcp">MCP Config (mcp.json)</option>
               <option value="docker">Docker Compose / .env</option>
               <option value="proxy">Reverse Proxy (nginx.conf / Caddyfile / Traefik)</option>
@@ -536,7 +539,38 @@
         <div id="checker-diff-panel" class="autofix-diff-panel" hidden aria-live="polite"></div>
 
         <div id="checker-summary" class="scanner-summary" aria-live="polite"></div>
+        <aside id="audit-pack" tabindex="-1" aria-labelledby="audit-pack-title" hidden>
+          <div class="audit-brief">
+            <strong data-summary aria-live="polite"></strong>
+            <p data-priority></p>
+            <div data-files hidden>
+              <p>The preview and checklist cover both files. The editor shows one file at a time. Editing starts a single-file scan.</p>
+              <button type="button" class="sample-btn" data-file="n8n">n8n workflow</button>
+              <button type="button" class="sample-btn" data-file="mcp">mcp.json</button>
+            </div>
+          </div>
+          <h3 id="audit-pack-title">Client-Ready White-Label Audit Pack</h3>
+          <p>Pro scans your workspace, exports SARIF for CI/CD and names your agency and client on a print-ready report. The engine credit stays visible. <a href="/sample-audit-report.html">View sample report</a> · <a href="/n8n-mcp-security-benchmark-2026.html">Read 2026 n8n/MCP benchmark</a></p>
+          <div class="audit-actions">
+            <input type="text" data-brand-input aria-label="Agency or client name for local PDF preview" placeholder="Agency / Client name (optional)" maxlength="80" />
+            <button type="button" class="btn btn-secondary btn-sm" data-preview-pdf>Preview PDF locally</button>
+          </div>
+          <div class="audit-actions">
+            <a class="btn btn-primary btn-sm" data-plan="/go/team" href="/go/team" rel="noreferrer">Team · 10 seats · $39.20 Founding</a>
+            <a class="btn btn-secondary btn-sm" data-plan="/go/solo" href="/go/solo" rel="noreferrer">Solo · $29</a>
+          </div>
+          <form>
+            <label for="audit-email">Free remediation checklist for this scan</label>
+            <div class="audit-actions">
+              <input id="audit-email" type="email" name="email" autocomplete="email" placeholder="you@agency.com" required maxlength="254" />
+              <button type="submit" class="btn btn-secondary btn-sm">Download checklist</button>
+            </div>
+            <small>Generated locally. Your email goes to checkout only if you follow a plan link. No signup.</small>
+            <div role="status"></div>
+          </form>
+        </aside>
         <div id="checker-results" aria-live="polite"></div>
+        <p class="infra-link"><a href="https://stackblueprint.oriancy.com/#kits">Need hardened n8n Docker + encrypted R2 backups?</a> Explore StackBlueprint EP01.</p>
       </section>
 
       <section id="audit-pdf-export" class="pdf-export-band" aria-labelledby="audit-pdf-heading">
@@ -561,8 +595,8 @@
           data-pdf-label="Print / Save Audit PDF"
           data-polar-url="/go/team"
           data-polar-label="StackGuard Pro Team — $39.20 Founding (-20%)"
-          data-polar-secondary-url="/go/quartet"
-          data-polar-secondary-label="Quartet (All 4 Scanners) — $111.20 Founding (-20%)"
+          data-polar-secondary-url="/go/solo"
+          data-polar-secondary-label="StackGuard Pro Solo — $29 One-Time (3 seats)"
           novalidate
         >
           <label class="sr-only" for="sg-checker-email">Work or personal email for Audit PDF export</label>
@@ -729,7 +763,7 @@
         <h2 id="pro-cta-heading">Free Manual Check vs. StackGuard Pro (All 74 CLI/IDE Rules + Client PDF Dossiers)</h2>
         <div class="checker-promo-strip">
           <strong>Launch Promo · Code <span class="promo-code-chip">FOUNDING</span> = 20% OFF</strong>
-          <span>Auto-applied on Pro Team ($39.20 vs $49 · 10 seats) &amp; Quartet Solo ($111.20 vs $139) · Pro Solo flat $29 one-time · 0 subscription · 14-day refund.</span>
+          <span>Auto-applied on Pro Team ($39.20 vs $49 · 10 seats) · Pro Solo flat $29 one-time (3 seats) · 0 subscription · 14-day refund.</span>
         </div>
         <div class="checker-pro-diff">
           <div class="checker-pro-col">
@@ -775,7 +809,7 @@
           </a>
         </div>
         <p class="pro-alt-links">
-          Also available: <a href="/go/quartet" rel="noopener" data-cta="checker-quartet-founding">Quartet (All 4 Scanners) — $111.20 Founding (-20% · reg. $139)</a> · Instant Polar.sh MoR VAT invoice · 0 subscription · 14-day refund.
+          Compare coverage: <a href="/n8n-mcp-security-benchmark-2026.html" data-cta="checker-benchmark">2026 n8n &amp; MCP Benchmark vs n8n audit, KICS &amp; mcp-scan</a> · Instant Polar.sh MoR VAT invoice · 0 subscription · 14-day refund.
         </p>
       </section>
 
@@ -830,7 +864,8 @@
     </footer>
 
     <script defer src="/scanner-bundle.js"></script>
-    <script defer src="/checker-ui.js"></script>
     <script defer src="/waitlist.js"></script>
+    <script defer src="/audit-pack.js"></script>
+    <script defer src="/checker-ui.js"></script>
   </body>
 </html>
