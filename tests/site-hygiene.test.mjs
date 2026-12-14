@@ -285,3 +285,41 @@ test("site-worker /go/* bloque les robots et redirige les visiteurs en GET et HE
     }
   }
 });
+
+test("checker-ui.js sorts CRITICAL findings first (no zero-falsy sevOrder[x] || bug) and rejects unknown/proto keys", () => {
+  const src = fs.readFileSync(path.join(SITE_DIR, "checker-ui.js"), "utf8");
+  assert.doesNotMatch(
+    src,
+    /sevOrder\[[^\]]+\]\s*\|\|/,
+    "checker-ui.js must never use `sevOrder[k] || fallback` because CRITICAL=0 is falsy",
+  );
+  const checkerHtml = fs.readFileSync(path.join(SITE_DIR, "checker.html"), "utf8");
+  assert.match(checkerHtml, /\/checker-ui\.js\?v=/, "checker.html must bust cache on checker-ui.js");
+
+  // Verify the exact runtime comparator behavior across all boundaries (CRITICAL=0, HIGH, MEDIUM, LOW, empty, unknown, prototype key)
+  const sevOrder = Object.create(null);
+  sevOrder.CRITICAL = 0;
+  sevOrder.HIGH = 1;
+  sevOrder.MEDIUM = 2;
+  sevOrder.LOW = 3;
+  const rankOf = (lvl) => (Object.prototype.hasOwnProperty.call(sevOrder, lvl) ? sevOrder[lvl] : 9);
+  const sample = [
+    { riskLevel: "MEDIUM", line: 2, ruleId: "N8N006" },
+    { riskLevel: "constructor", line: 1, ruleId: "PROTO" },
+    { riskLevel: "LOW", line: 3, ruleId: "DKR010" },
+    { riskLevel: "", line: 4, ruleId: "EMPTY" },
+    { riskLevel: "CRITICAL", line: 12, ruleId: "N8N001" },
+    { riskLevel: "HIGH", line: 5, ruleId: "MCP001" },
+    { riskLevel: "FUTURE_SEV", line: 6, ruleId: "FUT" },
+    { riskLevel: "CRITICAL", line: 4, ruleId: "N8N005" },
+  ];
+  const sorted = sample.slice().sort((a, b) => {
+    const sd = rankOf(a.riskLevel) - rankOf(b.riskLevel);
+    if (sd !== 0) return sd;
+    return (a.line || 0) - (b.line || 0) || String(a.ruleId).localeCompare(String(b.ruleId));
+  });
+  assert.deepEqual(
+    sorted.map((x) => x.ruleId),
+    ["N8N005", "N8N001", "MCP001", "N8N006", "DKR010", "PROTO", "EMPTY", "FUT"],
+  );
+});

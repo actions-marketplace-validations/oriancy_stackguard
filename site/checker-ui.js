@@ -557,10 +557,17 @@
         return;
       }
 
-      // Line-by-line findings ordered by severity then line number
-      var sevOrder = { CRITICAL: 0, HIGH: 1, MEDIUM: 2, LOW: 3 };
+      // Line-by-line findings ordered by severity (CRITICAL=0 first) then line number
+      var sevOrder = Object.create(null);
+      sevOrder.CRITICAL = 0;
+      sevOrder.HIGH = 1;
+      sevOrder.MEDIUM = 2;
+      sevOrder.LOW = 3;
+      var rankOf = function (lvl) {
+        return Object.prototype.hasOwnProperty.call(sevOrder, lvl) ? sevOrder[lvl] : 9;
+      };
       var sorted = report.findings.slice().sort(function (a, b) {
-        var sd = (sevOrder[a.riskLevel] || 9) - (sevOrder[b.riskLevel] || 9);
+        var sd = rankOf(a.riskLevel) - rankOf(b.riskLevel);
         if (sd !== 0) return sd;
         return (a.line || 0) - (b.line || 0) || String(a.ruleId).localeCompare(String(b.ruleId));
       });
