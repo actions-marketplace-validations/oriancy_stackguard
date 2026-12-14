@@ -241,6 +241,8 @@ test.describe("StackGuard Web Real Browser E2E (CSP + Mobile 390px + Axe + 0-Egr
       "/rules/dkr001.html",
       "/mcp-security-scanner.html",
       "/docker-compose-security-checker.html",
+      "/n8n-mcp-security-benchmark-2026.html",
+      "/sample-audit-report.html",
     ]) {
       const resp = await page.goto(route, { waitUntil: "networkidle" });
       expect(resp.status(), `Non-200 on ${route}`).toBe(200);
@@ -274,7 +276,7 @@ for (const [pagePath, clean] of [["/index.html", "[data-sample=cleanMcp]"], ["/c
     expect(checklist).toContain("MCP001");
     expect(checklist).toContain("N8N001");
     expect(checklist).not.toContain("demo_hardcoded");
-    for (const plan of ["team", "solo"]) {
+    for (const plan of ["agency", "solo"]) {
       const href = await panel.locator(`[data-plan="/go/${plan}"]`).getAttribute("href");
       expect(href).toMatch(new RegExp(`^/go/${plan}\\?`));
       expect(new URL(href, page.url()).searchParams.get("customer_email")).toBe("team+audit@example.org");

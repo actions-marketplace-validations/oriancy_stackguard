@@ -42,7 +42,7 @@
         )
       )
     ).join("");
-    const upgradeUrl = new URL("/go/team", window.location.origin).href;
+    const upgradeUrl = new URL("/go/agency", window.location.origin).href;
     return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHtml(label)} — StackGuard Audit Preview</title>
 <style>body{font-family:system-ui,-apple-system,sans-serif;color:#111827;background:#fff;margin:32px auto;max-width:900px;padding:0 20px;line-height:1.45}
 .bar{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #111827;padding-bottom:12px;margin-bottom:20px;flex-wrap:wrap;gap:12px}

@@ -264,7 +264,7 @@ test("site-worker /go/* bloque les robots et redirige les visiteurs en GET et HE
   const { default: worker } = await import("../deploy/site-worker/index.mjs");
   const bots = ["GPTBot/1.2", "Googlebot/2.1", "ClaudeBot/1.0", "Mozilla/5.0 HeadlessChrome/120.0"];
   const visitors = ["Mozilla/5.0 Safari/605.1.15", "Mozilla/5.0 Chrome/130.0", "Firefox/132.0", "curl/8.7.1"];
-  for (const route of ["team", "github", "openvsx", "vsix", "report"]) {
+  for (const route of ["team", "agency", "github", "openvsx", "vsix", "report"]) {
     for (const method of ["GET", "HEAD"]) {
       const request = (ua) => new Request(`https://stackguard.oriancy.com/go/${route}`, {
         method, headers: { "user-agent": ua },
@@ -281,9 +281,59 @@ test("site-worker /go/* bloque les robots et redirige les visiteurs en GET et HE
         const redirect = await worker.fetch(request(ua));
         assert.equal(redirect.status, 302, `${method} /go/${route} · ${ua}`);
         assert.ok(redirect.headers.has("Location"));
+        if (route === "agency") {
+          const location = new URL(redirect.headers.get("Location"));
+          assert.equal(location.searchParams.get("utm_content"), "agency", `${method} /go/agency · ${ua}`);
+          assert.equal(location.searchParams.get("discount_code"), "FOUNDING");
+        }
       }
     }
   }
+});
+
+test("les CTA agences pointent sur /go/agency, les CTA dev restent sur /go/team et /go/solo", async () => {
+  const { default: worker } = await import("../deploy/site-worker/index.mjs");
+  const read = (rel) => fs.readFileSync(path.join(SITE_DIR, rel), "utf8");
+  const between = (html, start, end) => {
+    const from = html.indexOf(start);
+    assert.ok(from >= 0, `marqueur introuvable : ${start}`);
+    const to = html.indexOf(end, from);
+    assert.ok(to > from, `marqueur de fin introuvable : ${end}`);
+    return html.slice(from, to);
+  };
+
+  // Page benchmark : 100 % agences, aucun CTA Team non attribué.
+  const bench = read("n8n-mcp-security-benchmark-2026.html");
+  assert.ok((bench.match(/href="\/go\/agency"/g) || []).length >= 3, "benchmark : CTA Team -> /go/agency");
+  assert.doesNotMatch(bench, /href="\/go\/team"/, "benchmark : zéro CTA /go/team (attribution agence)");
+
+  // Accueil : section #agencies + pack white-label.
+  const index = read("index.html");
+  const agencies = between(index, 'id="agencies"', "</section>");
+  assert.ok(agencies.includes('href="/go/agency"'), "index #agencies doit lier /go/agency");
+  assert.doesNotMatch(agencies, /href="\/go\/team"/, "index #agencies ne doit plus lier /go/team");
+  assert.ok(index.includes('data-plan="/go/agency" href="/go/agency"'), "index : pack white-label -> /go/agency");
+
+  // Rapport exemple : barre d'outils PDF + bandeau white-label.
+  const report = read("sample-audit-report.html");
+  const strip = between(report, 'class="pro-strip', "</section>");
+  assert.ok(strip.includes('href="/go/agency"'), "sample report : bandeau white-label -> /go/agency");
+  assert.ok(strip.includes('href="/go/solo"'), "sample report : Solo reste sur /go/solo");
+  assert.ok(between(report, 'class="report-toolbar', "<article").includes('href="/go/agency"'), "sample report : barre PDF -> /go/agency");
+
+  // Checker : pack white-label / Print-PDF agence sur /go/agency, CTA dev généraux inchangés.
+  const checker = read("checker.html");
+  const pack = between(checker, 'id="audit-pack"', "</aside>");
+  assert.ok(pack.includes('data-plan="/go/agency" href="/go/agency"'), "checker : pack white-label -> /go/agency");
+  assert.ok(pack.includes('data-plan="/go/solo" href="/go/solo"'), "checker : Solo du pack reste sur /go/solo");
+  assert.ok(checker.includes('data-cta="checker-pro-team-founding"'), "checker : CTA dev Team conservé");
+  assert.match(checker, /href="\/go\/team"\s+rel="noopener"\s+data-cta="checker-pro-team-founding"/, "checker : CTA dev Team -> /go/team");
+  assert.match(checker, /href="\/go\/solo"\s+rel="noopener"\s+data-cta="checker-pro-solo"/, "checker : CTA dev Solo -> /go/solo");
+  assert.ok(read("audit-pack.js").includes('new URL("/go/agency"'), "PDF local brandé agence -> /go/agency");
+
+  const resp = await worker.fetch(new Request("https://stackguard.oriancy.com/go/agency", { headers: { "user-agent": "Mozilla/5.0 Safari/605.1.15" } }));
+  assert.equal(resp.status, 302);
+  assert.equal(new URL(resp.headers.get("Location")).searchParams.get("utm_content"), "agency");
 });
 
 test("checker-ui.js sorts CRITICAL findings first (no zero-falsy sevOrder[x] || bug) and rejects unknown/proto keys", () => {
