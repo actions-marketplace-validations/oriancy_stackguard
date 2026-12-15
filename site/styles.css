@@ -2597,3 +2597,9 @@ table.handover-table th[scope="row"] { background: var(--surface-alt); color: va
 @media print {
   #audit-pack, .infra-link { display: none; }
 }
+
+/* EP02 bidirectional lab proof bridge (strict CSP, zero inline style) */
+.ep-proof-band { margin-bottom: 24px; }
+.ep-proof-actions { display: flex; flex-direction: column; gap: 10px; justify-content: center; min-width: 240px; }
+.ep-proof-cta { text-align: center; text-decoration: none; }
+.ep-proof-link { text-align: center; font-weight: 600; }

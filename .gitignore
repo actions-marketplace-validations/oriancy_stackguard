@@ -16,3 +16,4 @@ site/fonts/
 # Local agent context & Playwright artefacts (never commit)
 .brain/
 test-results/
+.metadata_never_index

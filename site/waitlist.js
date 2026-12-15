@@ -226,9 +226,82 @@
     return card;
   }
 
+  const CLIENT_HEADER_NAME = "X-Oriancy-Waitlist";
+  const CLIENT_HEADER_VALUE = "2";
+
+  function deriveChallengeUrl(actionUrl) {
+    try {
+      const u = new URL(actionUrl || "https://waitlist.oriancy.com/api/waitlist");
+      u.pathname = "/api/challenge";
+      u.search = "";
+      return u.toString();
+    } catch {
+      return "https://waitlist.oriancy.com/api/challenge";
+    }
+  }
+
+  function attachChallengePrefetch(form) {
+    const state = { token: "", issuedAt: 0, minDwellMs: 1500, inflight: null };
+    const prefetch = () => {
+      if (state.token && Date.now() - state.issuedAt < 25 * 60 * 1000) return state.inflight;
+      if (state.inflight) return state.inflight;
+      const endpoint = deriveChallengeUrl(form.action);
+      state.inflight = fetch(endpoint, { method: "GET", headers: { Accept: "application/json" } })
+        .then((r) => (r && r.ok ? r.json() : null))
+        .then((d) => {
+          if (d && d.ok && typeof d.challenge === "string" && d.challenge) {
+            state.token = d.challenge;
+            state.issuedAt = Date.now();
+            state.minDwellMs = Number(d.minDwellMs) || 1500;
+          }
+        })
+        .catch(() => {})
+        .finally(() => { state.inflight = null; });
+      return state.inflight;
+    };
+    form.addEventListener("focusin", prefetch);
+    form.addEventListener("pointerdown", prefetch);
+    return {
+      getToken() { return state.token; },
+      consume() { state.token = ""; state.issuedAt = 0; },
+      async waitDwell() {
+        const ms = Math.max(0, state.minDwellMs - (Date.now() - state.issuedAt));
+        if (ms > 0) await new Promise((r) => setTimeout(r, Math.min(ms, 3000)));
+      },
+    };
+  }
+
+  async function submitWaitlistPayload(endpoint, payload, challengeCtrl) {
+    const send = async (token) => {
+      const bodyObj = token ? { ...payload, challenge: token } : { ...payload };
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+          [CLIENT_HEADER_NAME]: CLIENT_HEADER_VALUE,
+        },
+        body: JSON.stringify(bodyObj),
+      });
+      const data = await res.json().catch(() => ({}));
+      return { res, data };
+    };
+    const prefetched = challengeCtrl ? challengeCtrl.getToken() : "";
+    if (prefetched && challengeCtrl) await challengeCtrl.waitDwell();
+    let result = await send(prefetched);
+    if (result.res.status === 403 && result.data && typeof result.data.challenge === "string" && result.data.challenge) {
+      const waitMs = (Number(result.data.minDwellMs) || 1500) + 100;
+      await new Promise((r) => setTimeout(r, Math.min(waitMs, 3000)));
+      result = await send(result.data.challenge);
+    }
+    if (challengeCtrl) challengeCtrl.consume();
+    return result;
+  }
+
   function bindWaitlistForm(form) {
     if (!form || form.dataset.waitlistBound === "1") return;
     form.dataset.waitlistBound = "1";
+    const challengeCtrl = attachChallengePrefetch(form);
 
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
@@ -270,12 +343,11 @@
             bodyPayload.summary = summary.trim().slice(0, 240);
           }
         }
-        const res = await fetch(form.action || "https://waitlist.oriancy.com/api/waitlist", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify(bodyPayload),
-        });
-        const data = await res.json().catch(() => ({}));
+        const { res, data } = await submitWaitlistPayload(
+          form.action || "https://waitlist.oriancy.com/api/waitlist",
+          bodyPayload,
+          challengeCtrl,
+        );
         if (!res.ok || !data.ok) {
           throw new Error(data.error || `HTTP ${res.status}`);
         }
