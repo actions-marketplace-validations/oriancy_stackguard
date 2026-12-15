@@ -124,6 +124,19 @@ nav.top-nav a:hover {
   color: #ffffff;
 }
 
+@media (min-width: 960px) {
+  .header-inner {
+    flex-wrap: nowrap;
+    gap: 14px;
+  }
+  nav.top-nav {
+    flex-wrap: nowrap;
+    gap: 14px;
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
+}
+
 main.wrap,
 main {
   padding-top: 48px;

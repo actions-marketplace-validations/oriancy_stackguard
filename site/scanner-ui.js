@@ -329,7 +329,7 @@
   function buildCiGatePreview() {
     return [
       "# Included in StackGuard Pro Pack v0.3.3: ci/github-actions-stackguard-sarif.yml",
-      "# 100% SHA-pinned · RunnerProof 100/100 (0 findings) · 1 single Polar validation per run",
+      "# 100% SHA-pinned · StackGuard 100/100 (0 findings) · 1 single Polar validation per run",
       "name: StackGuard Security Gate (SARIF 2.1.0)",
       "on:",
       "  push: { branches: [main] }",
