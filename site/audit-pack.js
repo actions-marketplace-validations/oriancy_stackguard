@@ -64,6 +64,7 @@ body{overflow-wrap:anywhere}.cta>div{flex-wrap:wrap}
 <table><thead><tr><th>Severity</th><th>Rule</th><th>Location</th><th>Issue</th><th>Remediation</th></tr></thead><tbody>${rows}</tbody></table>
 <div class="cta no-print"><div><strong>Need workspace reports and SARIF in CI/CD?</strong><div style="font-size:12px;color:#4b5563">StackGuard Pro Team ($39.20 Founding · 10 seats · one-time, 14-day refund)</div></div>
 <div style="display:flex;gap:8px"><button class="btn" id="print-preview">Print / Save PDF</button><a class="btn" href="${escapeHtml(upgradeUrl)}">Unlock Pro Team →</a></div></div>
+<p style="margin-top:16px;font-size:11px;color:#6b7280;border-top:1px solid #e5e7eb;padding-top:8px">LOCAL FREE PREVIEW — Generated in browser by StackGuard AST (stackguard.oriancy.com · 0 bytes uploaded). Unlock full-workspace CI/CD SARIF &amp; unbranded client dossiers with StackGuard Pro.</p>
 </body></html>`;
   }
 
