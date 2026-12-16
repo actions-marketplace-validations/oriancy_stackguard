@@ -17,6 +17,17 @@
 
 Verify the zero-egress guarantee yourself: open **DevTools → Network** on [stackguard.oriancy.com](https://stackguard.oriancy.com/?s=gh-sg#scanner), paste any config or click a vulnerable preset — **0 bytes** leave your device.
 
+## 2026 Empirical Scan: 154 Live Public n8n, MCP & Docker Stacks Audited
+
+Reproducible locally with `node scripts/scan-public-benchmark-2026.mjs` (dataset in [`docs/benchmark-2026-real-scan.json`](docs/benchmark-2026-real-scan.json), full write-up at [stackguard.oriancy.com/n8n-mcp-security-benchmark-2026.html](https://stackguard.oriancy.com/n8n-mcp-security-benchmark-2026.html)) :
+
+| Public Cohort (Dec 16, 2026) | Scanned | ERROR Rate | Avg Score | Headline Findings |
+|---|---:|---:|---:|---|
+| Free n8n Community Workflows (`api.n8n.io`) | 120 | **30.8%** | 49.4 / 100 | `20.8%` hardcoded API keys (`N8N005`), `25.0%` dynamic SSRF URLs (`N8N022`), `80.8%` leaked `instanceId` (`N8N009`) |
+| Public GitHub `mcp.json` Configs | 18 | **61.1%** | 81.6 / 100 | `61.1%` unpinned `npx` supply chain (`MCP002`), `22.2%` auto-install unscoped `npx -y` (`MCP011`) |
+| Major Self-Hosted OSS Docker / Caddy Stacks | 16 | **87.5%** | 9.6 / 100 | `56.3%` DB/admin ports on `0.0.0.0` (`DKR001`), `56.3%` `:latest` tags (`DKR004`), `100%` root/no mem limit |
+| **Combined (All Layers)** | **154** | **40.3%** | **49.1 / 100** | **1,931 findings (166 errors) · 96.1% had &ge;1 finding** |
+
 ---
 
 ## Free Core (MIT) vs. Pro Pack (One-Time License, Zero Subscription)
