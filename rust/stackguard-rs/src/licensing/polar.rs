@@ -3,6 +3,7 @@ use serde_json::{json, Value};
 
 pub const POLAR_ORGANIZATION_ID: &str = "72a6eaf3-66b1-4f2a-aa01-a299d40b95db";
 pub const POLAR_API_BASE: &str = "https://api.polar.sh/v1/customer-portal/license-keys";
+pub const POLAR_API_VERSION: &str = "2026-10";
 
 pub struct LicenseValidation {
     pub valid: bool,
@@ -33,6 +34,7 @@ pub fn validate_polar_license(license_key: &str, activation_id: Option<&str>) ->
     let resp = match agent
         .post(&url)
         .header("Content-Type", "application/json")
+        .header("Polar-Version", POLAR_API_VERSION)
         .send_json(Value::Object(payload))
     {
         Ok(r) => r,

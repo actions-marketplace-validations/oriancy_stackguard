@@ -120,6 +120,17 @@ const LEGACY_REDIRECT_HOSTS = new Set(["runnerproof.oriancy.com", "leastproof.or
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.protocol === "http:") {
+      const httpsUrl = new URL(url.href);
+      httpsUrl.protocol = "https:";
+      return new Response(null, {
+        status: 301,
+        headers: {
+          Location: httpsUrl.href,
+          "Cache-Control": "public, max-age=3600",
+        },
+      });
+    }
     const cleanPath = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, "") : url.pathname;
     if (LEGACY_REDIRECT_HOSTS.has(url.hostname.toLowerCase())) {
       const target =
