@@ -5,7 +5,7 @@ const SECURITY_HEADERS = {
   "X-Frame-Options": "DENY",
   "Referrer-Policy": "strict-origin-when-cross-origin",
   "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
-  "Content-Security-Policy": "default-src 'self'; script-src 'self' 'sha256-7agNj98gaeIFadD5Bz67ZHC5taMxrQfVo6GFyIjtCww=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.polar.sh https://cloudflareinsights.com https://waitlist.oriancy.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self' https://buy.polar.sh https://waitlist.oriancy.com"
+  "Content-Security-Policy": "default-src 'self'; script-src 'self' 'sha256-7agNj98gaeIFadD5Bz67ZHC5taMxrQfVo6GFyIjtCww=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self' https://api.polar.sh https://cloudflareinsights.com https://waitlist.oriancy.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self' https://buy.polar.sh https://waitlist.oriancy.com"
 };
 
 const GO_REDIRECTS = {
@@ -75,8 +75,13 @@ function buildRedirectLocation(baseLocation, incomingUrl) {
 }
 
 function cacheControlFor(pathname) {
-  if (pathname.endsWith(".html")) return "public, max-age=300, must-revalidate";
-  if (/\.(?:m?js|css)$/.test(pathname)) return "public, max-age=3600, stale-while-revalidate=86400";
+  if (pathname.endsWith(".html")) return "public, max-age=300, stale-while-revalidate=3600";
+  if (/\.(?:m?js|css|svg|png|jpe?g|webp|ico|woff2?|mp4|webm)$/i.test(pathname)) {
+    return "public, max-age=86400, stale-while-revalidate=604800";
+  }
+  if (/\.(?:xml|txt|json)$/i.test(pathname)) {
+    return "public, max-age=3600, stale-while-revalidate=86400";
+  }
   return null;
 }
 
@@ -84,8 +89,15 @@ function cacheControlFor(pathname) {
 // Must stay in sync with the site's Web Analytics manual snippet; the zone's Web Analytics
 // site (auto_install=false, manual setup) accepts this snippet's POSTs to cloudflareinsights.com.
 const CF_BEACON = '<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\'{"token":"b9c413e460e449f4b9055a131f9f585e"}\'></script>';
-async function withBeacon(resp, headers) {
-  if (!(headers.get("content-type") || "").toLowerCase().includes("text/html")) {
+async function withBeacon(resp, headers, method) {
+  if (
+    method === "HEAD" ||
+    resp.status === 101 ||
+    resp.status === 204 ||
+    resp.status === 205 ||
+    resp.status === 304 ||
+    !(headers.get("content-type") || "").toLowerCase().includes("text/html")
+  ) {
     return new Response(resp.body, { status: resp.status, statusText: resp.statusText, headers });
   }
   headers.delete("content-length");
@@ -95,6 +107,8 @@ async function withBeacon(resp, headers) {
     : html.replace(/<\/body>/i, `${CF_BEACON}\n</body>`);
   return new Response(out, { status: resp.status, statusText: resp.statusText, headers });
 }
+
+const BADGE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="210" height="22" role="img" aria-label="StackGuard: 74 Rules · 0-Egress"><title>StackGuard: 74 Rules · 0-Egress</title><rect width="84" height="22" rx="4" fill="#141413"/><rect x="80" width="130" height="22" rx="4" fill="#166534"/><rect x="80" width="6" height="22" fill="#166534"/><g fill="#F7F5F0" text-anchor="middle" font-family="ui-sans-serif,system-ui,-apple-system,sans-serif" font-size="11" font-weight="600"><text x="42" y="15">StackGuard</text><text x="145" y="15">74 Rules · 0-Egress</text></g></svg>`;
 
 const LEGACY_REDIRECT_HOSTS = new Set(["runnerproof.oriancy.com", "leastproof.oriancy.com"]);
 
@@ -118,6 +132,15 @@ export default {
       headers.set("Cache-Control", "public, max-age=3600");
       return new Response(null, { status: 301, headers });
     }
+    if (cleanPath === "/badge.svg" || cleanPath === "/badge") {
+      const headers = new Headers({
+        "Content-Type": "image/svg+xml; charset=utf-8",
+        "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800",
+        "X-Content-Type-Options": "nosniff",
+        "Access-Control-Allow-Origin": "*",
+      });
+      return new Response(request.method === "HEAD" ? null : BADGE_SVG, { status: 200, headers });
+    }
     if (Object.prototype.hasOwnProperty.call(GO_REDIRECTS, cleanPath)) {
       const headers = new Headers(SECURITY_HEADERS);
       headers.set("Cache-Control", "no-store");
@@ -130,6 +153,12 @@ export default {
       headers.set("Location", buildRedirectLocation(GO_REDIRECTS[cleanPath], url));
       return new Response(null, { status: 302, headers });
     }
+    if (request.method !== "GET" && request.method !== "HEAD") {
+      const headers = new Headers(SECURITY_HEADERS);
+      headers.set("Allow", "GET, HEAD");
+      headers.set("Cache-Control", "no-store");
+      return new Response("Method Not Allowed", { status: 405, headers });
+    }
     if (url.pathname === "/") url.pathname = "/index.html";
     const resp = await env.ASSETS.fetch(new Request(url, request));
     const headers = new Headers(resp.headers);
@@ -141,6 +170,6 @@ export default {
     if (url.pathname === "/checker.html" || url.pathname === "/checker") {
       return new Response(resp.body, { status: resp.status, statusText: resp.statusText, headers });
     }
-    return withBeacon(resp, headers);
+    return withBeacon(resp, headers, request.method);
   },
 };

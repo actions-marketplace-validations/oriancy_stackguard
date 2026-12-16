@@ -17,3 +17,7 @@ site/fonts/
 .brain/
 test-results/
 .metadata_never_index
+
+# Large video binaries served via Cloudflare Workers Assets + GitHub Releases
+site/media/*.mp4
+launch/video/*.mp4

@@ -2603,3 +2603,38 @@ table.handover-table th[scope="row"] { background: var(--surface-alt); color: va
 .ep-proof-actions { display: flex; flex-direction: column; gap: 10px; justify-content: center; min-width: 240px; }
 .ep-proof-cta { text-align: center; text-decoration: none; }
 .ep-proof-link { text-align: center; font-weight: 600; }
+
+/* 30-second matte product walkthrough player (zero glow, strict CSP) */
+.promo-video-shell {
+  margin: 26px 0 30px;
+  padding: 20px;
+  border: 1px solid var(--border, #e2ded6);
+  border-radius: 12px;
+  background: var(--surface, #ffffff);
+}
+.promo-video-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.promo-video-head h2 {
+  margin: 4px 0 0;
+  font-size: 1.25rem;
+}
+.promo-video-frame {
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #0f1115;
+  border: 1px solid #262a33;
+}
+.promo-video-frame video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

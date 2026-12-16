@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>StackGuard Local MCP Server (--mcp) for Cursor &amp; Claude Code | Oriancy</title>
+    <meta name="description" content="Install io.github.oriancy/stackguard — a 100% local, zero-egress stdio MCP server for Cursor, Claude Code, Windsurf &amp; VS Code. Audit mcp.json, n8n, Docker &amp; proxies in 1 command." />
+    <link rel="canonical" href="https://stackguard.oriancy.com/mcp-server.html" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="StackGuard" />
+    <meta property="og:url" content="https://stackguard.oriancy.com/mcp-server.html" />
+    <meta property="og:title" content="StackGuard Local MCP Server (--mcp) — 74 Zero-Egress Security Rules" />
+    <meta property="og:description" content="Run StackGuard as a local stdio MCP server inside Cursor, Claude Code, Windsurf, or VS Code. Zero telemetry, zero cloud uploads, Official MCP Registry verified." />
+    <meta property="og:image" content="https://stackguard.oriancy.com/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="StackGuard Local MCP Server (--mcp) — 74 Zero-Egress Security Rules" />
+    <meta name="twitter:description" content="Official MCP Registry server io.github.oriancy/stackguard: audit mcp.json, n8n workflows, Docker Compose, Caddyfile &amp; Traefik locally inside your AI coding agent." />
+    <meta name="twitter:image" content="https://stackguard.oriancy.com/og.png" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "StackGuard Local MCP Server (io.github.oriancy/stackguard)",
+      "url": "https://stackguard.oriancy.com/mcp-server.html",
+      "applicationCategory": "SecurityApplication",
+      "operatingSystem": "macOS, Linux, Windows",
+      "softwareVersion": "0.3.4",
+      "downloadUrl": "https://www.npmjs.com/package/@oriancy/stackguard",
+      "description": "100% local, zero-egress stdio MCP server exposing 4 read-only security auditing tools for mcp.json, n8n workflows, Docker Compose, Caddyfile, and Traefik.",
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://oriancy.com/#organization",
+        "name": "Oriancy",
+        "url": "https://oriancy.com/"
+      },
+      "offers": [
+        {
+          "@type": "Offer",
+          "name": "Free Local MCP Server & CLI (25 rules, MIT)",
+          "price": "0",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock",
+          "url": "https://stackguard.oriancy.com/mcp-server.html"
+        },
+        {
+          "@type": "Offer",
+          "name": "StackGuard Pro Solo (74 rules, 3 seats, perpetual)",
+          "price": "29",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock",
+          "url": "https://stackguard.oriancy.com/go/solo"
+        },
+        {
+          "@type": "Offer",
+          "name": "StackGuard Pro Team (74 rules, 10 seats, SARIF + Compliance)",
+          "price": "39.20",
+          "priceCurrency": "USD",
+          "availability": "https://schema.org/InStock",
+          "url": "https://stackguard.oriancy.com/go/team"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does the StackGuard MCP server send my configs or secrets to any cloud?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. StackGuard runs 100% locally over stdio JSON-RPC 2.0 with readOnlyHint: true and openWorldHint: false. Zero bytes of your configs, workflows, or keys leave your machine."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I install StackGuard MCP in Claude Code, Cursor, or Windsurf?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Run claude mcp add stackguard -- npx -y @oriancy/stackguard@0.3.4 --mcp in Claude Code, or add @oriancy/stackguard@0.3.4 with --mcp to .cursor/mcp.json or Windsurf mcp_config.json."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "StackGuard", "item": "https://stackguard.oriancy.com/" },
+        { "@type": "ListItem", "position": 2, "name": "Local MCP Server", "item": "https://stackguard.oriancy.com/mcp-server.html" }
+      ]
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="/">
+          <img src="/favicon.svg" alt="StackGuard logo" width="28" height="28" />
+          <span>StackGuard</span>
+        </a>
+        <nav class="top-nav" aria-label="Primary">
+          <a href="/checker.html">Interactive Checker</a>
+          <a href="/mcp-server.html" aria-current="page">MCP Server</a>
+          <a href="/n8n-workflow-security-audit.html">n8n</a>
+          <a href="/docker-compose-security-checker.html">Docker</a>
+          <a href="/support.html">Support</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">StackGuard</a>
+        <span aria-hidden="true">/</span>
+        <span>Local MCP Server (io.github.oriancy/stackguard)</span>
+      </nav>
+
+      <span class="kicker">Official MCP Registry · io.github.oriancy/stackguard · v0.3.4 · 0 Bytes Uploaded</span>
+      <h1>Local Zero-Egress Security Auditor MCP Server</h1>
+      <p class="lead">
+        Let <strong>Claude Code</strong>, <strong>Cursor</strong>, <strong>Windsurf</strong>, or <strong>VS Code</strong> audit your <code>mcp.json</code>, <code>*.n8n.json</code> workflows, <code>docker-compose.yml</code>, <code>Caddyfile</code>, and <code>traefik.yml</code> before committing or shipping to clients — 100% locally over stdio JSON-RPC 2.0.
+      </p>
+
+      <div class="cta-row">
+        <a class="btn btn-primary" href="/checker.html">Try 74-Rule Browser Checker (0 Upload)</a>
+        <a class="btn btn-green" href="/go/team" rel="noopener">Unlock All 74 Rules — Pro Team $39.20 (-20%) &rarr;</a>
+        <a class="btn btn-ghost" href="/go/solo" rel="noopener">Pro Solo — $29 once</a>
+      </div>
+
+      <h2>10-Second Setup by Client</h2>
+      <div class="grid-2">
+        <article class="card">
+          <h3>Claude Code (1 command)</h3>
+          <pre><code>claude mcp add stackguard -- npx -y @oriancy/stackguard@0.3.4 --mcp</code></pre>
+          <p class="small">Runs strictly offline with 25 critical free rules. Pass <code>-e STACKGUARD_LICENSE_KEY=...</code> to unlock all 74 Pro rules.</p>
+        </article>
+        <article class="card">
+          <h3>Cursor / Windsurf / VS Code (<code>mcp.json</code>)</h3>
+          <pre><code>{
+  "mcpServers": {
+    "stackguard": {
+      "command": "npx",
+      "args": ["-y", "@oriancy/stackguard@0.3.4", "--mcp"]
+    }
+  }
+}</code></pre>
+        </article>
+      </div>
+
+      <h2>4 Read-Only Local MCP Tools Exposed</h2>
+      <div class="grid-2">
+        <article class="card">
+          <h3><code>stackguard_audit_content</code></h3>
+          <p>Audits raw config text (<code>mcp.json</code>, n8n JSON, Docker Compose YAML, Caddyfile, Traefik) in memory and returns a 0–100 health score plus exact lines, CWE/SOC2/ISO27001/DORA IDs, and fixes.</p>
+        </article>
+        <article class="card">
+          <h3><code>stackguard_audit_workspace</code></h3>
+          <p>Discovers and scans every supported config file inside a local repository directory without ever touching the network (<code>readOnlyHint: true</code>, <code>openWorldHint: false</code>).</p>
+        </article>
+        <article class="card">
+          <h3><code>stackguard_list_rules</code></h3>
+          <p>Lists built-in AST rules filtered by stack (<code>mcp</code>, <code>n8n</code>, <code>docker</code>, <code>proxy</code>), severity, or tier.</p>
+        </article>
+        <article class="card">
+          <h3><code>stackguard_explain_rule</code></h3>
+          <p>Returns full vulnerability context, remediation steps, compliance mapping, and documentation URL for any rule ID (e.g. <code>MCP001</code>, <code>N8N021</code>, <code>DKR001</code>).</p>
+        </article>
+      </div>
+
+      <h2>Add the StackGuard Badge to Your README</h2>
+      <div class="card">
+        <p><img src="/badge.svg" alt="StackGuard Audited — 74 Rules · 0-Egress" width="210" height="22" /></p>
+        <pre><code>[![StackGuard Audited](https://stackguard.oriancy.com/badge.svg)](https://stackguard.oriancy.com/)</code></pre>
+        <p class="small">Pair with the <a href="https://github.com/marketplace/actions/stackguard-security-audit-mcp-n8n-docker-proxy" rel="noopener">GitHub Marketplace Action</a> (<code>uses: oriancy/stackguard@v0.3.4</code>) or <a href="/sample-audit-report.html">Print-PDF Client Audit Report</a>.</p>
+      </div>
+
+      <h2>Upgrade for Agencies &amp; Production CI/CD</h2>
+      <div class="card">
+        <p>Free mode runs 25 critical rules offline forever. <strong>StackGuard Pro</strong> unlocks all <strong>74 rules</strong>, <strong>SARIF 2.1.0</strong> GitHub Code Scanning, <strong>SOC 2 / ISO 27001 / DORA</strong> Markdown dossiers, and <strong>white-label client HTML/PDF reports</strong> — one-time perpetual license, 14-day refund guarantee.</p>
+        <div class="cta-row">
+          <a class="btn btn-green" href="/go/agency" rel="noopener">Agency / Team (10 seats) — $39.20 Founding &rarr;</a>
+          <a class="btn btn-ghost" href="/go/solo" rel="noopener">Solo (3 seats) — $29 once</a>
+        </div>
+      </div>
+
+      <h2 id="faq">Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <div class="faq-item">
+          <h3>Does the StackGuard MCP server send my configs or secrets to any cloud?</h3>
+          <p>No. StackGuard runs 100% locally over stdio JSON-RPC 2.0 with <code>readOnlyHint: true</code> and <code>openWorldHint: false</code>. Zero bytes of your configs, workflows, or keys leave your machine.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Is it listed in the Official MCP Registry?</h3>
+          <p>Yes — verified as <code>io.github.oriancy/stackguard</code> (v0.3.4) in <a href="https://registry.modelcontextprotocol.io/v0/servers?search=stackguard" rel="noopener">registry.modelcontextprotocol.io</a>, backed by npm <code>@oriancy/stackguard@0.3.4</code>.</p>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-row">
+        <div>
+          © 2026 <a href="https://oriancy.com/">Oriancy</a> · <a href="https://oriancy.com/legal.html">Legal notice</a> · <a href="mailto:support@oriancy.com">support@oriancy.com</a>
+        </div>
+        <div class="footer-links">
+          <a href="/">Home</a>
+          <a href="/checker.html">Checker</a>
+          <a href="/mcp-security-scanner.html">MCP Scanner</a>
+          <a href="/n8n-workflow-security-audit.html">n8n Auditor</a>
+          <a href="/rules.html">74 Rules</a>
+          <a href="/privacy.html">Privacy</a>
+          <a href="/support.html">Support</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

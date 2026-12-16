@@ -16,4 +16,4 @@ binding = "ASSETS"
 directory = "../../site"
 html_handling = "none"
 not_found_handling = "none"
-run_worker_first = ["/", "/*.html", "/benchmark", "/guides/*", "/rules/*", "/vs/*", "/go/*"]
+run_worker_first = ["/", "/*.html", "/benchmark", "/badge", "/badge.svg", "/guides/*", "/rules/*", "/vs/*", "/go/*"]

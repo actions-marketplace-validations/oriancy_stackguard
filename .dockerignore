@@ -1,0 +1,7 @@
+# Default-deny build context: include only the minimal files required to build dist/cli.js
+*
+!package.json
+!package-lock.json
+!tsconfig.json
+!src/
+!src/**
