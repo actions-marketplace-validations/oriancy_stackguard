@@ -1,7 +1,8 @@
-# Default-deny build context: include only the minimal files required to build dist/cli.js
+# Default-deny build context: include only the minimal Rust core required to build /stackguard
 *
-!package.json
-!package-lock.json
-!tsconfig.json
-!src/
-!src/**
+!rust/
+!rust/stackguard-rs/
+!rust/stackguard-rs/Cargo.toml
+!rust/stackguard-rs/Cargo.lock
+!rust/stackguard-rs/src/
+!rust/stackguard-rs/src/**

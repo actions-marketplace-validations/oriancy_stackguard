@@ -1,0 +1,153 @@
+name: Release Rust Native Binaries
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v0.4.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: aarch64-apple-darwin
+            os: macos-14
+            archive: tar.gz
+            bin: stackguard
+          - target: x86_64-apple-darwin
+            os: macos-13
+            archive: tar.gz
+            bin: stackguard
+          - target: x86_64-unknown-linux-musl
+            os: ubuntu-latest
+            archive: tar.gz
+            bin: stackguard
+            musl: true
+          - target: aarch64-unknown-linux-musl
+            os: ubuntu-24.04-arm
+            archive: tar.gz
+            bin: stackguard
+            musl: true
+          - target: x86_64-pc-windows-msvc
+            os: windows-latest
+            archive: zip
+            bin: stackguard.exe
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Install musl toolchain (Linux)
+        if: matrix.musl
+        run: sudo apt-get update && sudo apt-get install -y musl-tools cmake
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+          components: clippy,rustfmt
+
+      - name: Cache Cargo registry & build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust/stackguard-rs
+
+      - name: Lint & unit tests (host)
+        if: matrix.target == 'aarch64-apple-darwin' || matrix.target == 'x86_64-unknown-linux-musl'
+        working-directory: rust/stackguard-rs
+        run: |
+          cargo clippy --all-targets -- -D warnings
+          cargo test --lib
+
+      - name: Build release binary
+        working-directory: rust/stackguard-rs
+        run: cargo build --release --locked --target ${{ matrix.target }}
+
+      - name: Smoke test binary (native runners)
+        if: matrix.os != 'macos-13'
+        shell: bash
+        run: |
+          BIN="rust/stackguard-rs/target/${{ matrix.target }}/release/${{ matrix.bin }}"
+          "$BIN" --version
+          "$BIN" --list-rules | wc -l
+
+      - name: Package release archive (tar.gz)
+        if: matrix.archive == 'tar.gz'
+        shell: bash
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if [ -n "${{ inputs.tag }}" ]; then TAG="${{ inputs.tag }}"; fi
+          mkdir -p release-dist
+          cp "rust/stackguard-rs/target/${{ matrix.target }}/release/${{ matrix.bin }}" release-dist/stackguard
+          cp LICENSE README.md release-dist/
+          tar -C release-dist -czf "stackguard-${TAG}-${{ matrix.target }}.tar.gz" stackguard LICENSE README.md
+
+      - name: Package release archive (zip)
+        if: matrix.archive == 'zip'
+        shell: pwsh
+        run: |
+          $tag = if ("${{ inputs.tag }}") { "${{ inputs.tag }}" } else { "$env:GITHUB_REF_NAME" }
+          New-Item -ItemType Directory -Force -Path release-dist | Out-Null
+          Copy-Item "rust/stackguard-rs/target/${{ matrix.target }}/release/${{ matrix.bin }}" release-dist/stackguard.exe
+          Copy-Item LICENSE, README.md release-dist/
+          Compress-Archive -Path release-dist/* -DestinationPath "stackguard-${tag}-${{ matrix.target }}.zip"
+
+      - name: Upload archive artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-${{ matrix.target }}
+          path: stackguard-*.*
+
+  release:
+    name: Publish GitHub Release & Homebrew Formula
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Compute SHA256SUMS and render Homebrew formula
+        env:
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          cd artifacts
+          sha256sum stackguard-* > SHA256SUMS
+          cat SHA256SUMS
+          cd ..
+          node scripts/build-homebrew-formula.mjs \
+            --tag "$RELEASE_TAG" \
+            --sums artifacts/SHA256SUMS \
+            --out artifacts/stackguard.rb
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag || github.ref_name }}
+          generate_release_notes: true
+          files: |
+            artifacts/stackguard-*
+            artifacts/SHA256SUMS
+            artifacts/stackguard.rb
