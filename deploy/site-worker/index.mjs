@@ -31,7 +31,12 @@ const EMAIL_RE = /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]{1,64}@[a-z0-9](?:[a-z0-9-]{0,61}
 const TRACKING_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content"];
 const TRACKING_VALUE_RE = /^[a-zA-Z0-9._-]{1,64}$/;
 const DISCOUNT_CODE_RE = /^[A-Za-z0-9_-]{2,32}$/;
-const POLAR_BOT_UA_RE = /\b(?:GPTBot|ClaudeBot|Claude-SearchBot|OAI-SearchBot|PerplexityBot|Bytespider|AhrefsBot|SemrushBot|MJ12bot|DotBot|PetalBot|Baiduspider|YandexBot|Sogou|DataForSeoBot|CCBot|Amazonbot|Meta-ExternalAgent|Scrapy|Barkrowler|BLEXBot|HeadlessChrome|Googlebot|Bingbot|Applebot)\b/i;
+const POLAR_BOT_UA_RE = /\b(?:GPTBot|ClaudeBot|Claude-SearchBot|OAI-SearchBot|PerplexityBot|Bytespider|AhrefsBot|SemrushBot|MJ12bot|DotBot|PetalBot|Baiduspider|YandexBot|Sogou|DataForSeoBot|CCBot|Amazonbot|Meta-ExternalAgent|Scrapy|Barkrowler|BLEXBot|HeadlessChrome|Googlebot|Bingbot|Applebot|DuckDuckBot|Qwantify|ia_archiver|Slackbot|Discordbot|Twitterbot|facebookexternalhit|LinkedInBot|WhatsApp|TelegramBot|SkypeUriPreview|Mimecast|Proofpoint|Barracuda|SafeLinks|UrlScan|UptimeRobot|Pingdom|Chrome-Lighthouse|GTmetrix|Pagespeed|wget|python-requests|httpx|aiohttp|Go-http-client|axios|undici|node-fetch|libwww|okhttp)\b/i;
+
+function isPrefetchOrPreview(request) {
+  const sp = `${request.headers.get("sec-purpose") || ""} ${request.headers.get("purpose") || ""} ${request.headers.get("x-purpose") || ""} ${request.headers.get("x-moz") || ""}`;
+  return /\b(?:prefetch|prerender|preview)\b/i.test(sp);
+}
 
 function isPolarHost(hostname) {
   return hostname === "buy.polar.sh" || hostname === "polar.sh";
@@ -118,7 +123,10 @@ export default {
     const cleanPath = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, "") : url.pathname;
     if (LEGACY_REDIRECT_HOSTS.has(url.hostname.toLowerCase())) {
       const target =
-        cleanPath === "/checker" || cleanPath === "/checker.html"
+        cleanPath === "/checker" ||
+        cleanPath === "/checker.html" ||
+        cleanPath === "/github-actions-security-scanner.html" ||
+        cleanPath === "/fix-github-actions-permissions-write-all.html"
           ? "https://stackguard.oriancy.com/checker.html"
           : "https://stackguard.oriancy.com/";
       const headers = new Headers(SECURITY_HEADERS);
@@ -147,10 +155,15 @@ export default {
       headers.set("Referrer-Policy", "no-referrer");
       headers.set("X-Robots-Tag", "noindex, nofollow");
       const ua = request.headers.get("user-agent") || "";
+      const targetHref = buildRedirectLocation(GO_REDIRECTS[cleanPath], url);
+      const isPolar = isPolarHost(new URL(targetHref).hostname);
+      if (isPolar && isPrefetchOrPreview(request)) {
+        return new Response(null, { status: 204, headers });
+      }
       if ((request.method === "GET" || request.method === "HEAD") && POLAR_BOT_UA_RE.test(ua)) {
         return new Response(null, { status: 403, headers });
       }
-      headers.set("Location", buildRedirectLocation(GO_REDIRECTS[cleanPath], url));
+      headers.set("Location", targetHref);
       return new Response(null, { status: 302, headers });
     }
     if (request.method !== "GET" && request.method !== "HEAD") {
