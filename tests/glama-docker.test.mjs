@@ -28,8 +28,8 @@ test("glama.json conforms to https://glama.ai/mcp/schemas/server.json", () => {
 
   assert.ok(doc.maintainers.includes("oriancy"), "maintainers must include oriancy");
   assert.ok(
-    doc.maintainers.includes("sebastienborne42400"),
-    "maintainers must include sebastienborne42400",
+    doc.maintainers.includes("sebastienborne42"),
+    "maintainers must include sebastienborne42",
   );
 });
 
