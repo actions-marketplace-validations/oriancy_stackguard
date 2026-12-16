@@ -1,6 +1,10 @@
 pub mod engine;
 pub mod exporters;
+#[cfg(feature = "native")]
 pub mod licensing;
+#[cfg(feature = "native")]
 pub mod mcp;
 pub mod rules;
 pub mod types;
+#[cfg(feature = "wasm")]
+pub mod wasm;

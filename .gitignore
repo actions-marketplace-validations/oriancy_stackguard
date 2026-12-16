@@ -26,3 +26,4 @@ launch/video/*.mp4
 rust/stackguard-rs/target/
 rust/app-cases/
 rust/cases-input.jsonl
+rust/stackguard-wasm/

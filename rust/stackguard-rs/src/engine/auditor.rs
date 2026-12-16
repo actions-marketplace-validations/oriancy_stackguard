@@ -3,10 +3,14 @@ use crate::rules::catalog::get_rules_by_category;
 use crate::rules::{docker, mcp, n8n, proxy};
 use crate::types::{AuditOptions, AuditResult, Finding, RuleTier, Severity, TargetType};
 use std::collections::HashSet;
+#[cfg(not(target_arch = "wasm32"))]
 use std::fs;
+#[cfg(not(target_arch = "wasm32"))]
 use std::path::{Path, PathBuf};
+#[cfg(not(target_arch = "wasm32"))]
 use std::time::Instant;
 
+#[cfg(not(target_arch = "wasm32"))]
 const IGNORED_DIRS: &[&str] = &[
     "node_modules",
     ".git",
@@ -23,10 +27,22 @@ const IGNORED_DIRS: &[&str] = &[
     "vendor",
 ];
 
+#[cfg(not(target_arch = "wasm32"))]
 const ALLOWED_HIDDEN_DIRS: &[&str] = &[".cursor", ".vscode", ".windsurf", ".claude"];
 
 pub fn audit_content(file_path: &str, content: &str, options: &AuditOptions) -> AuditResult {
+    #[cfg(not(target_arch = "wasm32"))]
     let start = Instant::now();
+    let elapsed_ms = || -> u64 {
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            start.elapsed().as_millis() as u64
+        }
+        #[cfg(target_arch = "wasm32")]
+        {
+            0
+        }
+    };
     let target_type = detect_target_type(file_path, Some(content));
     if target_type == TargetType::Unknown {
         return AuditResult {
@@ -37,7 +53,7 @@ pub fn audit_content(file_path: &str, content: &str, options: &AuditOptions) -> 
             suppressed_pro_rule_ids: Some(Vec::new()),
             score: 100,
             rule_count_evaluated: 0,
-            duration_ms: start.elapsed().as_millis() as u64,
+            duration_ms: elapsed_ms(),
         };
     }
 
@@ -106,10 +122,11 @@ pub fn audit_content(file_path: &str, content: &str, options: &AuditOptions) -> 
         suppressed_pro_rule_ids: Some(suppressed_ids),
         score,
         rule_count_evaluated: evaluated,
-        duration_ms: start.elapsed().as_millis() as u64,
+        duration_ms: elapsed_ms(),
     }
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 pub fn discover_auditable_files(root_dir: &Path, max_depth: usize) -> Vec<String> {
     let mut results: Vec<String> = Vec::new();
     walk_dir(root_dir, 0, max_depth, &mut results);
@@ -117,6 +134,7 @@ pub fn discover_auditable_files(root_dir: &Path, max_depth: usize) -> Vec<String
     results
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 fn walk_dir(dir: &Path, depth: usize, max_depth: usize, results: &mut Vec<String>) {
     if depth > max_depth {
         return;
@@ -150,6 +168,7 @@ fn walk_dir(dir: &Path, depth: usize, max_depth: usize, results: &mut Vec<String
     }
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 pub fn audit_workspace_directory(root_dir: &Path, options: &AuditOptions) -> Vec<AuditResult> {
     let files = discover_auditable_files(root_dir, 6);
     let mut results = Vec::new();
