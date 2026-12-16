@@ -23,6 +23,7 @@ Contact: support@oriancy.com
 
 ## IDE Extension (.vsix), npm / Homebrew CLI, GitHub Action & Licensing
 
+- [Local Zero-Egress MCP Server (--mcp)](https://stackguard.oriancy.com/mcp-server.html): Official MCP Registry server `io.github.oriancy/stackguard` (`npx -y @oriancy/stackguard@0.3.4 --mcp`) for Claude Code, Cursor, Windsurf, and VS Code.
 - **npm CLI (`v0.3.4`)**: `npx @oriancy/stackguard .` (100% local AST auditing; zero telemetry; `@oriancy/stackguard@0.3.4` on npm).
 - **Homebrew CLI (`v0.3.4`)**: `brew install oriancy/tap/stackguard && stackguard scan .` (100% offline local AST auditing; zero telemetry).
 - **[StackGuard on VS Code Marketplace (v0.3.4)](https://marketplace.visualstudio.com/items?itemName=oriancy.stackguard)**: Official VS Code listing (`oriancy.stackguard`, MIT core, 25 free rules + 74 Pro rules with 1-click Quick Fixes).

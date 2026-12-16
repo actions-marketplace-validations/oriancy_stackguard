@@ -108,6 +108,8 @@ async function withBeacon(resp, headers, method) {
   return new Response(out, { status: resp.status, statusText: resp.statusText, headers });
 }
 
+const BADGE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="210" height="22" role="img" aria-label="StackGuard: 74 Rules · 0-Egress"><title>StackGuard: 74 Rules · 0-Egress</title><rect width="84" height="22" rx="4" fill="#141413"/><rect x="80" width="130" height="22" rx="4" fill="#166534"/><rect x="80" width="6" height="22" fill="#166534"/><g fill="#F7F5F0" text-anchor="middle" font-family="ui-sans-serif,system-ui,-apple-system,sans-serif" font-size="11" font-weight="600"><text x="42" y="15">StackGuard</text><text x="145" y="15">74 Rules · 0-Egress</text></g></svg>`;
+
 const LEGACY_REDIRECT_HOSTS = new Set(["runnerproof.oriancy.com", "leastproof.oriancy.com"]);
 
 export default {
@@ -129,6 +131,15 @@ export default {
       headers.set("Location", "https://stackguard.oriancy.com/n8n-mcp-security-benchmark-2026.html");
       headers.set("Cache-Control", "public, max-age=3600");
       return new Response(null, { status: 301, headers });
+    }
+    if (cleanPath === "/badge.svg" || cleanPath === "/badge") {
+      const headers = new Headers({
+        "Content-Type": "image/svg+xml; charset=utf-8",
+        "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800",
+        "X-Content-Type-Options": "nosniff",
+        "Access-Control-Allow-Origin": "*",
+      });
+      return new Response(request.method === "HEAD" ? null : BADGE_SVG, { status: 200, headers });
     }
     if (Object.prototype.hasOwnProperty.call(GO_REDIRECTS, cleanPath)) {
       const headers = new Headers(SECURITY_HEADERS);
