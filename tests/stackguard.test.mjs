@@ -1155,3 +1155,57 @@ test("DKR009 ignores auth method/type/mode selectors (scram-sha-256) and avoids 
   assert.equal(badDkr009.length, 1, "Plaintext POSTGRES_PASSWORD must still trigger DKR009");
   assert.ok(!/hardcodes\s+hardcoded/i.test(badDkr009[0].message), `Message must not stutter: ${badDkr009[0].message}`);
 });
+
+test("N8N005 ignores camelCase/snake_case auth/credential selector keys & n8n auth enums while still catching real secrets", () => {
+  const safeN8n = JSON.stringify({
+    name: "Authenticated HTTP Request Workflow",
+    active: false,
+    settings: { errorWorkflow: "err-wf-01" },
+    nodes: [
+      {
+        name: "HubSpot Upsert",
+        type: "n8n-nodes-base.httpRequest",
+        retryOnFail: true,
+        parameters: {
+          url: "https://api.hubapi.com/crm/v3/objects/contacts",
+          authentication: "predefinedCredentialType",
+          nodeCredentialType: "hubspotAppToken",
+          options: { timeout: 10000 },
+        },
+      },
+      {
+        name: "Apify Call",
+        type: "n8n-nodes-base.httpRequest",
+        retryOnFail: true,
+        parameters: {
+          url: "https://api.apify.com/v2/acts/run",
+          authentication: "genericCredentialType",
+          genericAuthType: "httpHeaderAuth",
+          options: { timeout: 10000 },
+        },
+      },
+    ],
+    connections: {},
+  });
+  const safeRes = sg.auditContent("prod-http.workflow.json", safeN8n, { proEnabled: true });
+  const safeN8n005 = safeRes.findings.filter((f) => f.ruleId === "N8N005");
+  assert.equal(safeN8n005.length, 0, `Expected 0 N8N005 false positives on n8n auth selectors, got ${JSON.stringify(safeN8n005)}`);
+
+  // Metadata selector keys in camelCase / kebab-case / snake_case must not false-positive
+  assert.equal(sg.detectHardcodedSecret("httpHeaderAuth", "genericAuthType"), null);
+  assert.equal(sg.detectHardcodedSecret("hubspotAppToken", "nodeCredentialType"), null);
+  assert.equal(sg.detectHardcodedSecret("genericCredentialType", "authentication"), null);
+  assert.equal(sg.detectHardcodedSecret("casdoor-sso", "AUTH_SSO_PROVIDERS"), null);
+  assert.equal(sg.detectHardcodedSecret("X-Api-Key-Header", "api-key-header-name"), null);
+  assert.equal(sg.detectHardcodedSecret("", "nodeCredentialType"), null);
+
+  // Known secret prefixes & embedded URL credentials MUST still be caught even on metadata-suffixed keys
+  const syntheticStripe = ["sk", "live", "1234567890abcdefghijklmnop"].join("_");
+  assert.equal(sg.detectHardcodedSecret(syntheticStripe, "genericAuthType"), "Stripe live key");
+  assert.equal(sg.detectHardcodedSecret("postgres://admin:RealProdPass99@db.internal:5432/app", "AUTH_URL"), "embedded URL credentials");
+
+  // Unknown non-enum strings on secret-bearing keys (including authentication & token) MUST remain caught (fail-closed)
+  assert.equal(sg.detectHardcodedSecret("mySuperSecretProdToken99", "authentication"), "authentication value");
+  assert.equal(sg.detectHardcodedSecret("mySuperSecretProdToken99", "hubspotAppToken"), "hubspotAppToken value");
+  assert.equal(sg.detectHardcodedSecret("mySuperSecretProdToken99", "JWT_SECRET_KEY"), "JWT_SECRET_KEY value");
+});

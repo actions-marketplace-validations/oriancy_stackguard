@@ -80,6 +80,43 @@ const SENSITIVE_KEY_NAME_RE =
 const PLACEHOLDER_RE =
   /^(?:your[_-].*|replace[_-].*|changeme|change[_-]?me|example.*|placeholder.*|todo.*|dummy.*|test[_-]?key|xxx+|redacted|\*+|<[^>]+>|\[\[.*\]\])$/i;
 
+const NON_SECRET_METADATA_SUFFIXES = new Set([
+  "method", "methods",
+  "type", "types",
+  "mode", "modes",
+  "provider", "providers",
+  "strategy", "strategies",
+  "mechanism", "mechanisms",
+  "scheme", "schemes",
+  "driver", "drivers",
+  "enabled", "required", "disabled",
+  "backend", "backends",
+  "flow", "flows",
+  "policy", "policies",
+  "header", "headers",
+  "file", "filepath", "path",
+  "ttl", "expiry", "timeout", "interval",
+  "algorithm", "alg",
+  "issuer", "audience", "scope", "scopes",
+  "url", "uri", "endpoint",
+]);
+
+const NON_SECRET_AUTH_ENUM_RE =
+  /^(?:true|false|none|null|headerAuth|basicAuth|digestAuth|customAuth|queryAuth|bearerAuth|jwtAuth|oAuth1|oAuth2|oAuth1Api|oAuth2Api|apiKey|serviceAccount|genericCredentialType|predefinedCredentialType|httpHeaderAuth|httpBasicAuth|httpDigestAuth|httpQueryAuth|httpCustomAuth)$/i;
+
+function isNonSecretMetadataKey(keyName: string): boolean {
+  const tokens = keyName
+    .replace(/([a-z0-9])([A-Z])/g, "$1_$2")
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean);
+  if (tokens.length === 0) return false;
+  const last = tokens[tokens.length - 1];
+  if (NON_SECRET_METADATA_SUFFIXES.has(last)) return true;
+  if (tokens.length >= 2 && tokens[tokens.length - 2] === "header" && last === "name") return true;
+  return false;
+}
+
 /** Returns true if the value safely references an environment variable or IDE input variable. */
 export function isEnvVarReference(raw: string): boolean {
   const v = raw.trim();
@@ -120,12 +157,14 @@ export function detectHardcodedSecret(value: string, keyName?: string): string |
   }
 
   if (keyName && SENSITIVE_KEY_NAME_RE.test(keyName)) {
-    // Ignore non-secret auth mechanism/provider/mode selectors (e.g. POSTGRES_HOST_AUTH_METHOD=scram-sha-256)
-    if (/(?:^|_)AUTH_(?:METHOD|TYPE|MODE|PROVIDER|STRATEGY|MECHANISM|SCHEME|DRIVER|ENABLED|REQUIRED|BACKEND)$/i.test(keyName)) {
+    // Ignore non-secret auth/credential metadata selectors in snake_case, kebab-case, or camelCase
+    // (e.g. POSTGRES_HOST_AUTH_METHOD, genericAuthType, nodeCredentialType, AUTH_SSO_PROVIDERS, PASSWORD_FILE).
+    // Known secret prefixes & embedded URL credentials are already caught above regardless of keyName.
+    if (isNonSecretMetadataKey(keyName)) {
       return null;
     }
-    // Ignore booleans, pure paths, or env interpolation inside longer strings like postgres://${USER}:${PASS}@db
-    if (/^(?:true|false|none|null|headerAuth|basicAuth|oAuth2|predefinedCredentialType)$/i.test(trimmed)) {
+    // Ignore booleans, known auth/credential enum selectors, pure paths, or env interpolation
+    if (NON_SECRET_AUTH_ENUM_RE.test(trimmed)) {
       return null;
     }
     if (/\$\{[^}]+\}/.test(trimmed) || /\{\{\s*\$env\./.test(trimmed)) {
