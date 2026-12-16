@@ -1,5 +1,6 @@
 export const POLAR_ORGANIZATION_ID = "72a6eaf3-66b1-4f2a-aa01-a299d40b95db";
 export const POLAR_API_BASE = "https://api.polar.sh/v1/customer-portal/license-keys";
+export const POLAR_API_VERSION = "2026-10";
 export const OFFLINE_GRACE_MS = 14 * 24 * 60 * 60 * 1000; // 14 days
 export const POLAR_CHECKOUT_SOLO_URL =
   "https://buy.polar.sh/polar_cl_J6TytmtWdq3JO9G8bSFp3F1WDjXFwAsrcxGHB3FglYe";
@@ -55,7 +56,7 @@ export async function activatePolarLicense(
 
   const res = await fetchFn(`${POLAR_API_BASE}/activate`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", "Polar-Version": POLAR_API_VERSION },
     body: JSON.stringify({
       key,
       organization_id: POLAR_ORGANIZATION_ID,
@@ -104,7 +105,7 @@ export async function validatePolarLicense(
 
   const res = await fetchFn(`${POLAR_API_BASE}/validate`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", "Polar-Version": POLAR_API_VERSION },
     body: JSON.stringify(payload),
   });
 

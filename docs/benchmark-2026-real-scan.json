@@ -1,0 +1,680 @@
+{
+  "schemaVersion": "stackguard-benchmark-scan.v1",
+  "generatedAt": "2026-12-16T14:42:49.834Z",
+  "completedAt": "2026-12-16T14:42:56.957Z",
+  "engineVersion": "0.3.4",
+  "rulesEvaluated": 74,
+  "methodology": {
+    "command": "node scripts/scan-public-benchmark-2026.mjs --n8n-count 120 --mcp-count 30",
+    "n8nSource": "https://api.n8n.io/api/templates/search (free public community templates, price=0)",
+    "mcpSource": "Public GitHub mcp.json / .mcp.json repositories with valid mcpServers JSON (anonymized)",
+    "infraSource": "Public upstream docker-compose.yml / Caddyfile from popular self-hosted OSS repositories on GitHub",
+    "redactionPolicy": "Zero raw secret values, repo tokens, or PII stored; aggregated rule counts and anonymized artifact IDs only."
+  },
+  "overall": {
+    "scanned": 154,
+    "withAnyFinding": 148,
+    "withAnyFindingPct": 96.1,
+    "withError": 62,
+    "withErrorPct": 40.3,
+    "withWarning": 141,
+    "withWarningPct": 91.6,
+    "totalFindings": 1931,
+    "totalErrors": 166,
+    "totalWarnings": 1501,
+    "avgScore": 49.1,
+    "medianScore": 61,
+    "topRules": [
+      {
+        "ruleId": "N8N006",
+        "severity": "warning",
+        "title": "Missing errorWorkflow in n8n workflow settings",
+        "occurrences": 120,
+        "affectedArtifacts": 120,
+        "affectedPct": 77.9
+      },
+      {
+        "ruleId": "N8N018",
+        "severity": "warning",
+        "title": "Missing executionTimeout in n8n workflow settings",
+        "occurrences": 120,
+        "affectedArtifacts": 120,
+        "affectedPct": 77.9
+      },
+      {
+        "ruleId": "N8N009",
+        "severity": "warning",
+        "title": "n8n meta.instanceId leaked in exported workflow JSON",
+        "occurrences": 97,
+        "affectedArtifacts": 97,
+        "affectedPct": 63
+      },
+      {
+        "ruleId": "N8N008",
+        "severity": "warning",
+        "title": "HTTP Request node missing explicit timeout",
+        "occurrences": 258,
+        "affectedArtifacts": 63,
+        "affectedPct": 40.9
+      },
+      {
+        "ruleId": "N8N007",
+        "severity": "warning",
+        "title": "HTTP Request node missing retryOnFail",
+        "occurrences": 256,
+        "affectedArtifacts": 63,
+        "affectedPct": 40.9
+      },
+      {
+        "ruleId": "N8N022",
+        "severity": "warning",
+        "title": "Unrestricted dynamic URL (SSRF risk) in n8n HTTP Request node",
+        "occurrences": 56,
+        "affectedArtifacts": 30,
+        "affectedPct": 19.5
+      },
+      {
+        "ruleId": "N8N005",
+        "severity": "error",
+        "title": "Hardcoded API key or Bearer token in n8n workflow JSON",
+        "occurrences": 93,
+        "affectedArtifacts": 25,
+        "affectedPct": 16.2
+      },
+      {
+        "ruleId": "DKR014",
+        "severity": "warning",
+        "title": "Missing no-new-privileges security option",
+        "occurrences": 132,
+        "affectedArtifacts": 16,
+        "affectedPct": 10.4
+      },
+      {
+        "ruleId": "DKR017",
+        "severity": "info",
+        "title": "Writable root filesystem (read_only not enabled)",
+        "occurrences": 132,
+        "affectedArtifacts": 16,
+        "affectedPct": 10.4
+      },
+      {
+        "ruleId": "DKR018",
+        "severity": "info",
+        "title": "Missing container log rotation (logging.options.max-size)",
+        "occurrences": 132,
+        "affectedArtifacts": 16,
+        "affectedPct": 10.4
+      },
+      {
+        "ruleId": "DKR010",
+        "severity": "warning",
+        "title": "Container runs as root (missing non-root user directive)",
+        "occurrences": 128,
+        "affectedArtifacts": 16,
+        "affectedPct": 10.4
+      },
+      {
+        "ruleId": "DKR011",
+        "severity": "warning",
+        "title": "Missing memory limit (mem_limit / deploy.resources.limits.memory)",
+        "occurrences": 126,
+        "affectedArtifacts": 16,
+        "affectedPct": 10.4
+      }
+    ]
+  },
+  "n8nPublicTemplates": {
+    "scanned": 120,
+    "withAnyFinding": 120,
+    "withAnyFindingPct": 100,
+    "withError": 37,
+    "withErrorPct": 30.8,
+    "withWarning": 120,
+    "withWarningPct": 100,
+    "totalFindings": 1077,
+    "totalErrors": 112,
+    "totalWarnings": 965,
+    "avgScore": 49.4,
+    "medianScore": 61,
+    "topRules": [
+      {
+        "ruleId": "N8N006",
+        "severity": "warning",
+        "title": "Missing errorWorkflow in n8n workflow settings",
+        "occurrences": 120,
+        "affectedArtifacts": 120,
+        "affectedPct": 100
+      },
+      {
+        "ruleId": "N8N018",
+        "severity": "warning",
+        "title": "Missing executionTimeout in n8n workflow settings",
+        "occurrences": 120,
+        "affectedArtifacts": 120,
+        "affectedPct": 100
+      },
+      {
+        "ruleId": "N8N009",
+        "severity": "warning",
+        "title": "n8n meta.instanceId leaked in exported workflow JSON",
+        "occurrences": 97,
+        "affectedArtifacts": 97,
+        "affectedPct": 80.8
+      },
+      {
+        "ruleId": "N8N008",
+        "severity": "warning",
+        "title": "HTTP Request node missing explicit timeout",
+        "occurrences": 258,
+        "affectedArtifacts": 63,
+        "affectedPct": 52.5
+      },
+      {
+        "ruleId": "N8N007",
+        "severity": "warning",
+        "title": "HTTP Request node missing retryOnFail",
+        "occurrences": 256,
+        "affectedArtifacts": 63,
+        "affectedPct": 52.5
+      },
+      {
+        "ruleId": "N8N022",
+        "severity": "warning",
+        "title": "Unrestricted dynamic URL (SSRF risk) in n8n HTTP Request node",
+        "occurrences": 56,
+        "affectedArtifacts": 30,
+        "affectedPct": 25
+      },
+      {
+        "ruleId": "N8N005",
+        "severity": "error",
+        "title": "Hardcoded API key or Bearer token in n8n workflow JSON",
+        "occurrences": 93,
+        "affectedArtifacts": 25,
+        "affectedPct": 20.8
+      },
+      {
+        "ruleId": "N8N017",
+        "severity": "warning",
+        "title": "Silent error swallowing (continueOnFail) on critical n8n node",
+        "occurrences": 42,
+        "affectedArtifacts": 13,
+        "affectedPct": 10.8
+      },
+      {
+        "ruleId": "N8N013",
+        "severity": "warning",
+        "title": "Unbounded LLM/API loop blast-radius risk in n8n workflow",
+        "occurrences": 11,
+        "affectedArtifacts": 11,
+        "affectedPct": 9.2
+      },
+      {
+        "ruleId": "N8N001",
+        "severity": "error",
+        "title": "Unauthenticated n8n Webhook trigger",
+        "occurrences": 9,
+        "affectedArtifacts": 9,
+        "affectedPct": 7.5
+      },
+      {
+        "ruleId": "N8N003",
+        "severity": "error",
+        "title": "Dangerous dynamic execution in n8n Code/Function node",
+        "occurrences": 5,
+        "affectedArtifacts": 2,
+        "affectedPct": 1.7
+      },
+      {
+        "ruleId": "N8N016",
+        "severity": "warning",
+        "title": "Cleartext HTTP endpoint in n8n HTTP Request node",
+        "occurrences": 4,
+        "affectedArtifacts": 2,
+        "affectedPct": 1.7
+      }
+    ]
+  },
+  "publicMcpConfigs": {
+    "scanned": 18,
+    "withAnyFinding": 12,
+    "withAnyFindingPct": 66.7,
+    "withError": 11,
+    "withErrorPct": 61.1,
+    "withWarning": 5,
+    "withWarningPct": 27.8,
+    "totalFindings": 26,
+    "totalErrors": 20,
+    "totalWarnings": 6,
+    "avgScore": 81.6,
+    "medianScore": 85,
+    "topRules": [
+      {
+        "ruleId": "MCP002",
+        "severity": "error",
+        "title": "Unpinned npx package in MCP server",
+        "occurrences": 20,
+        "affectedArtifacts": 11,
+        "affectedPct": 61.1
+      },
+      {
+        "ruleId": "MCP011",
+        "severity": "warning",
+        "title": "Auto-install npx -y / --yes on unscoped package",
+        "occurrences": 4,
+        "affectedArtifacts": 4,
+        "affectedPct": 22.2
+      },
+      {
+        "ruleId": "MCP009",
+        "severity": "warning",
+        "title": "Unpinned uvx/pipx/bunx/docker package in MCP server",
+        "occurrences": 2,
+        "affectedArtifacts": 1,
+        "affectedPct": 5.6
+      }
+    ]
+  },
+  "ossSelfHostedInfra": {
+    "scanned": 16,
+    "withAnyFinding": 16,
+    "withAnyFindingPct": 100,
+    "withError": 14,
+    "withErrorPct": 87.5,
+    "withWarning": 16,
+    "withWarningPct": 100,
+    "totalFindings": 828,
+    "totalErrors": 34,
+    "totalWarnings": 530,
+    "avgScore": 9.6,
+    "medianScore": 0,
+    "topRules": [
+      {
+        "ruleId": "DKR014",
+        "severity": "warning",
+        "title": "Missing no-new-privileges security option",
+        "occurrences": 132,
+        "affectedArtifacts": 16,
+        "affectedPct": 100
+      },
+      {
+        "ruleId": "DKR017",
+        "severity": "info",
+        "title": "Writable root filesystem (read_only not enabled)",
+        "occurrences": 132,
+        "affectedArtifacts": 16,
+        "affectedPct": 100
+      },
+      {
+        "ruleId": "DKR018",
+        "severity": "info",
+        "title": "Missing container log rotation (logging.options.max-size)",
+        "occurrences": 132,
+        "affectedArtifacts": 16,
+        "affectedPct": 100
+      },
+      {
+        "ruleId": "DKR010",
+        "severity": "warning",
+        "title": "Container runs as root (missing non-root user directive)",
+        "occurrences": 128,
+        "affectedArtifacts": 16,
+        "affectedPct": 100
+      },
+      {
+        "ruleId": "DKR011",
+        "severity": "warning",
+        "title": "Missing memory limit (mem_limit / deploy.resources.limits.memory)",
+        "occurrences": 126,
+        "affectedArtifacts": 16,
+        "affectedPct": 100
+      },
+      {
+        "ruleId": "DKR007",
+        "severity": "warning",
+        "title": "Missing healthcheck on Docker Compose service",
+        "occurrences": 76,
+        "affectedArtifacts": 14,
+        "affectedPct": 87.5
+      },
+      {
+        "ruleId": "DKR004",
+        "severity": "warning",
+        "title": "Unpinned container image tag (:latest or missing tag)",
+        "occurrences": 26,
+        "affectedArtifacts": 9,
+        "affectedPct": 56.3
+      },
+      {
+        "ruleId": "DKR001",
+        "severity": "error",
+        "title": "Database, cache, or admin port exposed on 0.0.0.0",
+        "occurrences": 14,
+        "affectedArtifacts": 9,
+        "affectedPct": 56.3
+      },
+      {
+        "ruleId": "DKR008",
+        "severity": "warning",
+        "title": "Missing restart policy on Docker Compose service",
+        "occurrences": 42,
+        "affectedArtifacts": 6,
+        "affectedPct": 37.5
+      },
+      {
+        "ruleId": "DKR009",
+        "severity": "error",
+        "title": "Hardcoded secret or password in Docker Compose environment",
+        "occurrences": 16,
+        "affectedArtifacts": 6,
+        "affectedPct": 37.5
+      },
+      {
+        "ruleId": "DKR002",
+        "severity": "error",
+        "title": "Privileged container enabled (privileged: true)",
+        "occurrences": 2,
+        "affectedArtifacts": 2,
+        "affectedPct": 12.5
+      },
+      {
+        "ruleId": "DKR015",
+        "severity": "error",
+        "title": "n8n container missing N8N_ENCRYPTION_KEY",
+        "occurrences": 1,
+        "affectedArtifacts": 1,
+        "affectedPct": 6.3
+      }
+    ]
+  },
+  "infraBreakdown": [
+    {
+      "id": "gh-n8n-docker-basic",
+      "targetType": "docker",
+      "score": 0,
+      "findingsCount": 19,
+      "errorCount": 2,
+      "warningCount": 11,
+      "topRuleIds": [
+        "DKR010",
+        "DKR011",
+        "DKR014",
+        "DKR017",
+        "DKR018",
+        "DKR007",
+        "DKR015",
+        "DKR001"
+      ]
+    },
+    {
+      "id": "gh-n8n-docker-caddy",
+      "targetType": "docker",
+      "score": 0,
+      "findingsCount": 39,
+      "errorCount": 1,
+      "warningCount": 26,
+      "topRuleIds": [
+        "DKR010",
+        "DKR011",
+        "DKR014",
+        "DKR017",
+        "DKR018",
+        "DKR007",
+        "DKR008",
+        "DKR001"
+      ]
+    },
+    {
+      "id": "gh-activepieces-compose",
+      "targetType": "docker",
+      "score": 0,
+      "findingsCount": 25,
+      "errorCount": 1,
+      "warningCount": 16,
+      "topRuleIds": [
+        "DKR007",
+        "DKR010",
+        "DKR011",
+        "DKR014",
+        "DKR017",
+        "DKR018",
+        "DKR001"
+      ]
+    },
+    {
+      "id": "gh-flowise-compose",
+      "targetType": "docker",
+      "score": 72,
+      "findingsCount": 6,
+      "errorCount": 0,
+      "warningCount": 4,
+      "topRuleIds": [
+        "DKR010",
+        "DKR011",
+        "DKR014",
+        "DKR017",
+        "DKR018",
+        "DKR004"
+      ]
+    },
+    {
+      "id": "gh-openwebui-compose",
+      "targetType": "docker",
+      "score": 29,
+      "findingsCount": 13,
+      "errorCount": 1,
+      "warningCount": 8,
+      "topRuleIds": [
+        "DKR007",
+        "DKR010",
+        "DKR011",
+        "DKR014",
+        "DKR017",
+        "DKR018",
+        "DKR001"
+      ]
+    },
+    {
+      "id": "gh-dify-compose",
+      "targetType": "docker",
+      "score": 0,
+      "findingsCount": 298,
+      "errorCount": 4,
+      "warningCount": 198,
+      "topRuleIds": [
+        "DKR007",
+        "DKR010",
+        "DKR011",
+        "DKR014",
+        "DKR017",
+        "DKR018",
+        "DKR004",
+        "DKR008",
+        "DKR009",
+        "DKR001",
+        "DKR002"
+      ]
+    },
+    {
+      "id": "gh-librechat-compose",
+      "targetType": "docker",
+      "score": 0,
+      "findingsCount": 37,
+      "errorCount": 1,
+      "warningCount": 24,
+      "topRuleIds": [
+        "DKR007",
+        "DKR011",
+        "DKR014",
+        "DKR017",
+        "DKR018",
+        "DKR004",
+        "DKR010",
+        "DKR009"
+      ]
+    },
+    {
+      "id": "gh-langfuse-compose",
+      "targetType": "docker",
+      "score": 0,
+      "findingsCount": 38,
+      "errorCount": 1,
+      "warningCount": 23,
+      "topRuleIds": [
+        "DKR007",
+        "DKR010",
+        "DKR011",
+        "DKR014",
+        "DKR017",
+        "DKR018",
+        "DKR004",
+        "DKR001"
+      ]
+    },
+    {
+      "id": "gh-supabase-compose",
+      "targetType": "docker",
+      "score": 0,
+      "findingsCount": 55,
+      "errorCount": 1,
+      "warningCount": 32,
+      "topRuleIds": [
+        "DKR010",
+        "DKR011",
+        "DKR014",
+        "DKR017",
+        "DKR018",
+        "DKR001"
+      ]
+    },
+    {
+      "id": "gh-twenty-compose",
+      "targetType": "docker",
+      "score": 0,
+      "findingsCount": 23,
+      "errorCount": 2,
+      "warningCount": 13,
+      "topRuleIds": [
+        "DKR010",
+        "DKR011",
+        "DKR014",
+        "DKR017",
+        "DKR018",
+        "DKR009",
+        "DKR007"
+      ]
+    },
+    {
+      "id": "gh-plausible-compose",
+      "targetType": "docker",
+      "score": 13,
+      "findingsCount": 17,
+      "errorCount": 1,
+      "warningCount": 10,
+      "topRuleIds": [
+        "DKR010",
+        "DKR011",
+        "DKR014",
+        "DKR017",
+        "DKR018",
+        "DKR009",
+        "DKR007"
+      ]
+    },
+    {
+      "id": "gh-documenso-compose",
+      "targetType": "docker",
+      "score": 32,
+      "findingsCount": 14,
+      "errorCount": 0,
+      "warningCount": 10,
+      "topRuleIds": [
+        "DKR008",
+        "DKR010",
+        "DKR011",
+        "DKR014",
+        "DKR017",
+        "DKR018",
+        "DKR007",
+        "DKR004"
+      ]
+    },
+    {
+      "id": "gh-formbricks-compose",
+      "targetType": "docker",
+      "score": 0,
+      "findingsCount": 97,
+      "errorCount": 5,
+      "warningCount": 62,
+      "topRuleIds": [
+        "DKR010",
+        "DKR011",
+        "DKR014",
+        "DKR017",
+        "DKR018",
+        "DKR007",
+        "DKR008",
+        "DKR004",
+        "DKR009"
+      ]
+    },
+    {
+      "id": "gh-windmill-compose",
+      "targetType": "docker",
+      "score": 0,
+      "findingsCount": 41,
+      "errorCount": 1,
+      "warningCount": 26,
+      "topRuleIds": [
+        "DKR010",
+        "DKR011",
+        "DKR014",
+        "DKR017",
+        "DKR018",
+        "DKR007",
+        "DKR002",
+        "DKR004"
+      ]
+    },
+    {
+      "id": "gh-kestra-compose",
+      "targetType": "docker",
+      "score": 8,
+      "findingsCount": 15,
+      "errorCount": 2,
+      "warningCount": 9,
+      "topRuleIds": [
+        "DKR008",
+        "DKR010",
+        "DKR011",
+        "DKR014",
+        "DKR017",
+        "DKR018",
+        "DKR007",
+        "DKR004",
+        "DKR003",
+        "DKR001"
+      ]
+    },
+    {
+      "id": "gh-directus-compose",
+      "targetType": "docker",
+      "score": 0,
+      "findingsCount": 91,
+      "errorCount": 11,
+      "warningCount": 58,
+      "topRuleIds": [
+        "DKR007",
+        "DKR008",
+        "DKR010",
+        "DKR011",
+        "DKR014",
+        "DKR017",
+        "DKR018",
+        "DKR001",
+        "DKR009",
+        "DKR004"
+      ]
+    }
+  ]
+}

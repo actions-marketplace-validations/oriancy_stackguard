@@ -21,3 +21,9 @@ test-results/
 # Large video binaries served via Cloudflare Workers Assets + GitHub Releases
 site/media/*.mp4
 launch/video/*.mp4
+
+# Rust build artifacts
+rust/stackguard-rs/target/
+rust/app-cases/
+rust/cases-input.jsonl
+rust/stackguard-wasm/

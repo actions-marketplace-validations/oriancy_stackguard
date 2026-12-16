@@ -1,0 +1,205 @@
+{
+  "measuredAt": "2026-12-16T14:58:22.983Z",
+  "machine": "darwin/arm64 (8 cores, 8 GB RAM)",
+  "nodeVersion": "v22.23.4",
+  "scenarios": [
+    {
+      "id": "cold_version",
+      "label": "Cold start (--version)",
+      "node": {
+        "minMs": 38.51,
+        "p50Ms": 40.03,
+        "p95Ms": 42.32,
+        "maxMs": 42.54,
+        "peakRssMb": 45.55,
+        "peakFootprintMb": 17.22,
+        "userSec": 0.03,
+        "sysSec": 0
+      },
+      "rust": {
+        "minMs": 3.74,
+        "p50Ms": 3.76,
+        "p95Ms": 3.9,
+        "maxMs": 4.04,
+        "peakRssMb": 5.55,
+        "peakFootprintMb": 1.78,
+        "userSec": 0,
+        "sysSec": 0
+      },
+      "speedupP50": 10.6,
+      "speedupP95": 10.9,
+      "rssReductionX": 8.2
+    },
+    {
+      "id": "list_rules",
+      "label": "Catalogue 74 règles (--list-rules)",
+      "node": {
+        "minMs": 39.27,
+        "p50Ms": 40.63,
+        "p95Ms": 42.16,
+        "maxMs": 42.95,
+        "peakRssMb": 45.44,
+        "peakFootprintMb": 17.17,
+        "userSec": 0.03,
+        "sysSec": 0
+      },
+      "rust": {
+        "minMs": 3.87,
+        "p50Ms": 3.94,
+        "p95Ms": 4.03,
+        "maxMs": 4.04,
+        "peakRssMb": 5.86,
+        "peakFootprintMb": 1.91,
+        "userSec": 0,
+        "sysSec": 0
+      },
+      "speedupP50": 10.3,
+      "speedupP95": 10.5,
+      "rssReductionX": 7.8
+    },
+    {
+      "id": "single_docker",
+      "label": "Scan 1 fichier Docker (JSON)",
+      "node": {
+        "minMs": 45.93,
+        "p50Ms": 47.45,
+        "p95Ms": 48.53,
+        "maxMs": 50.14,
+        "peakRssMb": 46.77,
+        "peakFootprintMb": 18.05,
+        "userSec": 0.04,
+        "sysSec": 0
+      },
+      "rust": {
+        "minMs": 7.43,
+        "p50Ms": 7.48,
+        "p95Ms": 7.57,
+        "maxMs": 7.82,
+        "peakRssMb": 9.8,
+        "peakFootprintMb": 4.63,
+        "userSec": 0,
+        "sysSec": 0
+      },
+      "speedupP50": 6.3,
+      "speedupP95": 6.4,
+      "rssReductionX": 4.8
+    },
+    {
+      "id": "workspace_5",
+      "label": "Scan workspace 5 stacks (JSON)",
+      "node": {
+        "minMs": 53.65,
+        "p50Ms": 55.26,
+        "p95Ms": 60.06,
+        "maxMs": 60.06,
+        "peakRssMb": 47.56,
+        "peakFootprintMb": 19.17,
+        "userSec": 0.04,
+        "sysSec": 0
+      },
+      "rust": {
+        "minMs": 14.77,
+        "p50Ms": 14.87,
+        "p95Ms": 14.98,
+        "maxMs": 14.98,
+        "peakRssMb": 12.39,
+        "peakFootprintMb": 6.94,
+        "userSec": 0.01,
+        "sysSec": 0
+      },
+      "speedupP50": 3.7,
+      "speedupP95": 4,
+      "rssReductionX": 3.8
+    },
+    {
+      "id": "monorepo_50",
+      "label": "Stress monorepo 50 fichiers (JSON)",
+      "node": {
+        "minMs": 68.52,
+        "p50Ms": 70.39,
+        "p95Ms": 73.95,
+        "maxMs": 73.95,
+        "peakRssMb": 55.44,
+        "peakFootprintMb": 22.82,
+        "userSec": 0.06,
+        "sysSec": 0
+      },
+      "rust": {
+        "minMs": 17.48,
+        "p50Ms": 17.65,
+        "p95Ms": 18.04,
+        "maxMs": 18.04,
+        "peakRssMb": 13.38,
+        "peakFootprintMb": 7.92,
+        "userSec": 0.01,
+        "sysSec": 0
+      },
+      "speedupP50": 4,
+      "speedupP95": 4.1,
+      "rssReductionX": 4.1
+    },
+    {
+      "id": "export_html_json",
+      "label": "Export HTML Exécutif + JSON (5 stacks)",
+      "node": {
+        "minMs": 64.28,
+        "p50Ms": 65.23,
+        "p95Ms": 70.91,
+        "maxMs": 70.91,
+        "peakRssMb": 54.84,
+        "peakFootprintMb": 20.13,
+        "userSec": 0.06,
+        "sysSec": 0
+      },
+      "rust": {
+        "minMs": 15.36,
+        "p50Ms": 15.67,
+        "p95Ms": 16.97,
+        "maxMs": 16.97,
+        "peakRssMb": 12.64,
+        "peakFootprintMb": 7.13,
+        "userSec": 0.01,
+        "sysSec": 0
+      },
+      "speedupP50": 4.2,
+      "speedupP95": 4.2,
+      "rssReductionX": 4.3
+    },
+    {
+      "id": "mcp_stdio",
+      "label": "Session MCP JSON-RPC (5 requêtes stdio)",
+      "node": {
+        "minMs": 48.06,
+        "p50Ms": 49.31,
+        "p95Ms": 51.52,
+        "maxMs": 51.52,
+        "peakRssMb": 46.8,
+        "peakFootprintMb": 18.1,
+        "userSec": 0.04,
+        "sysSec": 0
+      },
+      "rust": {
+        "minMs": 7.58,
+        "p50Ms": 7.7,
+        "p95Ms": 15.87,
+        "maxMs": 15.87,
+        "peakRssMb": 10.06,
+        "peakFootprintMb": 4.77,
+        "userSec": 0,
+        "sysSec": 0
+      },
+      "speedupP50": 6.4,
+      "speedupP95": 3.2,
+      "rssReductionX": 4.7
+    }
+  ],
+  "throughputFilesPerSec": {
+    "node": 710,
+    "rust": 2833
+  },
+  "sizes": {
+    "nodeCliBundleKb": 264.4,
+    "nodeRuntimeBinaryMb": 107.77,
+    "rustStandaloneBinaryMb": 5.83
+  }
+}

@@ -1,34 +1,28 @@
 # syntax=docker/dockerfile:1
 
-FROM node:22-alpine AS builder
+FROM rust:1-alpine AS builder
+
+RUN apk add --no-cache musl-dev cmake make gcc g++ pkgconfig
 
 WORKDIR /build
 
-COPY package.json package-lock.json ./
-RUN npm ci --no-audit --no-fund
+COPY rust/stackguard-rs/Cargo.toml rust/stackguard-rs/Cargo.lock ./
+COPY rust/stackguard-rs/src ./src
 
-COPY tsconfig.json ./
-COPY src ./src
+RUN cargo build --release --locked
 
-RUN npm run build:cli
-
-FROM node:22-alpine AS runtime
+FROM scratch AS runtime
 
 LABEL org.opencontainers.image.title="StackGuard MCP Server" \
-      org.opencontainers.image.description="100% local, zero-egress MCP security auditor for mcp.json, n8n, Docker Compose, Caddyfile & Traefik." \
+      org.opencontainers.image.description="100% local, zero-egress native Rust MCP security auditor for mcp.json, n8n, Docker Compose, Caddyfile & Traefik." \
       org.opencontainers.image.source="https://github.com/oriancy/stackguard" \
       org.opencontainers.image.licenses="MIT"
 
-ENV NODE_ENV=production \
-    DO_NOT_TRACK=1
+ENV DO_NOT_TRACK=1
 
-WORKDIR /app
+COPY --from=builder /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
+COPY --from=builder /build/target/release/stackguard /stackguard
 
-COPY --from=builder /build/package.json ./package.json
-COPY --from=builder /build/dist/cli.js ./dist/cli.js
+USER 65532:65532
 
-RUN chmod 0444 /app/package.json && chmod 0555 /app/dist/cli.js
-
-USER node
-
-ENTRYPOINT ["node", "dist/cli.js", "--mcp"]
+ENTRYPOINT ["/stackguard", "--mcp"]

@@ -3,120 +3,274 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>2026 Security Benchmark: What n8n audit, KICS &amp; mcp-scan Miss | StackGuard</title>
+    <title>2026 Empirical Audit: 154 Public n8n, MCP &amp; Docker Stacks Scanned | StackGuard</title>
     <meta
       name="description"
-      content="Technical comparison of n8n native security audit, KICS, mcp-scan, and StackGuard across agency self-hosted n8n, MCP, Docker Compose &amp; Caddy/Traefik stacks."
+      content="Empirical Dec 2026 audit of 154 live public n8n templates, GitHub mcp.json configs &amp; OSS Docker Compose stacks with StackGuard v0.3.4: 40.3% had ERROR risks, 61.1% unpinned npx MCP, 20.8% hardcoded n8n secrets."
     />
     <link rel="canonical" href="https://stackguard.oriancy.com/n8n-mcp-security-benchmark-2026.html" />
     <meta property="og:type" content="article" />
     <meta property="og:site_name" content="StackGuard" />
     <meta property="og:url" content="https://stackguard.oriancy.com/n8n-mcp-security-benchmark-2026.html" />
-    <meta property="og:title" content="2026 Benchmark: What n8n audit, KICS &amp; mcp-scan Miss in Self-Hosted Agency Stacks" />
-    <meta property="og:description" content="Exact rule-by-rule coverage matrix for agency n8n workflows, mcp.json, Docker Compose, and reverse proxies." />
+    <meta property="og:title" content="2026 Empirical Audit: 154 Public n8n, MCP &amp; Docker Stacks Scanned" />
+    <meta property="og:description" content="Reproducible static AST scan of 120 public n8n templates, 18 GitHub mcp.json files, and 16 major OSS Docker Compose stacks. 40.3% triggered ERROR-severity rules." />
     <meta property="og:image" content="https://stackguard.oriancy.com/og.png" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="2026 Benchmark: What n8n audit, KICS &amp; mcp-scan Miss" />
-    <meta name="twitter:description" content="Exact rule-by-rule security coverage matrix for self-hosted agency n8n, MCP, Docker Compose &amp; Caddy/Traefik stacks." />
+    <meta name="twitter:title" content="2026 Empirical Audit: 154 Public n8n, MCP &amp; Docker Stacks Scanned" />
+    <meta name="twitter:description" content="61.1% of public mcp.json configs ship unpinned npx, 20.8% of public n8n workflows leak hardcoded keys, and 56.3% of OSS Docker Compose templates bind DB ports on 0.0.0.0." />
     <meta name="twitter:image" content="https://stackguard.oriancy.com/og.png" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "TechArticle",
-        "headline": "2026 Security Benchmark: What n8n audit, KICS & mcp-scan Miss in Self-Hosted Agency Stacks",
-        "description": "Technical rule-by-rule comparison of native n8n security audit, KICS, mcp-scan, and StackGuard across agency self-hosted n8n, MCP, Docker Compose, and Caddy/Traefik stacks.",
+        "headline": "2026 Empirical Security Study: 154 Public n8n Templates, MCP Configs & OSS Docker Stacks Audited",
+        "description": "Reproducible static AST scan of 120 live public n8n community templates, 18 public GitHub mcp.json configs, and 16 self-hosted OSS Docker Compose/Caddy stacks using StackGuard v0.3.4, plus a rule-by-rule comparison against n8n audit, KICS, and mcp-scan.",
         "datePublished": "2026-12-13",
-        "dateModified": "2026-12-13",
+        "dateModified": "2026-12-16",
         "author": { "@type": "Organization", "name": "Oriancy", "url": "https://oriancy.com/" },
         "publisher": { "@type": "Organization", "name": "Oriancy", "url": "https://oriancy.com/" },
         "mainEntityOfPage": "https://stackguard.oriancy.com/n8n-mcp-security-benchmark-2026.html"
       }
     </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/styles.css?v=20261216" />
   </head>
   <body>
     <header class="site-header">
       <div class="wrap header-inner">
-        <a class="brand" href="/">StackGuard</a>
+        <a class="brand" href="/">
+          <img src="/favicon.svg" alt="StackGuard logo" width="28" height="28" />
+          <span>StackGuard</span>
+        </a>
         <nav class="top-nav" aria-label="Primary">
           <a href="/checker.html">Free 74-Rule Scanner</a>
           <a href="/sample-audit-report.html">Sample PDF Report</a>
+          <a href="https://github.com/oriancy/stackguard" target="_blank" rel="noopener">GitHub (MIT)</a>
           <a class="btn btn-primary btn-sm" href="/go/agency" rel="noopener">Pro Team $39.20 (-20%)</a>
         </nav>
       </div>
     </header>
 
-    <main class="wrap" style="padding-block: 36px 64px; max-width: 920px;">
-      <p class="kicker">TECHNICAL BENCHMARK · DECEMBER 2026 · ZERO-UPLOAD STATIC AST</p>
-      <h1>What Native <code>n8n audit</code>, <code>KICS</code> &amp; <code>mcp-scan</code> Miss in Self-Hosted Agency Stacks</h1>
+    <main class="wrap" style="padding-block: 36px 64px; max-width: 960px;">
+      <p class="kicker">EMPIRICAL STUDY &amp; BENCHMARK · DEC 16, 2026 · STACKGUARD v0.3.4 (74 AST RULES)</p>
+      <h1>We Scanned 154 Live Public n8n Workflows, <code>mcp.json</code> Configs &amp; OSS Docker Stacks</h1>
       <p class="scanner-sub">
-        Agencies shipping self-hosted n8n + MCP agents on Docker VPS stacks rarely run a single layer in isolation. A production client delivery spans four files: <code>mcp.json</code>, exported <code>*.n8n.json</code> workflows, <code>docker-compose.yml</code>, and <code>Caddyfile</code> / <code>traefik.yml</code>. Each free single-purpose tool checks one slice — leaving cross-layer handoff gaps right before client go-live.
+        On December 16, 2026, we ran StackGuard v0.3.4's local 74-rule AST engine (zero cloud upload) across <strong>154 live public artifacts</strong>: 120 free community workflows from <code>api.n8n.io</code>, 18 public GitHub <code>mcp.json</code> files, and 16 upstream <code>docker-compose.yml</code> / <code>Caddyfile</code> templates from major self-hosted OSS projects (n8n, Dify, Flowise, Supabase, Coolify, Directus, Langfuse, Open WebUI, Windmill, and peers). Overall, <strong>96.1%</strong> triggered findings (1,931 total) and <strong>40.3% (62/154)</strong> carried at least one <strong>ERROR-severity</strong> vulnerability.
       </p>
 
-      <div class="table-scroll" tabindex="0" role="region" aria-label="Cross-stack coverage benchmark">
-        <table class="spec-table">
-          <thead>
-            <tr>
-              <th>Failure Class (Real Agency Incident)</th>
-              <th><code>n8n audit</code> (Native)</th>
-              <th><code>KICS</code> (IaC)</th>
-              <th><code>mcp-scan</code></th>
-              <th>StackGuard (74 AST Rules)</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>Unpinned <code>npx -y</code> / mutable MCP supply chain</strong> (<code>MCP002</code>, <code>MCP011</code>)</td>
-              <td>Not checked</td>
-              <td>Not checked</td>
-              <td>Checked (runtime/MCP)</td>
-              <td><strong>Static AST + 1-click Quick Fix</strong></td>
-            </tr>
-            <tr>
-              <td><strong>SSRF to AWS/GCP/ECS IMDS metadata in n8n HTTP node</strong> (<code>N8N021</code>)</td>
-              <td>Partial (risky nodes only)</td>
-              <td>Not checked</td>
-              <td>Not checked</td>
-              <td><strong>Static AST on workflow JSON</strong></td>
-            </tr>
-            <tr>
-              <td><strong>Unauthenticated production webhook + hardcoded API keys</strong> (<code>N8N001</code>, <code>N8N005</code>)</td>
-              <td>Checked post-deploy</td>
-              <td>Not checked</td>
-              <td>Not checked</td>
-              <td><strong>Pre-deploy static AST + IDE Fix</strong></td>
-            </tr>
-            <tr>
-              <td><strong>Exposed Postgres/Redis ports &amp; missing <code>no-new-privileges</code> / <code>read_only</code></strong> (<code>DKR001</code>, <code>DKR014</code>, <code>DKR017</code>)</td>
-              <td>Not checked</td>
-              <td>Checked</td>
-              <td>Not checked</td>
-              <td><strong>Checked + n8n-aware defaults</strong></td>
-            </tr>
-            <tr>
-              <td><strong>Exposed Caddy admin API / Traefik insecure dashboard</strong> (<code>PRX001</code>, <code>PRX009</code>)</td>
-              <td>Not checked</td>
-              <td>Not checked</td>
-              <td>Not checked</td>
-              <td><strong>16 reverse-proxy AST rules</strong></td>
-            </tr>
-            <tr>
-              <td><strong>Client-ready branded Print-PDF + SARIF 2.1.0 handoff dossier</strong></td>
-              <td>JSON only</td>
-              <td>SARIF / JSON</td>
-              <td>CLI output</td>
-              <td><strong>White-label HTML Print-PDF + SARIF</strong></td>
-            </tr>
-          </tbody>
-        </table>
+      <div class="facts-bar" aria-label="Headline empirical scan results">
+        <div class="fact-cell">
+          <div class="fact-num">40.3%</div>
+          <div class="fact-label">62/154 stacks had ERROR-severity issues (166 errors total)</div>
+        </div>
+        <div class="fact-cell">
+          <div class="fact-num">61.1%</div>
+          <div class="fact-label">11/18 public <code>mcp.json</code> ship unpinned <code>npx</code> (<code>MCP002</code>)</div>
+        </div>
+        <div class="fact-cell">
+          <div class="fact-num">20.8%</div>
+          <div class="fact-label">25/120 public n8n templates leak hardcoded keys (<code>N8N005</code>)</div>
+        </div>
+        <div class="fact-cell">
+          <div class="fact-num">56.3%</div>
+          <div class="fact-label">9/16 OSS Compose files bind DB/admin ports on <code>0.0.0.0</code> (<code>DKR001</code>)</div>
+        </div>
       </div>
+
+      <section style="margin-top: 32px;" aria-labelledby="cohort-summary">
+        <h2 id="cohort-summary">1. Empirical Results by Stack Layer (n = 154 Live Public Artifacts)</h2>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Empirical results by cohort">
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th>Cohort (Dec 16, 2026)</th>
+                <th>Scanned</th>
+                <th>With ERROR (%)</th>
+                <th>Avg Score</th>
+                <th>Top Triggered Rules</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Public n8n Community Workflows</strong> (<code>api.n8n.io</code>, free)</td>
+                <td>120</td>
+                <td><strong>30.8%</strong> (37/120)</td>
+                <td>49.4 / 100</td>
+                <td><code>N8N006</code> 100%, <code>N8N018</code> 100%, <code>N8N009</code> 80.8%, <code>N8N022</code> 25.0%, <code>N8N005</code> 20.8%</td>
+              </tr>
+              <tr>
+                <td><strong>Public GitHub <code>mcp.json</code> Configs</strong> (valid <code>mcpServers</code>)</td>
+                <td>18</td>
+                <td><strong>61.1%</strong> (11/18)</td>
+                <td>81.6 / 100</td>
+                <td><code>MCP002</code> 61.1%, <code>MCP011</code> 22.2%, <code>MCP009</code> 5.6%</td>
+              </tr>
+              <tr>
+                <td><strong>Self-Hosted OSS Docker / Caddy Stacks</strong> (upstream repos)</td>
+                <td>16</td>
+                <td><strong>87.5%</strong> (14/16)</td>
+                <td>9.6 / 100</td>
+                <td><code>DKR014</code>/<code>DKR010</code>/<code>DKR011</code> 100%, <code>DKR007</code> 87.5%, <code>DKR001</code> 56.3%, <code>DKR004</code> 56.3%</td>
+              </tr>
+              <tr>
+                <td><strong>Combined Dataset (All Layers)</strong></td>
+                <td><strong>154</strong></td>
+                <td><strong>40.3%</strong> (62/154)</td>
+                <td><strong>49.1 / 100</strong></td>
+                <td><strong>1,931 findings</strong> (166 errors) · 96.1% had &ge;1 finding</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section style="margin-top: 32px;" aria-labelledby="top-findings">
+        <h2 id="top-findings">2. Most Frequent Production Risks Found in the Wild</h2>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Top findings observed in public scan">
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th>Rule ID</th>
+                <th>Severity</th>
+                <th>Affected Rate</th>
+                <th>Occurrences</th>
+                <th>Real-World Failure Mode</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><a href="/rules/mcp002.html"><code>MCP002</code></a></td>
+                <td><strong>ERROR</strong></td>
+                <td>61.1% of MCP configs (11/18)</td>
+                <td>20</td>
+                <td>Unpinned <code>npx</code> MCP package executes latest upstream version with local shell/env access.</td>
+              </tr>
+              <tr>
+                <td><a href="/rules/dkr001.html"><code>DKR001</code></a></td>
+                <td><strong>ERROR</strong></td>
+                <td>56.3% of OSS Compose (9/16)</td>
+                <td>14</td>
+                <td>Postgres, Redis, or admin ports bound to <code>0.0.0.0</code>, bypassing Linux UFW firewall rules.</td>
+              </tr>
+              <tr>
+                <td><a href="/rules/n8n005.html"><code>N8N005</code></a></td>
+                <td><strong>ERROR</strong></td>
+                <td>20.8% of n8n workflows (25/120)</td>
+                <td>93</td>
+                <td>Hardcoded API keys or Bearer tokens embedded directly inside exported workflow JSON nodes.</td>
+              </tr>
+              <tr>
+                <td><a href="/rules/n8n022.html"><code>N8N022</code></a></td>
+                <td>Warning</td>
+                <td>25.0% of n8n workflows (30/120)</td>
+                <td>56</td>
+                <td>Unrestricted dynamic expression URL in HTTP Request node (SSRF / cloud metadata pivot).</td>
+              </tr>
+              <tr>
+                <td><a href="/rules/n8n009.html"><code>N8N009</code></a></td>
+                <td>Warning</td>
+                <td>80.8% of n8n workflows (97/120)</td>
+                <td>97</td>
+                <td><code>meta.instanceId</code> leaked inside exported community and agency workflow JSON files.</td>
+              </tr>
+              <tr>
+                <td><a href="/rules/dkr004.html"><code>DKR004</code></a></td>
+                <td>Warning</td>
+                <td>56.3% of OSS Compose (9/16)</td>
+                <td>26</td>
+                <td>Unpinned <code>:latest</code> container tags cause silent breaking upgrades on VPS restarts.</td>
+              </tr>
+              <tr>
+                <td><code>N8N006</code> / <code>N8N018</code></td>
+                <td>Warning</td>
+                <td>100% of n8n workflows (120/120)</td>
+                <td>240</td>
+                <td>Missing <code>errorWorkflow</code> alerting and <code>executionTimeout</code> caps (silent queue hangs).</td>
+              </tr>
+              <tr>
+                <td><code>DKR010</code> / <code>DKR011</code> / <code>DKR014</code></td>
+                <td>Warning</td>
+                <td>100% of OSS Compose (16/16)</td>
+                <td>386</td>
+                <td>Containers run as root without memory caps or <code>no-new-privileges:true</code>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="store-line" style="margin-top: 12px;">
+          <strong>Reproduce locally in 15 seconds (0 secrets stored):</strong> Clone <a href="https://github.com/oriancy/stackguard" target="_blank" rel="noopener"><code>oriancy/stackguard</code></a> and run <code>node scripts/scan-public-benchmark-2026.mjs --n8n-count 120 --mcp-count 30</code>. Aggregated dataset saved in <code>docs/benchmark-2026-real-scan.json</code>.
+        </p>
+      </section>
+
+      <section style="margin-top: 32px;" aria-labelledby="tool-matrix">
+        <h2 id="tool-matrix">3. Coverage Matrix: What <code>n8n audit</code>, <code>KICS</code> &amp; <code>mcp-scan</code> Miss</h2>
+        <p class="scanner-sub">
+          A client delivery spans four config surfaces: <code>mcp.json</code>, exported <code>*.n8n.json</code> workflows, <code>docker-compose.yml</code>, and <code>Caddyfile</code> / <code>traefik.yml</code>. Single-layer tools leave handoff gaps right before client go-live.
+        </p>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Cross-stack coverage benchmark">
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th>Failure Class (Observed in Wild)</th>
+                <th><code>n8n audit</code> (Native)</th>
+                <th><code>KICS</code> (IaC)</th>
+                <th><code>mcp-scan</code></th>
+                <th>StackGuard (74 AST Rules)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Unpinned <code>npx -y</code> / mutable MCP supply chain</strong> (<code>MCP002</code>, <code>MCP011</code>)</td>
+                <td>Not checked</td>
+                <td>Not checked</td>
+                <td>Checked (runtime/MCP)</td>
+                <td><strong>Static AST + 1-click Quick Fix</strong></td>
+              </tr>
+              <tr>
+                <td><strong>SSRF to AWS/GCP/ECS IMDS &amp; dynamic URLs in n8n</strong> (<code>N8N021</code>, <code>N8N022</code>)</td>
+                <td>Partial (risky nodes only)</td>
+                <td>Not checked</td>
+                <td>Not checked</td>
+                <td><strong>Static AST on workflow JSON</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Unauthenticated production webhook + hardcoded API keys</strong> (<code>N8N001</code>, <code>N8N005</code>)</td>
+                <td>Checked post-deploy</td>
+                <td>Not checked</td>
+                <td>Not checked</td>
+                <td><strong>Pre-deploy static AST + IDE Fix</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Exposed Postgres/Redis ports &amp; missing <code>no-new-privileges</code> / <code>read_only</code></strong> (<code>DKR001</code>, <code>DKR014</code>, <code>DKR017</code>)</td>
+                <td>Not checked</td>
+                <td>Checked</td>
+                <td>Not checked</td>
+                <td><strong>Checked + n8n-aware defaults</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Exposed Caddy admin API / Traefik insecure dashboard</strong> (<code>PRX001</code>, <code>PRX009</code>)</td>
+                <td>Not checked</td>
+                <td>Not checked</td>
+                <td>Not checked</td>
+                <td><strong>16 reverse-proxy AST rules</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Client-ready branded Print-PDF + SARIF 2.1.0 handoff dossier</strong></td>
+                <td>JSON only</td>
+                <td>SARIF / JSON</td>
+                <td>CLI output</td>
+                <td><strong>White-label HTML Print-PDF + SARIF</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
 
       <section style="margin-top: 32px;">
         <h2>Recommended 2-Minute Agency Pre-Launch Workflow</h2>
         <ol>
           <li>Paste your client <code>docker-compose.yml</code>, exported n8n workflow JSON, or <code>mcp.json</code> into the <a href="/checker.html">free 74-rule offline browser checker</a> (0 bytes uploaded — verify in DevTools Network tab).</li>
-          <li>Apply automated fixes for critical secrets, SSRF metadata paths, exposed DB ports, and unpinned MCP packages.</li>
+          <li>Apply automated fixes for critical secrets, SSRF paths, exposed DB ports, and unpinned MCP packages.</li>
           <li>Export the branded executive Print-PDF dossier for client sign-off and lock regressions with SARIF in GitHub Actions (<a href="/go/agency" rel="noopener">StackGuard Pro Team · $39.20 Founding · 10 seats</a>).</li>
           <li>Need the hardened Docker Compose + encrypted Cloudflare R2 backup &amp; restore drill underneath? Pair with <a href="https://stackblueprint.oriancy.com/#kits" rel="noopener">StackBlueprint EP01 ($49)</a>.</li>
         </ol>
@@ -125,10 +279,10 @@
       <div class="upsell-strip" style="margin-top: 28px;">
         <div class="upsell-copy">
           <strong>Test your own client stack in 60 seconds — zero signup, zero upload.</strong>
-          All 74 AST rules run free locally in your browser; the MIT CLI/IDE runs 25 critical rules free (all 74 with Pro).
+          All 74 AST rules run free locally in your browser; the MIT CLI/IDE runs 25 critical rules free (all 74 with Pro — $29 Solo / $39.20 Team Founding, 0 subscription, 14-day refund).
         </div>
         <div class="upsell-actions">
-          <a class="btn btn-primary btn-sm" href="/checker.html">Open Free 74-Rule Scanner →</a>
+          <a class="btn btn-primary btn-sm" href="/checker.html">Open Free 74-Rule Scanner &rarr;</a>
           <a class="btn btn-secondary btn-sm" href="/sample-audit-report.html">Inspect Sample Client PDF</a>
           <a class="btn btn-secondary btn-sm" href="/go/agency" rel="noopener">Pro Team $39.20 Founding</a>
         </div>

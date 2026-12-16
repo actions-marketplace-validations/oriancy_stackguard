@@ -33,7 +33,7 @@ test("glama.json conforms to https://glama.ai/mcp/schemas/server.json", () => {
   );
 });
 
-test("Dockerfile is multi-stage node:22-alpine, non-root, builds dist/cli.js, and sets --mcp ENTRYPOINT", () => {
+test("Dockerfile is multi-stage Rust->scratch, non-root, compiles native binary, and sets --mcp ENTRYPOINT", () => {
   const dockerfilePath = path.join(ROOT, "Dockerfile");
   assert.ok(fs.existsSync(dockerfilePath), "Dockerfile must exist at repository root");
 
@@ -45,22 +45,24 @@ test("Dockerfile is multi-stage node:22-alpine, non-root, builds dist/cli.js, an
 
   const fromLines = lines.filter((l) => /^FROM\s+/i.test(l));
   assert.ok(fromLines.length >= 2, "Dockerfile must be multi-stage (>= 2 FROM instructions)");
-  for (const f of fromLines) {
-    assert.match(f, /^FROM\s+node:22-alpine(?:\s+AS\s+\w+)?$/i, `Unexpected base image: ${f}`);
-  }
-
-  assert.ok(
-    lines.some((l) => /^RUN\s+npm\s+run\s+build:cli$/i.test(l)),
-    "Builder stage must build dist/cli.js via npm run build:cli",
+  assert.match(fromLines[0], /^FROM\s+rust:1-alpine(?:\s+AS\s+\w+)?$/i, `Unexpected builder image: ${fromLines[0]}`);
+  assert.match(
+    fromLines[fromLines.length - 1],
+    /^FROM\s+scratch(?:\s+AS\s+\w+)?$/i,
+    `Unexpected runtime image: ${fromLines[fromLines.length - 1]}`,
   );
 
-  // Inspect only the final runtime stage
+  assert.ok(
+    lines.some((l) => /^RUN\s+cargo\s+build\s+--release\s+--locked$/i.test(l)),
+    "Builder stage must compile locked release binary via cargo build --release --locked",
+  );
+
   const lastFromIdx = lines.map((l) => /^FROM\s+/i.test(l)).lastIndexOf(true);
   const runtimeLines = lines.slice(lastFromIdx + 1);
 
   assert.ok(
     !runtimeLines.some((l) => /node_modules/i.test(l)),
-    "Runtime stage must not copy or install node_modules (dist/cli.js is self-contained)",
+    "Runtime stage must not copy or install node_modules",
   );
 
   const userIdx = runtimeLines.findIndex((l) => /^USER\s+/i.test(l));
@@ -75,14 +77,11 @@ test("Dockerfile is multi-stage node:22-alpine, non-root, builds dist/cli.js, an
   assert.ok(userIdx < entrypointIdx, "Non-root USER must be declared before ENTRYPOINT");
   assert.equal(
     runtimeLines[entrypointIdx],
-    'ENTRYPOINT ["node", "dist/cli.js", "--mcp"]',
-    "ENTRYPOINT must run node dist/cli.js --mcp in exec form",
+    'ENTRYPOINT ["/stackguard", "--mcp"]',
+    "ENTRYPOINT must run /stackguard --mcp in exec form",
   );
 
-  assert.ok(
-    raw.includes("DO_NOT_TRACK=1") && raw.includes("NODE_ENV=production"),
-    "Runtime stage should enforce production and zero-telemetry env vars",
-  );
+  assert.ok(raw.includes("DO_NOT_TRACK=1"), "Runtime stage must enforce zero-telemetry DO_NOT_TRACK=1");
 });
 
 test(".dockerignore enforces a tight default-deny build context", () => {
@@ -96,7 +95,12 @@ test(".dockerignore enforces a tight default-deny build context", () => {
     .filter((l) => l.length > 0 && !l.startsWith("#"));
 
   assert.equal(lines[0], "*", ".dockerignore must start with default-deny '*'");
-  for (const required of ["!package.json", "!package-lock.json", "!tsconfig.json", "!src/", "!src/**"]) {
+  for (const required of [
+    "!rust/stackguard-rs/Cargo.toml",
+    "!rust/stackguard-rs/Cargo.lock",
+    "!rust/stackguard-rs/src/",
+    "!rust/stackguard-rs/src/**",
+  ]) {
     assert.ok(lines.includes(required), `.dockerignore must allowlist ${required}`);
   }
 });

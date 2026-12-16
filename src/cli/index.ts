@@ -185,13 +185,21 @@ Options:
 `);
 }
 
-function buildStackGuardTip(): string {
-  return "Tip: Run the 0-upload browser checker & print-PDF client report → https://stackguard.oriancy.com/checker.html";
+function buildStackGuardTip(hasFindings = true): string {
+  const reportHint = hasFindings
+    ? "Export a white-label client HTML/PDF report: `stackguard scan . --html-out audit.html` · "
+    : "";
+  return (
+    `Tip: ${reportHint}0-upload browser checker → https://stackguard.oriancy.com/checker.html\n` +
+    `Open source (MIT) — star or file rule requests: https://github.com/oriancy/stackguard`
+  );
 }
 
 function formatText(results: AuditResult[], baseDir: string, proEnabled: boolean): string {
   const lines: string[] = [];
   let total = 0;
+  let errorCount = 0;
+  let warningCount = 0;
   let totalSuppressedPro = 0;
   const suppressedIds = new Set<string>();
   for (const r of results) {
@@ -205,10 +213,18 @@ function formatText(results: AuditResult[], baseDir: string, proEnabled: boolean
     lines.push(`\n${rel} [${r.targetType.toUpperCase()}] — Score ${r.score}/100 (${r.findings.length} finding(s)${proTag})`);
     for (const f of r.findings) {
       total++;
+      if (f.severity === "error") errorCount++;
+      else if (f.severity === "warning") warningCount++;
       lines.push(`  ${f.line}:${f.column}  ${f.severity.toUpperCase().padEnd(7)}  ${f.ruleId}  ${f.message}`);
     }
   }
-  lines.push(`\nSummary: ${results.length} file(s) audited, ${total} finding(s).`);
+  const avgScore =
+    results.length > 0
+      ? Math.round(results.reduce((sum, r) => sum + r.score, 0) / results.length)
+      : 100;
+  lines.push(
+    `\nSummary: ${results.length} file(s) audited, ${total} finding(s) (${errorCount} error, ${warningCount} warning) · Avg score ${avgScore}/100.`,
+  );
   if (!proEnabled && totalSuppressedPro > 0) {
     const allIds = [...suppressedIds].sort();
     const sampleIds = allIds.slice(0, 5);
@@ -225,7 +241,7 @@ function formatText(results: AuditResult[], baseDir: string, proEnabled: boolean
       `+${totalSuppressedPro} Pro checks available${idSuffix} — unlock all ${RULE_CATALOG.length} rules: https://stackguard.oriancy.com/?s=cli&discount_code=FOUNDING#pricing`,
     );
   }
-  lines.push(buildStackGuardTip());
+  lines.push(buildStackGuardTip(total > 0));
   return lines.join("\n");
 }
 
