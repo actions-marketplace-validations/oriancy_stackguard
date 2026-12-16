@@ -4,16 +4,40 @@
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-7agNj98gaeIFadD5Bz67ZHC5taMxrQfVo6GFyIjtCww=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.polar.sh https://cloudflareinsights.com https://waitlist.oriancy.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self' https://buy.polar.sh https://waitlist.oriancy.com
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-7agNj98gaeIFadD5Bz67ZHC5taMxrQfVo6GFyIjtCww=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self' https://api.polar.sh https://cloudflareinsights.com https://waitlist.oriancy.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self' https://buy.polar.sh https://waitlist.oriancy.com
 
 /*.html
-  Cache-Control: public, max-age=300, must-revalidate
+  Cache-Control: public, max-age=300, stale-while-revalidate=3600
 
 /*.js
-  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
 /*.mjs
-  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
 /*.css
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/media/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/fonts/*
+  Cache-Control: public, max-age=604800, immutable
+
+/*.png
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/*.svg
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/*.webp
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/*.ico
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/*.xml
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/*.txt
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400

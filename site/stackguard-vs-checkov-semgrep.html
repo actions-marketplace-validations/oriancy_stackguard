@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Checkov vs Semgrep vs StackGuard CI Matrix (2026)</title>
-    <meta name="description" content="3-way CI security matrix: when to pair Checkov (cloud IaC), Semgrep (SAST), and StackGuard v0.3.3 (0-upload local AST for MCP, n8n, Docker &amp; Caddy)." />
+    <meta name="description" content="3-way CI security matrix: when to pair Checkov (cloud IaC), Semgrep (SAST), and StackGuard v0.3.4 (0-upload local AST for MCP, n8n, Docker &amp; Caddy)." />
     <link rel="canonical" href="https://stackguard.oriancy.com/stackguard-vs-checkov-semgrep.html" />
     <meta property="og:type" content="article" />
     <meta property="og:site_name" content="StackGuard" />
@@ -12,7 +12,7 @@
     <meta property="og:title" content="IaC vs SAST vs AI-Stack Matrix: Checkov, Semgrep &amp; StackGuard" />
     <meta
       property="og:description"
-      content="3-way CI pipeline matrix comparing Checkov, Semgrep, and StackGuard v0.3.3: cloud IaC, source SAST, and 0-upload 50 ms local auditing for Docker, n8n, MCP &amp; Caddy."
+      content="3-way CI pipeline matrix comparing Checkov, Semgrep, and StackGuard v0.3.4: cloud IaC, source SAST, and 0-upload 50 ms local auditing for Docker, n8n, MCP &amp; Caddy."
     />
     <meta property="og:image" content="https://stackguard.oriancy.com/og.png" />
     <meta property="og:image:width" content="1200" />
@@ -34,7 +34,7 @@
     {
       "@type": "TechArticle",
       "headline": "3-Way CI Security Stack Matrix (2026): Checkov (IaC) vs Semgrep (SAST) vs StackGuard (AI-Stack Config)",
-      "description": "Architecture decision matrix showing how Checkov, Semgrep, and StackGuard v0.3.3 fit together across Terraform IaC, source SAST, and local MCP/n8n/Docker/Caddy auditing.",
+      "description": "Architecture decision matrix showing how Checkov, Semgrep, and StackGuard v0.3.4 fit together across Terraform IaC, source SAST, and local MCP/n8n/Docker/Caddy auditing.",
       "url": "https://stackguard.oriancy.com/stackguard-vs-checkov-semgrep.html",
       "datePublished": "2026-12-08",
       "dateModified": "2026-12-08",
@@ -58,7 +58,7 @@
       "name": "StackGuard",
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "Windows, macOS, Linux, Web",
-      "softwareVersion": "0.3.3",
+      "softwareVersion": "0.3.4",
       "url": "https://stackguard.oriancy.com/",
       "downloadUrl": "https://open-vsx.org/extension/oriancy/stackguard"
     },
@@ -142,7 +142,7 @@
       <nav class="breadcrumb-nav" aria-label="Breadcrumb">
         <a href="/">Home</a> &rsaquo; <span>3-Way CI Security Matrix (IaC vs SAST vs AI-Stack)</span>
       </nav>
-      <p class="kicker">3-Way CI Architecture Hub · v0.3.3 · December 2026</p>
+      <p class="kicker">3-Way CI Architecture Hub · v0.3.4 · December 2026</p>
       <h1>3-Way CI Security Matrix: Checkov (IaC) vs Semgrep (SAST) vs StackGuard (AI-Stack)</h1>
       <p class="lead">
         Modern engineering pipelines split static analysis into three distinct layers: cloud IaC (Checkov), application source SAST (Semgrep), and self-hosted AI/automation configs (StackGuard). Use this decision hub to map which layers to combine—or jump straight to our dedicated 1-to-1 deep dives: <a href="/vs/checkov.html">StackGuard vs Checkov</a>, <a href="/vs/semgrep.html">StackGuard vs Semgrep</a>, or <a href="/vs/snyk-iac.html">StackGuard vs Snyk IaC</a>.
@@ -158,7 +158,7 @@
 
       <h2>Executive Verdict (2026)</h2>
       <div class="answer-capsule">
-        Choose <strong>Checkov</strong> for AWS/GCP Terraform, CloudFormation, and Kubernetes clusters. Choose <strong>Semgrep</strong> for cross-file SAST across Python, TypeScript, Go, or Java source code. Choose <strong>StackGuard v0.3.3</strong> when your team or AI agency ships self-hosted <code>docker-compose.yml</code>, <code>*.n8n.json</code>, <code>mcp.json</code>, and <code>Caddyfile</code>/<code>traefik.yml</code> stacks and wants instant (&lt; 50 ms) 0-upload scanning, IDE Quick Fixes, and print-PDF client reports without maintaining Python toolchains or paying SaaS seat taxes.
+        Choose <strong>Checkov</strong> for AWS/GCP Terraform, CloudFormation, and Kubernetes clusters. Choose <strong>Semgrep</strong> for cross-file SAST across Python, TypeScript, Go, or Java source code. Choose <strong>StackGuard v0.3.4</strong> when your team or AI agency ships self-hosted <code>docker-compose.yml</code>, <code>*.n8n.json</code>, <code>mcp.json</code>, and <code>Caddyfile</code>/<code>traefik.yml</code> stacks and wants instant (&lt; 50 ms) 0-upload scanning, IDE Quick Fixes, and print-PDF client reports without maintaining Python toolchains or paying SaaS seat taxes.
       </div>
 
       <h2>Technical Comparison Matrix</h2>
@@ -169,7 +169,7 @@
               <th>Dimension</th>
               <th>Checkov (Bridgecrew / Prisma)</th>
               <th>Semgrep (OSS + Pro SaaS)</th>
-              <th>StackGuard v0.3.3 (Oriancy)</th>
+              <th>StackGuard v0.3.4 (Oriancy)</th>
             </tr>
           </thead>
           <tbody>

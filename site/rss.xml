@@ -8,11 +8,11 @@
     <lastBuildDate>Tue, 08 Dec 2026 12:00:00 +0000</lastBuildDate>
     <atom:link href="https://stackguard.oriancy.com/rss.xml" rel="self" type="application/rss+xml" />
     <item>
-      <title>Sample Security Audit Report (Print-PDF) | StackGuard v0.3.3</title>
+      <title>Sample Security Audit Report (Print-PDF) | StackGuard v0.3.4</title>
       <link>https://stackguard.oriancy.com/sample-audit-report.html</link>
       <guid isPermaLink="true">https://stackguard.oriancy.com/sample-audit-report.html</guid>
       <pubDate>Tue, 08 Dec 2026 12:00:00 +0000</pubDate>
-      <description>Inspect a real executive print-PDF HTML security audit dossier generated locally by StackGuard Pro v0.3.3 for n8n, Docker Compose, MCP, and Caddyfile stacks (zero email required).</description>
+      <description>Inspect a real executive print-PDF HTML security audit dossier generated locally by StackGuard Pro v0.3.4 for n8n, Docker Compose, MCP, and Caddyfile stacks (zero email required).</description>
     </item>
     <item>
       <title>StackGuard vs Gitleaks &amp; TruffleHog (2026) | StackGuard</title>

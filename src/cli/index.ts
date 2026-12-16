@@ -6,6 +6,7 @@ import { buildComplianceMarkdownReport } from "../exporters/complianceReport";
 import { buildHtmlAuditReport } from "../exporters/htmlReport";
 import { buildSarifReport } from "../exporters/sarifExporter";
 import { validatePolarLicense } from "../licensing/polarLicense";
+import { runMcpStdioServer } from "../mcp/server";
 import { RULE_CATALOG } from "../rules/catalog";
 import { resolvePackageVersion } from "../version";
 
@@ -23,6 +24,7 @@ interface CliArgs {
   failOn: "none" | "warning" | "error";
   licenseKey?: string;
   offlineFree: boolean;
+  mcpMode: boolean;
   listRules: boolean;
   version: boolean;
   help: boolean;
@@ -40,6 +42,7 @@ function parseArgs(argv: string[]): CliArgs {
     failOn: "error",
     licenseKey: process.env.STACKGUARD_LICENSE_KEY,
     offlineFree: false,
+    mcpMode: false,
     listRules: false,
     version: false,
     help: false,
@@ -52,6 +55,7 @@ function parseArgs(argv: string[]): CliArgs {
     else if (a === "-v" || a === "--version") args.version = true;
     else if (a === "--list-rules") args.listRules = true;
     else if (a === "--free") args.offlineFree = true;
+    else if (a === "--mcp" || (i === 0 && a === "mcp")) args.mcpMode = true;
     else if (a === "--format" && argv[i + 1]) {
       const f = argv[++i];
       if (f === "text" || f === "json" || f === "sarif" || f === "markdown" || f === "html") {
@@ -159,8 +163,10 @@ function printHelp(version: string): void {
 
 Usage:
   stackguard [scan] [path ...] [options]
+  stackguard --mcp [--license <key>]        Run as a local zero-egress stdio MCP server
 
 Options:
+  --mcp                                     Start local JSON-RPC 2.0 stdio MCP server (Cursor / Claude Code / Windsurf)
   --format <text|json|sarif|markdown|html>  Output format (default: text; sarif/markdown require Pro license)
   --out <file>                              Write primary output to file instead of stdout
   --html-out <file>                         Write client-ready executive HTML print-PDF audit report
@@ -261,6 +267,11 @@ async function main(): Promise<void> {
       process.exit(2);
     }
     proEnabled = true;
+  }
+
+  if (args.mcpMode) {
+    await runMcpStdioServer({ version, proEnabled });
+    return;
   }
 
   const requiresPro =

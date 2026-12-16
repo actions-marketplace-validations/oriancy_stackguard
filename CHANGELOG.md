@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.4 — 2026-12-16
+
+- **Built-in Local MCP Server (`--mcp`):** Run `npx -y @oriancy/stackguard --mcp` in Cursor, Claude Code, Windsurf, or VS Code to expose 4 local, zero-egress tools (`stackguard_audit_content`, `stackguard_audit_workspace`, `stackguard_list_rules`, `stackguard_explain_rule`) over stdio JSON-RPC 2.0. Registered as `io.github.oriancy/stackguard` in the Official MCP Registry (`server.json`).
+- **False-positive hardening (`N8N005`):** Ignore camelCase/snake_case auth selector keys (`authentication`, `genericAuthType`, `nodeCredentialType`) and n8n built-in auth enum values in workflow audits.
+- **CLI & Edge Performance:** Purged legacy Quartet CLI tip across npm/Homebrew/Open VSX, added strict `media-src 'self'` CSP + long-lived Cloudflare edge caching for `/media/*` and static assets, and switched landing video to `preload="none"` for zero wasted mobile bandwidth.
+
 ## 0.3.3 — 2026-12-11
 
 - **Auto-fix CVE & supply-chain pin hardening (`autoFixEngine.ts`):** Updated all 12 Docker image pins (`n8nio/n8n:2.50.10`, `nginx:1.30.9-alpine`, `postgres:16.16-alpine`, `redis:8.12.2-alpine`, `node:22.24.0-alpine`, `mysql:8.4.13`, `mariadb:11.4.14`, `mongo:7.0.50`, `caddy:2.11.9-alpine`, `traefik:v3.8.2`, `ollama/ollama:0.40.22`, `qdrant/qdrant:v1.20.3`) and MCP server pins (`@modelcontextprotocol/server-filesystem@2.4.3`, `@modelcontextprotocol/server-memory@2.2.3`) verified against Docker Hub, npm registry, and OSV advisories — eliminating vulnerable `n8nio/n8n:1.78.0` (CVE-2025-68613 / CVE-2026-21858) and `nginx:1.27.3-alpine` (CVE-2025-23419) defaults.

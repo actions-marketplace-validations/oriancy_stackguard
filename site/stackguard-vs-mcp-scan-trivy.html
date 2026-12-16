@@ -139,7 +139,7 @@
       <nav aria-label="Breadcrumb" style="font-size:0.85rem;color:var(--ink-muted,#4b5563);margin-bottom:12px;">
         <a href="/">Home</a> &rsaquo; <span>StackGuard vs mcp-scan &amp; Trivy: Which Local Security Scanner Fits Your Stack?</span>
       </nav>
-      <p class="kicker">Factual Tool Comparison · v0.3.3 · Updated December 2026</p>
+      <p class="kicker">Factual Tool Comparison · v0.3.4 · Updated December 2026</p>
       <h1>StackGuard vs mcp-scan &amp; Trivy: Which Local Security Scanner Fits Your Stack?</h1>
       <p class="lead">An honest engineering breakdown of static config linting, runtime MCP inspection, and container CVE scanning — with exact capabilities and when to pair them.</p>
       <div class="cta-row" style="display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 22px;">
@@ -184,7 +184,7 @@
       <h2>Frequently Asked Questions</h2>
       <div class="card" style="margin-bottom:12px;">
         <h3 style="margin-top:0;">Can I run StackGuard and Trivy in the same GitHub Actions workflow?</h3>
-        <p style="margin-bottom:0;">Yes. They complement each other cleanly: run Trivy on built Docker images for OS/library CVEs, and run StackGuard (<code>uses: oriancy/stackguard@v0.3.3</code>) on <code>mcp.json</code>, n8n workflows, <code>docker-compose.yml</code>, and Caddy/Traefik configs to upload unified SARIF 2.1.0 alerts to GitHub Code Scanning.</p>
+        <p style="margin-bottom:0;">Yes. They complement each other cleanly: run Trivy on built Docker images for OS/library CVEs, and run StackGuard (<code>uses: oriancy/stackguard@v0.3.4</code>) on <code>mcp.json</code>, n8n workflows, <code>docker-compose.yml</code>, and Caddy/Traefik configs to upload unified SARIF 2.1.0 alerts to GitHub Code Scanning.</p>
       </div>
       <div class="card">
         <h3 style="margin-top:0;">Does StackGuard upload my mcp.json or n8n workflows to any server?</h3>

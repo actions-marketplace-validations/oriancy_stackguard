@@ -6,7 +6,7 @@ import path from "node:path";
 const ROOT = path.resolve(import.meta.dirname, "..");
 const SITE_DIR = path.join(ROOT, "site");
 
-const PRODUCT_VERSION = "0.3.3";
+const PRODUCT_VERSION = "0.3.4";
 const STALE_VERSIONS = ["0.3.1", "0.3.2"];
 
 function listSiteTextFiles(dir, acc = []) {
@@ -71,20 +71,20 @@ test("robots.txt disallows /go/ for User-agent: * AND every explicit User-agent 
   assert.match(robots, /Sitemap:\s*https:\/\/stackguard\.oriancy\.com\/sitemap\.xml/);
 });
 
-test("sample-audit-report.html is version 0.3.3 with zero stale 0.3.1/0.3.2 references", () => {
+test("sample-audit-report.html is version 0.3.4 with zero stale 0.3.1/0.3.2 references", () => {
   const file = path.join(SITE_DIR, "sample-audit-report.html");
   const html = fs.readFileSync(file, "utf8");
-  assert.ok(html.includes(PRODUCT_VERSION), "sample-audit-report.html must reference 0.3.3");
+  assert.ok(html.includes(PRODUCT_VERSION), "sample-audit-report.html must reference 0.3.4");
   for (const stale of STALE_VERSIONS) {
     assert.ok(!html.includes(stale), `sample-audit-report.html must not contain stale ${stale}`);
   }
   const version = extractJsonLdSoftwareVersion(html, "sample-audit-report.html");
   if (version !== null) {
-    assert.equal(version, PRODUCT_VERSION, "sample-audit-report.html JSON-LD softwareVersion must be 0.3.3");
+    assert.equal(version, PRODUCT_VERSION, "sample-audit-report.html JSON-LD softwareVersion must be 0.3.4");
   }
 });
 
-test("all key site pages reference 0.3.3 and carry zero residual 0.3.1/0.3.2 product references", () => {
+test("all key site pages reference 0.3.4 and carry zero residual 0.3.1/0.3.2 product references", () => {
   const keyPages = [
     "index.html",
     "checker.html",
@@ -117,14 +117,14 @@ test("all key site pages reference 0.3.3 and carry zero residual 0.3.1/0.3.2 pro
   }
 });
 
-test("every JSON-LD softwareVersion across site pages is 0.3.3", () => {
+test("every JSON-LD softwareVersion across site pages is 0.3.4", () => {
   for (const file of listSiteTextFiles(SITE_DIR)) {
     if (!file.endsWith(".html")) continue;
     const html = fs.readFileSync(file, "utf8");
     if (!/<script type="application\/ld\+json">/.test(html)) continue;
     const version = extractJsonLdSoftwareVersion(html, path.relative(SITE_DIR, file));
     if (version !== null) {
-      assert.equal(version, PRODUCT_VERSION, `${path.relative(SITE_DIR, file)} JSON-LD softwareVersion must be 0.3.3`);
+      assert.equal(version, PRODUCT_VERSION, `${path.relative(SITE_DIR, file)} JSON-LD softwareVersion must be 0.3.4`);
     }
   }
 });
