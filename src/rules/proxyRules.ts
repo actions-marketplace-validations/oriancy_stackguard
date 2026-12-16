@@ -126,6 +126,12 @@ function parseCaddyBlocks(content: string, lines: LineSpan[]): CaddyBlock[] {
       else if (ch === "'" && !inDouble) inSingle = !inSingle;
       else if (!inSingle && !inDouble) {
         if (ch === "{") {
+          // Skip inline Caddy placeholders such as {$HOSTNAME}, {env.FOO}, {host}, {uri}
+          const placeholderMatch = code.slice(i).match(/^\{[^\s{}]+\}/);
+          if (placeholderMatch) {
+            i += placeholderMatch[0].length - 1;
+            continue;
+          }
           if (depth === 0) {
             const beforeBrace = code.slice(0, i).trim();
             const openBraceOffset = ln.start + i;

@@ -1209,3 +1209,69 @@ test("N8N005 ignores camelCase/snake_case auth/credential selector keys & n8n au
   assert.equal(sg.detectHardcodedSecret("mySuperSecretProdToken99", "hubspotAppToken"), "hubspotAppToken value");
   assert.equal(sg.detectHardcodedSecret("mySuperSecretProdToken99", "JWT_SECRET_KEY"), "JWT_SECRET_KEY value");
 });
+
+test("DKR015 resolves YAML merge anchors (<<: *anchor) and ignores non-n8n companion images like n8n-mcp", () => {
+  const anchoredCompose = [
+    "x-n8n-env: &n8n-env",
+    '  N8N_ENCRYPTION_KEY: "${N8N_ENCRYPTION_KEY:?required}"',
+    "x-n8n: &service-n8n",
+    "  image: n8nio/n8n:1.80.0",
+    "  environment:",
+    "    <<: *n8n-env",
+    "x-n8n-no-key: &service-n8n-broken",
+    "  image: n8nio/n8n:1.80.0",
+    "services:",
+    "  n8n:",
+    "    <<: *service-n8n",
+    "  n8n-import:",
+    "    <<: *service-n8n",
+    "    environment:",
+    "      <<: *n8n-env",
+    '      RUN_N8N_IMPORT: "true"',
+    "  n8n-mcp:",
+    "    image: ghcr.io/czlonkowski/n8n-mcp:1.2.0",
+    "  n8n-broken:",
+    "    <<: *service-n8n-broken",
+    "  n8n-overridden:",
+    "    <<: *service-n8n",
+    "    environment:",
+    '      FOO: "bar"',
+    "  n8n-empty-key:",
+    "    image: n8nio/n8n:1.80.0",
+    "    environment:",
+    '      N8N_ENCRYPTION_KEY: ""',
+  ].join("\n");
+  const res = sg.auditContent("docker-compose.yml", anchoredCompose, { proEnabled: true });
+  const dkr015 = res.findings.filter((f) => f.ruleId === "DKR015");
+  const flagged = dkr015.map((f) => f.message).sort();
+  assert.equal(dkr015.length, 3, `Expected n8n-broken, n8n-overridden & n8n-empty-key to trigger DKR015, got ${JSON.stringify(flagged)}`);
+  assert.ok(flagged.some((m) => m.includes("n8n-broken")));
+  assert.ok(flagged.some((m) => m.includes("n8n-overridden")));
+  assert.ok(flagged.some((m) => m.includes("n8n-empty-key")));
+});
+
+test("Caddyfile parser skips {$ENV_VAR} and {host}/{uri} placeholders without splitting site blocks", () => {
+  const caddy = [
+    "https://{$NEO4J_HOSTNAME}:7687 {",
+    "  header {",
+    '    Strict-Transport-Security "max-age=31536000; includeSubDomains"',
+    '    X-Content-Type-Options "nosniff"',
+    '    X-Frame-Options "DENY"',
+    "  }",
+    "  reverse_proxy neo4j:7687",
+    "}",
+    "http://{$WELCOME_HOSTNAME} {",
+    "  redir https://{host}{uri} permanent",
+    "}",
+    "http://{$INSECURE_APP} {",
+    "  reverse_proxy app:8080",
+    "}",
+  ].join("\n");
+  const res = sg.auditContent("Caddyfile", caddy, { proEnabled: true });
+  const prx003 = res.findings.filter((f) => f.ruleId === "PRX003");
+  const prx005 = res.findings.filter((f) => f.ruleId === "PRX005");
+  assert.equal(prx003.length, 1, `Expected exactly 1 PRX003 (on {$INSECURE_APP}), got ${JSON.stringify(prx003)}`);
+  assert.ok(prx003[0].message.includes("http://{$INSECURE_APP}"), `Unexpected PRX003 message: ${prx003[0].message}`);
+  assert.ok(!prx003.some((f) => f.message.includes("'http://'")), "Must never split placeholder into phantom 'http://' site");
+  assert.ok(!prx005.some((f) => f.message.includes("'https://'")), "Must never split placeholder into phantom 'https://' site");
+});

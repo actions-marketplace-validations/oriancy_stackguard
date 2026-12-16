@@ -1,4 +1,4 @@
-import { parseDocument, isMap, isSeq, isScalar, isPair, YAMLMap, Pair, Scalar } from "yaml";
+import { parseDocument, isMap, isSeq, isScalar, isPair, isAlias, YAMLMap, Pair, Scalar, Document } from "yaml";
 import { detectHardcodedSecret, LineIndex } from "../engine/textUtils";
 import { Finding } from "../engine/types";
 import { makeFinding } from "./findingBuilder";
@@ -65,6 +65,57 @@ function getMapPair(map: YAMLMap, key: string): Pair | undefined {
   return undefined;
 }
 
+function getMergedMapSources(doc: Document, map: YAMLMap, visited = new Set<unknown>()): YAMLMap[] {
+  if (visited.has(map)) return [];
+  visited.add(map);
+  const sources: YAMLMap[] = [map];
+  for (const item of map.items) {
+    if (!isPair(item) || !isScalar(item.key) || String(item.key.value) !== "<<") continue;
+    const rawTargets = isSeq(item.value) ? item.value.items : [item.value];
+    for (const target of rawTargets) {
+      const resolved = isAlias(target) ? target.resolve(doc) : target;
+      if (resolved && isMap(resolved)) {
+        sources.push(...getMergedMapSources(doc, resolved, visited));
+      }
+    }
+  }
+  return sources;
+}
+
+function getResolvedMapPair(doc: Document, map: YAMLMap, key: string): Pair | undefined {
+  for (const src of getMergedMapSources(doc, map)) {
+    const pair = getMapPair(src, key);
+    if (pair) return pair;
+  }
+  return undefined;
+}
+
+function mapHasEnvKey(doc: Document, envValue: unknown, targetKey: string): boolean {
+  if (isMap(envValue)) {
+    for (const src of getMergedMapSources(doc, envValue)) {
+      for (const eItem of src.items) {
+        if (!isPair(eItem) || !isScalar(eItem.key) || String(eItem.key.value) !== targetKey) continue;
+        if (eItem.value === null || eItem.value === undefined) return true;
+        if (isScalar(eItem.value)) {
+          const val = eItem.value.value;
+          return val === null || val === undefined || String(val).trim().length > 0;
+        }
+        return true;
+      }
+    }
+  } else if (isSeq(envValue)) {
+    for (const eItem of envValue.items) {
+      if (!isScalar(eItem) || typeof eItem.value !== "string") continue;
+      const raw = eItem.value.trim();
+      if (raw === targetKey || raw.startsWith(`${targetKey}=`)) {
+        const eq = raw.indexOf("=");
+        if (eq === -1 || raw.slice(eq + 1).trim().length > 0) return true;
+      }
+    }
+  }
+  return false;
+}
+
 function parsePortMapping(raw: string): { hostIp: string | null; hostPort: number | null; containerPort: number | null } {
   const cleaned = raw.replace(/\/(?:tcp|udp)$/i, "").trim();
   const parts = cleaned.split(":");
@@ -129,11 +180,15 @@ export function auditDockerCompose(filePath: string, content: string): Finding[]
     const svcIndent = detectServiceIndent(content, svcStart);
     const svcInsertAt = lineInsertPointAfter(content, svcEnd);
 
-    // DKR004: image tag check + detect n8n service
+    // DKR004: image tag check + detect n8n service (resolving YAML <<: *anchor merges)
     const imagePair = getMapPair(svcMap, "image");
+    const resolvedImagePair = imagePair ?? getResolvedMapPair(doc, svcMap, "image");
     const imageStr = imagePair && isScalar(imagePair.value) ? String(imagePair.value.value ?? "").trim() : "";
-    const isN8nService =
-      /(?:^|\/)n8n(?::|$|@)/i.test(imageStr) || /^n8n(?:[-_].*)?$/i.test(svcName);
+    const resolvedImageStr =
+      resolvedImagePair && isScalar(resolvedImagePair.value) ? String(resolvedImagePair.value.value ?? "").trim() : "";
+    const isN8nService = resolvedImageStr.length > 0
+      ? /(?:^|\/)n8n(?::|$|@)/i.test(resolvedImageStr)
+      : /^n8n(?:[-_](?!mcp$|db$|postgres$|redis$|valkey$|runner|proxy$|caddy$|nginx$).*)?$/i.test(svcName);
 
     if (imagePair && isScalar(imagePair.value) && imageStr.length > 0 && !/^\$\{[^}]+\}$/.test(imageStr)) {
       const [s, e] = getRange(imagePair.value);
@@ -385,7 +440,8 @@ export function auditDockerCompose(filePath: string, content: string): Finding[]
 
     // DKR009 (plaintext secrets), DKR015 (n8n N8N_ENCRYPTION_KEY), DKR016 (insecure cookie/TLS)
     const envPair = getMapPair(svcMap, "environment");
-    let hasN8nEncryptionKey = false;
+    const effectiveEnvPair = envPair ?? getResolvedMapPair(doc, svcMap, "environment");
+    let hasN8nEncryptionKey = Boolean(effectiveEnvPair && mapHasEnvKey(doc, effectiveEnvPair.value, "N8N_ENCRYPTION_KEY"));
     const checkEnvEntry = (k: string, v: string, valRange: [number, number]) => {
       if (k === "N8N_ENCRYPTION_KEY" && v.trim().length > 0) {
         hasN8nEncryptionKey = true;
@@ -452,7 +508,6 @@ export function auditDockerCompose(filePath: string, content: string): Finding[]
         const v = isScalar(eItem.value) && eItem.value.value !== null && eItem.value.value !== undefined
           ? String(eItem.value.value)
           : "";
-        if (k === "N8N_ENCRYPTION_KEY") hasN8nEncryptionKey = true;
         if (v) checkEnvEntry(k, v, getRange(eItem.value));
       }
     } else if (envPair && isSeq(envPair.value)) {
