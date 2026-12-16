@@ -2598,11 +2598,18 @@ table.handover-table th[scope="row"] { background: var(--surface-alt); color: va
   #audit-pack, .infra-link { display: none; }
 }
 
-/* EP02 bidirectional lab proof bridge (strict CSP, zero inline style) */
-.ep-proof-band { margin-bottom: 24px; }
-.ep-proof-actions { display: flex; flex-direction: column; gap: 10px; justify-content: center; min-width: 240px; }
+/* EP02 bidirectional lab proof bridge (strict CSP, zero inline style, zero glow) */
+.ep-proof-band { margin-bottom: 24px; gap: 20px; align-items: center; }
+.ep-proof-thumb-link { position: relative; display: block; flex: 0 0 240px; max-width: 100%; border-radius: 10px; overflow: hidden; border: 1px solid var(--border, #d8d3c9); background: #eceff3; text-decoration: none; }
+.ep-proof-thumb-link img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.ep-proof-play { position: absolute; right: 8px; bottom: 8px; padding: 3px 8px; border-radius: 5px; background: #141821; color: #ffffff; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.02em; }
+.ep-proof-actions { display: flex; flex-direction: column; gap: 10px; justify-content: center; min-width: 220px; }
 .ep-proof-cta { text-align: center; text-decoration: none; }
 .ep-proof-link { text-align: center; font-weight: 600; }
+@media (max-width: 720px) {
+  .ep-proof-thumb-link { flex: 1 1 100%; width: 100%; }
+  .ep-proof-actions { width: 100%; min-width: 0; }
+}
 
 /* 30-second matte product walkthrough player (zero glow, strict CSP) */
 .promo-video-shell {
