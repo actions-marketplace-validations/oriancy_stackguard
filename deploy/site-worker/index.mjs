@@ -116,6 +116,81 @@ async function withBeacon(resp, headers, method) {
 const BADGE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="210" height="22" role="img" aria-label="StackGuard: 74 Rules · 0-Egress"><title>StackGuard: 74 Rules · 0-Egress</title><rect width="84" height="22" rx="4" fill="#141413"/><rect x="80" width="130" height="22" rx="4" fill="#166534"/><rect x="80" width="6" height="22" fill="#166534"/><g fill="#F7F5F0" text-anchor="middle" font-family="ui-sans-serif,system-ui,-apple-system,sans-serif" font-size="11" font-weight="600"><text x="42" y="15">StackGuard</text><text x="145" y="15">74 Rules · 0-Egress</text></g></svg>`;
 
 const LEGACY_REDIRECT_HOSTS = new Set(["runnerproof.oriancy.com", "leastproof.oriancy.com"]);
+const SITE_ORIGIN = "https://stackguard.oriancy.com";
+const NO_BODY_STATUSES = new Set([101, 204, 205, 304]);
+const TRACKING_QUERY_PARAMS = new Set([
+  "utm_source",
+  "utm_medium",
+  "utm_campaign",
+  "utm_content",
+  "utm_term",
+  "ref",
+  "fbclid",
+  "gclid",
+  "s",
+]);
+
+// Explicit fail-closed allowlist of canonical clean-URL 301 redirects (eliminates extensionless 404 crawl bleed).
+const CLEAN_REDIRECTS = new Map([
+  ["/pricing", `${SITE_ORIGIN}/#pricing`],
+  ["/scanner", `${SITE_ORIGIN}/#scanner`],
+  ["/benchmark", `${SITE_ORIGIN}/n8n-mcp-security-benchmark-2026.html`],
+  ["/benchmark.html", `${SITE_ORIGIN}/n8n-mcp-security-benchmark-2026.html`],
+  ["/checker", `${SITE_ORIGIN}/checker.html`],
+  ["/rules", `${SITE_ORIGIN}/rules.html`],
+  ["/support", `${SITE_ORIGIN}/support.html`],
+  ["/privacy", `${SITE_ORIGIN}/privacy.html`],
+  ["/mcp-server", `${SITE_ORIGIN}/mcp-server.html`],
+  ["/sample-audit-report", `${SITE_ORIGIN}/sample-audit-report.html`],
+  ["/caddy-traefik-hardening", `${SITE_ORIGIN}/caddy-traefik-hardening.html`],
+  ["/docker-compose-security-checker", `${SITE_ORIGIN}/docker-compose-security-checker.html`],
+  ["/fix-docker-compose-exposed-ports", `${SITE_ORIGIN}/fix-docker-compose-exposed-ports.html`],
+  ["/fix-mcp-json-hardcoded-secrets", `${SITE_ORIGIN}/fix-mcp-json-hardcoded-secrets.html`],
+  ["/fix-n8n-unauthenticated-webhooks", `${SITE_ORIGIN}/fix-n8n-unauthenticated-webhooks.html`],
+  ["/fix-traefik-insecure-api-dashboard", `${SITE_ORIGIN}/fix-traefik-insecure-api-dashboard.html`],
+  ["/mcp-owasp-agentic-checklist", `${SITE_ORIGIN}/mcp-owasp-agentic-checklist.html`],
+  ["/mcp-security-scanner", `${SITE_ORIGIN}/mcp-security-scanner.html`],
+  ["/n8n-mcp-security-benchmark-2026", `${SITE_ORIGIN}/n8n-mcp-security-benchmark-2026.html`],
+  ["/n8n-security-audit-checklist", `${SITE_ORIGIN}/n8n-security-audit-checklist.html`],
+  ["/n8n-workflow-security-audit", `${SITE_ORIGIN}/n8n-workflow-security-audit.html`],
+  ["/stackguard-vs-checkov-semgrep", `${SITE_ORIGIN}/stackguard-vs-checkov-semgrep.html`],
+  ["/stackguard-vs-gitleaks-trufflehog", `${SITE_ORIGIN}/stackguard-vs-gitleaks-trufflehog.html`],
+  ["/stackguard-vs-mcp-scan-trivy", `${SITE_ORIGIN}/stackguard-vs-mcp-scan-trivy.html`],
+  ["/stackguard-vs-trivy-hadolint", `${SITE_ORIGIN}/stackguard-vs-trivy-hadolint.html`],
+  ["/guides/claude-desktop-mcp-hardening", `${SITE_ORIGIN}/guides/claude-desktop-mcp-hardening.html`],
+  ["/guides/cursor-mcp-security", `${SITE_ORIGIN}/guides/cursor-mcp-security.html`],
+  ["/guides/n8n-self-hosted-security-checklist", `${SITE_ORIGIN}/guides/n8n-self-hosted-security-checklist.html`],
+  ["/vs/checkov", `${SITE_ORIGIN}/vs/checkov.html`],
+  ["/vs/semgrep", `${SITE_ORIGIN}/vs/semgrep.html`],
+  ["/vs/snyk-iac", `${SITE_ORIGIN}/vs/snyk-iac.html`],
+]);
+
+const RULE_MAX_BY_PREFIX = { dkr: 18, mcp: 18, n8n: 22, prx: 16 };
+
+function resolveCleanRedirect(cleanPath) {
+  const lower = cleanPath.toLowerCase();
+  const exact = CLEAN_REDIRECTS.get(lower);
+  if (exact) return exact;
+  const m = lower.match(/^\/rules\/(dkr|mcp|n8n|prx)(\d{3})$/);
+  if (m) {
+    const max = RULE_MAX_BY_PREFIX[m[1]];
+    const num = Number(m[2]);
+    if (num >= 1 && num <= max) {
+      return `${SITE_ORIGIN}/rules/${m[1]}${m[2]}.html`;
+    }
+  }
+  return null;
+}
+
+function stripTrackingParams(urlObj) {
+  const clean = new URL(urlObj.toString());
+  for (const key of [...clean.searchParams.keys()]) {
+    if (TRACKING_QUERY_PARAMS.has(key.toLowerCase())) {
+      clean.searchParams.delete(key);
+    }
+  }
+  return clean;
+}
 
 export default {
   async fetch(request, env) {
@@ -131,6 +206,12 @@ export default {
         },
       });
     }
+    if (request.method !== "GET" && request.method !== "HEAD") {
+      const headers = new Headers(SECURITY_HEADERS);
+      headers.set("Allow", "GET, HEAD");
+      headers.set("Cache-Control", "no-store");
+      return new Response("Method Not Allowed", { status: 405, headers });
+    }
     const cleanPath = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, "") : url.pathname;
     if (LEGACY_REDIRECT_HOSTS.has(url.hostname.toLowerCase())) {
       const target =
@@ -145,9 +226,10 @@ export default {
       headers.set("Cache-Control", "public, max-age=3600");
       return new Response(null, { status: 301, headers });
     }
-    if (cleanPath === "/benchmark" || cleanPath === "/benchmark.html") {
+    const cleanTarget = resolveCleanRedirect(cleanPath);
+    if (cleanTarget) {
       const headers = new Headers(SECURITY_HEADERS);
-      headers.set("Location", "https://stackguard.oriancy.com/n8n-mcp-security-benchmark-2026.html");
+      headers.set("Location", cleanTarget);
       headers.set("Cache-Control", "public, max-age=3600");
       return new Response(null, { status: 301, headers });
     }
@@ -177,22 +259,28 @@ export default {
       headers.set("Location", targetHref);
       return new Response(null, { status: 302, headers });
     }
-    if (request.method !== "GET" && request.method !== "HEAD") {
-      const headers = new Headers(SECURITY_HEADERS);
-      headers.set("Allow", "GET, HEAD");
-      headers.set("Cache-Control", "no-store");
-      return new Response("Method Not Allowed", { status: 405, headers });
-    }
     if (url.pathname === "/") url.pathname = "/index.html";
-    const resp = await env.ASSETS.fetch(new Request(url, request));
+    const assetUrl = stripTrackingParams(url);
+    const resp = await env.ASSETS.fetch(new Request(assetUrl.toString(), {
+      method: request.method,
+      headers: request.headers,
+    }));
     const headers = new Headers(resp.headers);
     for (const [key, value] of Object.entries(SECURITY_HEADERS)) {
       headers.set(key, value);
     }
-    const cc = cacheControlFor(url.pathname);
-    if (cc) headers.set("Cache-Control", cc);
+    if (resp.status >= 400) {
+      headers.set("Cache-Control", "no-store");
+    } else {
+      const cc = cacheControlFor(url.pathname);
+      if (cc) headers.set("Cache-Control", cc);
+    }
     if (url.pathname === "/checker.html" || url.pathname === "/checker") {
-      return new Response(resp.body, { status: resp.status, statusText: resp.statusText, headers });
+      return new Response(request.method === "HEAD" || NO_BODY_STATUSES.has(resp.status) ? null : resp.body, {
+        status: resp.status,
+        statusText: resp.statusText,
+        headers,
+      });
     }
     return withBeacon(resp, headers, request.method);
   },

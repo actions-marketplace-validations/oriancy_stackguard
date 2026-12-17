@@ -6,7 +6,7 @@
     <title>StackGuard vs Snyk IaC (2026) | StackGuard</title>
     <meta
       name="description"
-      content="Compare StackGuard v0.3.4 vs Snyk IaC: 100% offline local CLI + one-time Polar.sh license vs cloud-authenticated SaaS billed per developer seat."
+      content="Compare StackGuard v0.4.3 vs Snyk IaC: 100% offline local CLI + one-time Polar.sh license vs cloud-authenticated SaaS billed per developer seat."
     />
     <link rel="canonical" href="https://stackguard.oriancy.com/vs/snyk-iac.html" />
     <meta property="og:type" content="article" />
@@ -15,7 +15,7 @@
     <meta property="og:title" content="StackGuard vs Snyk IaC (2026): Offline Local CLI vs Per-Seat Cloud SaaS" />
     <meta
       property="og:description"
-      content="Technical comparison of Snyk IaC and StackGuard v0.3.4: offline 0-egress MCP, n8n, Docker Compose &amp; Caddy/Traefik auditing with one-time licensing vs cloud SaaS."
+      content="Technical comparison of Snyk IaC and StackGuard v0.4.3: offline 0-egress MCP, n8n, Docker Compose &amp; Caddy/Traefik auditing with one-time licensing vs cloud SaaS."
     />
     <meta property="og:image" content="https://stackguard.oriancy.com/og.png" />
     <meta property="og:image:width" content="1200" />
@@ -37,7 +37,7 @@
     {
       "@type": "TechArticle",
       "headline": "StackGuard vs Snyk IaC (2026): 100% Offline Local CLI & One-Time License vs Per-Seat Cloud SaaS",
-      "description": "Verifiable comparison of Snyk IaC and StackGuard v0.3.4 covering offline air-gapped operation, MCP/n8n/Docker Compose/Proxy coverage, account requirements, and one-time vs recurring SaaS pricing.",
+      "description": "Verifiable comparison of Snyk IaC and StackGuard v0.4.3 covering offline air-gapped operation, MCP/n8n/Docker Compose/Proxy coverage, account requirements, and one-time vs recurring SaaS pricing.",
       "url": "https://stackguard.oriancy.com/vs/snyk-iac.html",
       "datePublished": "2026-12-08",
       "dateModified": "2026-12-08",
@@ -61,7 +61,7 @@
       "name": "StackGuard",
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "Windows, macOS, Linux, Web",
-      "softwareVersion": "0.3.4",
+      "softwareVersion": "0.4.3",
       "url": "https://stackguard.oriancy.com/",
       "downloadUrl": "https://open-vsx.org/extension/oriancy/stackguard"
     },
@@ -145,10 +145,10 @@
       <nav class="breadcrumb-nav" aria-label="Breadcrumb">
         <a href="/">Home</a> &rsaquo; <a href="/stackguard-vs-checkov-semgrep.html">Comparisons</a> &rsaquo; <span>StackGuard vs Snyk IaC</span>
       </nav>
-      <p class="kicker">BOFU Architecture Comparison · StackGuard v0.3.4 · December 2026</p>
+      <p class="kicker">BOFU Architecture Comparison · StackGuard v0.4.3 · December 2026</p>
       <h1>StackGuard vs Snyk IaC: 100% Offline Local CLI &amp; One-Time License vs Cloud SaaS</h1>
       <p class="lead">
-        Snyk IaC connects Terraform, CloudFormation, Kubernetes, and ARM scans into Snyk's cloud platform with per-developer SaaS pricing. StackGuard v0.3.4 runs 100% offline with zero login to audit MCP configs, n8n workflows, Docker Compose, and Caddy/Traefik proxies—with a perpetual one-time Polar.sh license.
+        Snyk IaC connects Terraform, CloudFormation, Kubernetes, and ARM scans into Snyk's cloud platform with per-developer SaaS pricing. StackGuard v0.4.3 runs 100% offline with zero login to audit MCP configs, n8n workflows, Docker Compose, and Caddy/Traefik proxies—with a perpetual one-time Polar.sh license.
       </p>
 
       <div class="cta-row">
@@ -161,7 +161,7 @@
 
       <h2>Direct Verdict</h2>
       <div class="answer-capsule">
-        Choose <strong>Snyk IaC</strong> if your enterprise already pays for the Snyk platform to manage Terraform, CloudFormation, Kubernetes, and live cloud drift in one hosted SaaS dashboard. Choose <strong>StackGuard v0.3.4</strong> if you operate self-hosted Docker Compose, n8n, MCP, and Caddy/Traefik stacks, require strict <strong>air-gapped / 0-egress scanning</strong> without a cloud login, and prefer a one-time license over recurring per-developer SaaS seat fees.
+        Choose <strong>Snyk IaC</strong> if your enterprise already pays for the Snyk platform to manage Terraform, CloudFormation, Kubernetes, and live cloud drift in one hosted SaaS dashboard. Choose <strong>StackGuard v0.4.3</strong> if you operate self-hosted Docker Compose, n8n, MCP, and Caddy/Traefik stacks, require strict <strong>air-gapped / 0-egress scanning</strong> without a cloud login, and prefer a one-time license over recurring per-developer SaaS seat fees.
       </div>
 
       <h2>Factual Technical Matrix</h2>
@@ -171,7 +171,7 @@
             <tr>
               <th>Technical Dimension</th>
               <th>Snyk IaC (Developer Security Platform)</th>
-              <th>StackGuard v0.3.4 (Oriancy)</th>
+              <th>StackGuard v0.4.3 (Oriancy)</th>
             </tr>
           </thead>
           <tbody>
@@ -206,10 +206,10 @@
 
       <h2>Run Offline Immediately (Zero Login)</h2>
       <pre class="code-block"># No snyk auth, no API token, no upload
-npx @oriancy/stackguard@0.3.4 scan . --fail-on error
+npx @oriancy/stackguard@0.4.3 scan . --fail-on error
 
 # Produce a self-contained HTML/PDF compliance dossier for client handover
-npx @oriancy/stackguard@0.3.4 scan . --html-out client-audit.html --client "Client Name" --agency "Your Agency"</pre>
+npx @oriancy/stackguard@0.4.3 scan . --html-out client-audit.html --client "Client Name" --agency "Your Agency"</pre>
 
       <h2>Where Snyk IaC Still Wins (Honest Boundaries)</h2>
       <ul>

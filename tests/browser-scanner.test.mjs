@@ -168,13 +168,13 @@ test("Site SEO metadata, JSON-LD, robots.txt, sitemap.xml & Show HN title length
   );
 });
 
-test("Site includes live Pro Output Preview (SARIF/SOC2/CI), $49 Team featured card, Pro Pack v0.3.4 manifest & 14-day MoR guarantee", () => {
+test("Site includes live Pro Output Preview (SARIF/SOC2/CI), $49 Team featured card, Pro Pack v0.4.3 manifest & 14-day MoR guarantee", () => {
   const html = fs.readFileSync(path.join(ROOT, "site", "index.html"), "utf8");
   const uiJs = fs.readFileSync(path.join(ROOT, "site", "scanner-ui.js"), "utf8");
   const readme = fs.readFileSync(path.join(ROOT, "README.md"), "utf8");
   assert.ok(html.includes('id="scanner-pro-preview"'), "Pro preview container present");
   assert.ok(html.includes("Recommended · AI Agencies &amp; Teams · Founding -20%"), "Team card featured badge present");
-  assert.ok(html.includes("stackguard-pro-pack-v0.3.4.zip"), "Pro Pack v0.3.4 manifest present");
+  assert.ok(html.includes("stackguard-pro-pack-v0.4.3.zip"), "Pro Pack v0.4.3 manifest present");
   assert.ok(html.includes("14-day no-questions-asked refund"), "14-day refund guarantee present");
   assert.ok(html.includes("Merchant of Record") || html.includes("MoR VAT invoice"), "MoR invoicing present");
   assert.ok(html.includes('data-cta="nav-pro-29"') || html.includes("header-pro-cta"), "Navbar Polar CTA present");
@@ -202,9 +202,9 @@ test("Site includes live Pro Output Preview (SARIF/SOC2/CI), $49 Team featured c
   const proBlockLine = readme.split("\n").findIndex((l) => l.includes("## Free Core (MIT) vs. Pro Pack"));
   assert.ok(proBlockLine > 0 && proBlockLine < 45, `README Free vs Pro Pack block must appear near top (found at line ${proBlockLine + 1})`);
   assert.ok(
-    readme.includes("https://github.com/oriancy/stackguard/releases/download/v0.3.4/stackguard-0.3.4.vsix") &&
+    readme.includes("https://github.com/oriancy/stackguard/releases/download/v0.4.3/stackguard-0.4.3.vsix") &&
       readme.includes("https://open-vsx.org/extension/oriancy/stackguard") &&
       readme.includes("https://marketplace.visualstudio.com/items?itemName=oriancy.stackguard"),
-    "README links direct v0.3.4 .vsix Release asset, live Open VSX and live VS Code Marketplace listings",
+    "README links direct v0.4.3 .vsix Release asset, live Open VSX and live VS Code Marketplace listings",
   );
 });

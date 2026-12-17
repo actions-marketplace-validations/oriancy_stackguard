@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.3 — 2026-12-17
+
+- **Unified Release (VS Code Extension + npm CLI + Native Rust + MCP Registry):** Synchronized the TypeScript IDE extension, npm package (`@oriancy/stackguard@0.4.3`), Open VSX / VS Code Marketplace VSIX, Official MCP Registry (`server.json`), and native Rust CLI (`v0.4.3`) on a single unified version.
+- **Engine & License Fixes Included Across All Channels:** Ships `Polar-Version: 2026-10` license validation pinning, `N8N005` dynamic expression false-positive fix, `DKR015` YAML merge anchor resolution, Caddy `{$VAR}` placeholder support, and 154-stack Dec 2026 benchmark dataset.
+
 ## 0.3.4 — 2026-12-16
 
 - **Built-in Local MCP Server (`--mcp`):** Run `npx -y @oriancy/stackguard --mcp` in Cursor, Claude Code, Windsurf, or VS Code to expose 4 local, zero-egress tools (`stackguard_audit_content`, `stackguard_audit_workspace`, `stackguard_list_rules`, `stackguard_explain_rule`) over stdio JSON-RPC 2.0. Registered as `io.github.oriancy/stackguard` in the Official MCP Registry (`server.json`).

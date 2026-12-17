@@ -876,7 +876,7 @@ http:
 test("SARIF 2.1.0 & Compliance Markdown report include PRX findings with valid SHA-256 seal", () => {
   const res = sg.auditContent("/workspace/traefik.yml", "api:\n  insecure: true\n", { proEnabled: true });
   const sarif = sg.buildSarifReport([res], { baseDir: "/workspace" });
-  assert.equal(sarif.runs[0].tool.driver.version, "0.3.4");
+  assert.equal(sarif.runs[0].tool.driver.version, "0.4.3");
   assert.ok(sarif.runs[0].results.some((r) => r.ruleId === "PRX009"));
 
   const report = sg.buildComplianceMarkdownReport([res], {
@@ -885,7 +885,7 @@ test("SARIF 2.1.0 & Compliance Markdown report include PRX findings with valid S
     generatedAt: "2026-12-06T18:00:00.000Z",
   });
   assert.ok(report.markdown.includes("PRX009"));
-  assert.ok(report.markdown.includes("StackGuard v0.3.4"));
+  assert.ok(report.markdown.includes("StackGuard v0.4.3"));
   assert.match(report.sha256, /^[0-9a-f]{64}$/);
 });
 
@@ -1208,6 +1208,18 @@ test("N8N005 ignores camelCase/snake_case auth/credential selector keys & n8n au
   assert.equal(sg.detectHardcodedSecret("mySuperSecretProdToken99", "authentication"), "authentication value");
   assert.equal(sg.detectHardcodedSecret("mySuperSecretProdToken99", "hubspotAppToken"), "hubspotAppToken value");
   assert.equal(sg.detectHardcodedSecret("mySuperSecretProdToken99", "JWT_SECRET_KEY"), "JWT_SECRET_KEY value");
+
+  // Dynamic n8n runtime expressions ($json, $node, $('...'), $input, $fromAI, $vars, $credentials) must NOT false-positive
+  assert.equal(sg.detectHardcodedSecret("={{ $json.AUTH }}", "AUTH"), null);
+  assert.equal(sg.detectHardcodedSecret("={{ $json.body['auth[application_token]'] }}", "application_token"), null);
+  assert.equal(sg.detectHardcodedSecret("={{ $('Get Token').first().json.access_token }}", "access_token"), null);
+  assert.equal(sg.detectHardcodedSecret("=Bearer {{ $json.access_token }}", "Authorization"), null);
+  assert.equal(sg.detectHardcodedSecret("={{ $fromAI('api_key') }}", "API_KEY"), null);
+
+  // Known secret prefixes embedded inside an n8n expression MUST still be caught (fail-closed)
+  assert.equal(sg.detectHardcodedSecret(`={{ "${syntheticStripe}" }}`, "API_KEY"), "Stripe live key");
+  const syntheticClientSecret = ["mySuper", "ProdClient", "Secret9988"].join("");
+  assert.equal(sg.detectHardcodedSecret(syntheticClientSecret, "CLIENT_SECRET"), "CLIENT_SECRET value");
 });
 
 test("DKR015 resolves YAML merge anchors (<<: *anchor) and ignores non-n8n companion images like n8n-mcp", () => {

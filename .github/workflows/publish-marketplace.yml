@@ -43,7 +43,20 @@ jobs:
       - name: Package VSIX
         run: npm run package
 
+      - name: Check if tag matches extension package.json version
+        id: version_check
+        run: |
+          PKG_VER="$(node -p "require('./package.json').version")"
+          echo "pkg_ver=$PKG_VER" >> "$GITHUB_OUTPUT"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "${{ github.ref_name }}" = "v${PKG_VER}" ]; then
+            echo "should_publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Skipping Marketplace publish: tag '${{ github.ref_name }}' does not match extension package.json version 'v${PKG_VER}'."
+            echo "should_publish=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Publish to Visual Studio Marketplace (OIDC)
+        if: steps.version_check.outputs.should_publish == 'true'
         run: |
           VSIX="$(node -p "const p = require('./package.json'); p.name + '-' + p.version + '.vsix'")"
           test -f "$VSIX"

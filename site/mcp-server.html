@@ -31,7 +31,7 @@
       "url": "https://stackguard.oriancy.com/mcp-server.html",
       "applicationCategory": "SecurityApplication",
       "operatingSystem": "macOS, Linux, Windows",
-      "softwareVersion": "0.3.4",
+      "softwareVersion": "0.4.3",
       "downloadUrl": "https://www.npmjs.com/package/@oriancy/stackguard",
       "description": "100% local, zero-egress stdio MCP server exposing 4 read-only security auditing tools for mcp.json, n8n workflows, Docker Compose, Caddyfile, and Traefik.",
       "publisher": {
@@ -83,7 +83,7 @@
           "name": "How do I install StackGuard MCP in Claude Code, Cursor, or Windsurf?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Run claude mcp add stackguard -- npx -y @oriancy/stackguard@0.3.4 --mcp in Claude Code, or add @oriancy/stackguard@0.3.4 with --mcp to .cursor/mcp.json or Windsurf mcp_config.json."
+            "text": "Run claude mcp add stackguard -- npx -y @oriancy/stackguard@0.4.3 --mcp in Claude Code, or add @oriancy/stackguard@0.4.3 with --mcp to .cursor/mcp.json or Windsurf mcp_config.json."
           }
         }
       ]
@@ -123,7 +123,7 @@
         <span>Local MCP Server (io.github.oriancy/stackguard)</span>
       </nav>
 
-      <span class="kicker">Official MCP Registry · io.github.oriancy/stackguard · v0.3.4 · 0 Bytes Uploaded</span>
+      <span class="kicker">Official MCP Registry · io.github.oriancy/stackguard · v0.4.3 · 0 Bytes Uploaded</span>
       <h1>Local Zero-Egress Security Auditor MCP Server</h1>
       <p class="lead">
         Let <strong>Claude Code</strong>, <strong>Cursor</strong>, <strong>Windsurf</strong>, or <strong>VS Code</strong> audit your <code>mcp.json</code>, <code>*.n8n.json</code> workflows, <code>docker-compose.yml</code>, <code>Caddyfile</code>, and <code>traefik.yml</code> before committing or shipping to clients — 100% locally over stdio JSON-RPC 2.0.
@@ -139,7 +139,7 @@
       <div class="grid-2">
         <article class="card">
           <h3>Claude Code (1 command)</h3>
-          <pre><code>claude mcp add stackguard -- npx -y @oriancy/stackguard@0.3.4 --mcp</code></pre>
+          <pre><code>claude mcp add stackguard -- npx -y @oriancy/stackguard@0.4.3 --mcp</code></pre>
           <p class="small">Runs strictly offline with 25 critical free rules. Pass <code>-e STACKGUARD_LICENSE_KEY=...</code> to unlock all 74 Pro rules.</p>
         </article>
         <article class="card">
@@ -148,7 +148,7 @@
   "mcpServers": {
     "stackguard": {
       "command": "npx",
-      "args": ["-y", "@oriancy/stackguard@0.3.4", "--mcp"]
+      "args": ["-y", "@oriancy/stackguard@0.4.3", "--mcp"]
     }
   }
 }</code></pre>
@@ -179,7 +179,7 @@
       <div class="card">
         <p><img src="/badge.svg" alt="StackGuard Audited — 74 Rules · 0-Egress" width="210" height="22" /></p>
         <pre><code>[![StackGuard Audited](https://stackguard.oriancy.com/badge.svg)](https://stackguard.oriancy.com/)</code></pre>
-        <p class="small">Pair with the <a href="https://github.com/marketplace/actions/stackguard-security-audit-mcp-n8n-docker-proxy" rel="noopener">GitHub Marketplace Action</a> (<code>uses: oriancy/stackguard@v0.3.4</code>) or <a href="/sample-audit-report.html">Print-PDF Client Audit Report</a>.</p>
+        <p class="small">Pair with the <a href="https://github.com/marketplace/actions/stackguard-security-audit-mcp-n8n-docker-proxy" rel="noopener">GitHub Marketplace Action</a> (<code>uses: oriancy/stackguard@v0.4.3</code>) or <a href="/sample-audit-report.html">Print-PDF Client Audit Report</a>.</p>
       </div>
 
       <h2>Upgrade for Agencies &amp; Production CI/CD</h2>
@@ -199,7 +199,7 @@
         </div>
         <div class="faq-item">
           <h3>Is it listed in the Official MCP Registry?</h3>
-          <p>Yes — verified as <code>io.github.oriancy/stackguard</code> (v0.3.4) in <a href="https://registry.modelcontextprotocol.io/v0/servers?search=stackguard" rel="noopener">registry.modelcontextprotocol.io</a>, backed by npm <code>@oriancy/stackguard@0.3.4</code>.</p>
+          <p>Yes — verified as <code>io.github.oriancy/stackguard</code> (v0.4.3) in <a href="https://registry.modelcontextprotocol.io/v0/servers?search=stackguard" rel="noopener">registry.modelcontextprotocol.io</a>, backed by npm <code>@oriancy/stackguard@0.4.3</code>.</p>
         </div>
       </div>
     </main>

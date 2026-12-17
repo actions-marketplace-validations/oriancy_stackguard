@@ -65,8 +65,8 @@ test("checker.html has valid SEO metadata, WebApplication + FAQPage JSON-LD, CSP
   assert.ok(html.includes('href="/favicon.ico"'));
   assert.ok(html.includes('<script defer src="/scanner-bundle.js"></script>'));
   assert.match(html, /<script defer src="\/checker-ui\.js(?:\?v=[0-9a-zA-Z._-]+)?"><\/script>/);
-  assert.ok(html.includes("npx @oriancy/stackguard@0.3.4"));
-  assert.ok(html.includes("uses: oriancy/stackguard@v0.3.4"));
+  assert.ok(html.includes("npx @oriancy/stackguard@0.4.3"));
+  assert.ok(html.includes("uses: oriancy/stackguard@v0.4.3"));
   assert.ok(html.includes(`href="${POLAR_SOLO}"`), "checker.html Solo CTA must route via /go/solo");
   assert.ok(html.includes(`href="${POLAR_TEAM}"`), "checker.html Team CTA must route via /go/team");
   assert.ok(html.includes(POLAR_SOLO_ABS), "checker.html JSON-LD offer url must be the absolute /go/solo URL");

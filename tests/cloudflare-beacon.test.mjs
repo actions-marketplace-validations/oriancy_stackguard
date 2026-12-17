@@ -109,3 +109,99 @@ test("site/_headers CSP keeps the Cloudflare beacon script and RUM connect hosts
   assert.ok(headers.includes("https://static.cloudflareinsights.com"), "script-src must allow the beacon script");
   assert.ok(headers.includes("https://cloudflareinsights.com"), "connect-src must allow the RUM endpoint");
 });
+
+test("site-worker canonical clean-URL 301 allowlist, fail-closed 404, 405 guard, and tracking query cache normalization", async () => {
+  const { default: worker } = await import("../deploy/site-worker/index.mjs");
+  const seenAssetUrls = [];
+  const env = {
+    ASSETS: {
+      fetch: async (req) => {
+        seenAssetUrls.push(req.url);
+        const p = new URL(req.url).pathname;
+        if (p === "/index.html" || p === "/checker.html") {
+          return new Response("<!doctype html><body><h1>OK</h1></body>", {
+            status: 200,
+            headers: { "content-type": "text/html; charset=utf-8" },
+          });
+        }
+        return new Response("Not Found", { status: 404 });
+      },
+    },
+  };
+
+  for (const [input, expectedLoc] of [
+    ["https://stackguard.oriancy.com/pricing", "https://stackguard.oriancy.com/#pricing"],
+    ["https://stackguard.oriancy.com/pricing/", "https://stackguard.oriancy.com/#pricing"],
+    ["https://stackguard.oriancy.com/checker", "https://stackguard.oriancy.com/checker.html"],
+    ["https://stackguard.oriancy.com/rules", "https://stackguard.oriancy.com/rules.html"],
+    ["https://stackguard.oriancy.com/support", "https://stackguard.oriancy.com/support.html"],
+    ["https://stackguard.oriancy.com/mcp-server", "https://stackguard.oriancy.com/mcp-server.html"],
+    ["https://stackguard.oriancy.com/sample-audit-report", "https://stackguard.oriancy.com/sample-audit-report.html"],
+    ["https://stackguard.oriancy.com/guides/cursor-mcp-security", "https://stackguard.oriancy.com/guides/cursor-mcp-security.html"],
+    ["https://stackguard.oriancy.com/vs/checkov", "https://stackguard.oriancy.com/vs/checkov.html"],
+    ["https://stackguard.oriancy.com/rules/mcp001", "https://stackguard.oriancy.com/rules/mcp001.html"],
+    ["https://stackguard.oriancy.com/rules/N8N022", "https://stackguard.oriancy.com/rules/n8n022.html"],
+    ["https://stackguard.oriancy.com/rules/prx016", "https://stackguard.oriancy.com/rules/prx016.html"],
+    ["https://stackguard.oriancy.com/rules/dkr018", "https://stackguard.oriancy.com/rules/dkr018.html"],
+  ]) {
+    const resp = await worker.fetch(new Request(input), env);
+    assert.equal(resp.status, 301, `${input} must 301 redirect`);
+    assert.equal(resp.headers.get("Location"), expectedLoc, `${input} location mismatch`);
+    assert.equal(resp.headers.get("Cache-Control"), "public, max-age=3600");
+  }
+  assert.equal(seenAssetUrls.length, 0, "clean-URL 301 redirects must not hit env.ASSETS");
+
+  // Fail-closed 404 on unknown slugs, out-of-range rule IDs, and traversal attempts.
+  for (const bad of [
+    "https://stackguard.oriancy.com/nonexistent-page",
+    "https://stackguard.oriancy.com/rules/mcp000",
+    "https://stackguard.oriancy.com/rules/mcp019",
+    "https://stackguard.oriancy.com/rules/n8n023",
+    "https://stackguard.oriancy.com/rules/dkr019",
+    "https://stackguard.oriancy.com/rules/prx017",
+    "https://stackguard.oriancy.com/rules/..%2Fsecret",
+    "https://stackguard.oriancy.com/guides/evil%20path",
+  ]) {
+    const resp = await worker.fetch(new Request(bad), env);
+    assert.equal(resp.status, 404, `${bad} must return 404`);
+    assert.equal(resp.headers.get("Location"), null, `${bad} must not redirect`);
+    assert.equal(resp.headers.get("Cache-Control"), "no-store");
+  }
+
+  // Non-GET/HEAD rejected with 405 before ASSETS.fetch or /go/* processing.
+  seenAssetUrls.length = 0;
+  const r405 = await worker.fetch(new Request("https://stackguard.oriancy.com/go/team", { method: "POST", body: "x=1" }), env);
+  assert.equal(r405.status, 405);
+  assert.equal(r405.headers.get("Allow"), "GET, HEAD");
+  assert.equal(seenAssetUrls.length, 0);
+
+  // Tracking query params stripped on internal ASSETS fetch while /go/* still forwards UTMs to Polar.
+  seenAssetUrls.length = 0;
+  const rUtm = await worker.fetch(
+    new Request("https://stackguard.oriancy.com/?utm_source=github&utm_campaign=launch&fbclid=123&mode=mcp"),
+    env,
+  );
+  assert.equal(rUtm.status, 200);
+  assert.equal(seenAssetUrls[0], "https://stackguard.oriancy.com/index.html?mode=mcp");
+
+  const rGo = await worker.fetch(
+    new Request("https://stackguard.oriancy.com/go/team?utm_source=github&s=ignored", {
+      headers: { "user-agent": "Mozilla/5.0 Safari/605.1.15" },
+    }),
+    env,
+  );
+  assert.equal(rGo.status, 302);
+  assert.equal(new URL(rGo.headers.get("Location")).searchParams.get("utm_source"), "github");
+
+  // HEAD on /checker.html returns empty body and zero beacon.
+  const rHead = await worker.fetch(new Request("https://stackguard.oriancy.com/checker.html", { method: "HEAD" }), env);
+  assert.equal(rHead.status, 200);
+  assert.equal(await rHead.text(), "");
+
+  // Every CLEAN_REDIRECTS target (excluding #hash) must exist on disk.
+  const workerSrc = fs.readFileSync(WORKER_PATH, "utf8");
+  for (const m of workerSrc.matchAll(/\["([^"]+)", `\$\{SITE_ORIGIN\}(\/[^`#]+)`\]/g)) {
+    const targetRel = m[2].replace(/^\//, "");
+    assert.ok(fs.existsSync(path.join(SITE_DIR, targetRel)), `CLEAN_REDIRECTS target missing on disk: ${targetRel}`);
+  }
+});

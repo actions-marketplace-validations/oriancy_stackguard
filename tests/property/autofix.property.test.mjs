@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
 import { createRequire } from "node:module";
-import fc from "fast-check";
+import * as fc from "fast-check";
 
 const require = createRequire(import.meta.url);
 const sg = require(path.resolve(import.meta.dirname, "../../dist/core.cjs"));
