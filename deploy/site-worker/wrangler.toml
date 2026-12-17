@@ -16,4 +16,27 @@ binding = "ASSETS"
 directory = "../../site"
 html_handling = "none"
 not_found_handling = "none"
-run_worker_first = ["/", "/*.html", "/benchmark", "/badge", "/badge.svg", "/guides/*", "/rules/*", "/vs/*", "/go/*"]
+run_worker_first = [
+  "/",
+  "/*.html",
+  "/benchmark",
+  "/badge",
+  "/badge.svg",
+  "/guides/*",
+  "/rules/*",
+  "/vs/*",
+  "/go/*",
+  "/pricing",
+  "/scanner",
+  "/checker",
+  "/rules",
+  "/support",
+  "/privacy",
+  "/sample-audit-report",
+  "/caddy-traefik-hardening",
+  "/docker-compose-security-checker",
+  "/mcp-*",
+  "/n8n-*",
+  "/fix-*",
+  "/stackguard-vs-*"
+]
