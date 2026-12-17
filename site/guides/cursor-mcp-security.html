@@ -6,7 +6,7 @@
     <title>Cursor mcp.json Security Hardening Guide | StackGuard</title>
     <meta
       name="description"
-      content="Harden .cursor/mcp.json in Cursor IDE against secret leaks, unpinned npx supply-chain attacks, and tool poisoning using npx @oriancy/stackguard@0.3.4."
+      content="Harden .cursor/mcp.json in Cursor IDE against secret leaks, unpinned npx supply-chain attacks, and tool poisoning using npx @oriancy/stackguard@0.4.3."
     />
     <link rel="canonical" href="https://stackguard.oriancy.com/guides/cursor-mcp-security.html" />
     <meta property="og:type" content="article" />
@@ -24,7 +24,7 @@
     <meta name="twitter:title" content="Cursor mcp.json Security Hardening Guide (2026) | StackGuard" />
     <meta
       name="twitter:description"
-      content="Audit .cursor/mcp.json locally in 1 command with npx @oriancy/stackguard@0.3.4 across 18 real MCP AST rules (MCP001-MCP018)."
+      content="Audit .cursor/mcp.json locally in 1 command with npx @oriancy/stackguard@0.4.3 across 18 real MCP AST rules (MCP001-MCP018)."
     />
     <meta name="twitter:image" content="https://stackguard.oriancy.com/og.png" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -37,7 +37,7 @@
     {
       "@type": "TechArticle",
       "headline": "Cursor IDE mcp.json Security Hardening Guide (2026)",
-      "description": "Practical engineering guide to hardening .cursor/mcp.json and global Cursor MCP configs against credential exposure, unpinned npx supply-chain execution, sensitive host mounts, and tool poisoning using StackGuard v0.3.4.",
+      "description": "Practical engineering guide to hardening .cursor/mcp.json and global Cursor MCP configs against credential exposure, unpinned npx supply-chain execution, sensitive host mounts, and tool poisoning using StackGuard v0.4.3.",
       "url": "https://stackguard.oriancy.com/guides/cursor-mcp-security.html",
       "datePublished": "2026-12-08",
       "dateModified": "2026-12-08",
@@ -61,7 +61,7 @@
       "name": "StackGuard",
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "Windows, macOS, Linux, Web",
-      "softwareVersion": "0.3.4",
+      "softwareVersion": "0.4.3",
       "url": "https://stackguard.oriancy.com/",
       "downloadUrl": "https://open-vsx.org/extension/oriancy/stackguard"
     },
@@ -98,12 +98,12 @@
           "name": "How can I audit Cursor mcp.json files without uploading secrets to a third-party scanner?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Run npx @oriancy/stackguard@0.3.4 scan .cursor/mcp.json locally or install the StackGuard Open VSX extension directly in Cursor. All 18 MCP rules execute 100% locally with zero telemetry or network egress."
+            "text": "Run npx @oriancy/stackguard@0.4.3 scan .cursor/mcp.json locally or install the StackGuard Open VSX extension directly in Cursor. All 18 MCP rules execute 100% locally with zero telemetry or network egress."
           }
         },
         {
           "@type": "Question",
-          "name": "Which Cursor MCP flaws are caught automatically by StackGuard v0.3.4?",
+          "name": "Which Cursor MCP flaws are caught automatically by StackGuard v0.4.3?",
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "StackGuard checks 18 MCP rules (MCP001-MCP018), including hardcoded API keys (MCP001), unpinned npx/uvx/docker packages (MCP002, MCP009), shell pipes and inline eval (MCP003, MCP004), 0.0.0.0 network binds (MCP006), sensitive host path mounts like ~/.ssh or / (MCP007, MCP008), cleartext HTTP remote endpoints (MCP010), embedded DB credentials (MCP012), and prompt-injection/tool-poisoning patterns (MCP016)."
@@ -145,10 +145,10 @@
       <nav class="breadcrumb-nav" aria-label="Breadcrumb">
         <a href="/">Home</a> &rsaquo; <a href="/mcp-security-scanner.html">MCP Security</a> &rsaquo; <span>Cursor mcp.json Hardening</span>
       </nav>
-      <p class="kicker">BOFU Hardening Guide · Cursor IDE · StackGuard v0.3.4</p>
+      <p class="kicker">BOFU Hardening Guide · Cursor IDE · StackGuard v0.4.3</p>
       <h1>Cursor IDE <code>mcp.json</code> Security Hardening Guide</h1>
       <p class="lead">
-        Project-scoped <code>.cursor/mcp.json</code> files execute local commands with your developer shell permissions the moment a teammate opens a repository. Audit and lock down every server definition locally using <code>npx @oriancy/stackguard@0.3.4</code> and the Open VSX Cursor extension.
+        Project-scoped <code>.cursor/mcp.json</code> files execute local commands with your developer shell permissions the moment a teammate opens a repository. Audit and lock down every server definition locally using <code>npx @oriancy/stackguard@0.4.3</code> and the Open VSX Cursor extension.
       </p>
 
       <div class="cta-row">
@@ -162,10 +162,10 @@
       <h2>1. Audit <code>.cursor/mcp.json</code> Locally in 1 Command</h2>
       <p>Run StackGuard in your repository root or pre-commit hook with zero cloud upload:</p>
       <pre class="code-block"># Audit workspace + global Cursor MCP config locally
-npx @oriancy/stackguard@0.3.4 scan .cursor/mcp.json --fail-on error
+npx @oriancy/stackguard@0.4.3 scan .cursor/mcp.json --fail-on error
 
 # Gate PRs in CI with SARIF 2.1.0 output
-npx @oriancy/stackguard@0.3.4 scan . --sarif stackguard-mcp.sarif --fail-on error</pre>
+npx @oriancy/stackguard@0.4.3 scan . --sarif stackguard-mcp.sarif --fail-on error</pre>
 
       <h2>2. Vulnerable vs Hardened <code>.cursor/mcp.json</code></h2>
       <p>The vulnerable snippet below triggers <code>MCP001</code>, <code>MCP002</code>, <code>MCP008</code>, <code>MCP010</code>, and <code>MCP012</code>. The hardened version resolves every finding with exact versions, environment placeholders, scoped directories, and TLS:</p>
@@ -215,7 +215,7 @@ npx @oriancy/stackguard@0.3.4 scan . --sarif stackguard-mcp.sarif --fail-on erro
             <tr>
               <th>Rule ID</th>
               <th>Severity</th>
-              <th>What StackGuard v0.3.4 Detects in <code>.cursor/mcp.json</code></th>
+              <th>What StackGuard v0.4.3 Detects in <code>.cursor/mcp.json</code></th>
             </tr>
           </thead>
           <tbody>
@@ -247,10 +247,10 @@ npx @oriancy/stackguard@0.3.4 scan . --sarif stackguard-mcp.sarif --fail-on erro
         </div>
         <div class="faq-item">
           <h3>How can I audit Cursor mcp.json files without uploading secrets to a third-party scanner?</h3>
-          <p>Run <code>npx @oriancy/stackguard@0.3.4 scan .cursor/mcp.json</code> locally or install the StackGuard Open VSX extension directly in Cursor. All 18 MCP rules execute 100% locally with zero telemetry.</p>
+          <p>Run <code>npx @oriancy/stackguard@0.4.3 scan .cursor/mcp.json</code> locally or install the StackGuard Open VSX extension directly in Cursor. All 18 MCP rules execute 100% locally with zero telemetry.</p>
         </div>
         <div class="faq-item">
-          <h3>Which Cursor MCP flaws are caught automatically by StackGuard v0.3.4?</h3>
+          <h3>Which Cursor MCP flaws are caught automatically by StackGuard v0.4.3?</h3>
           <p>All 18 verified rules (<code>MCP001–MCP018</code>): hardcoded keys, unpinned <code>npx</code>/<code>uvx</code>/<code>docker</code> packages, shell pipes, inline eval, <code>0.0.0.0</code> binds, sensitive host mounts, cleartext HTTP endpoints, embedded DB credentials, and tool-poisoning patterns.</p>
         </div>
       </div>

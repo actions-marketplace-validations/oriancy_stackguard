@@ -876,7 +876,7 @@ http:
 test("SARIF 2.1.0 & Compliance Markdown report include PRX findings with valid SHA-256 seal", () => {
   const res = sg.auditContent("/workspace/traefik.yml", "api:\n  insecure: true\n", { proEnabled: true });
   const sarif = sg.buildSarifReport([res], { baseDir: "/workspace" });
-  assert.equal(sarif.runs[0].tool.driver.version, "0.3.4");
+  assert.equal(sarif.runs[0].tool.driver.version, "0.4.3");
   assert.ok(sarif.runs[0].results.some((r) => r.ruleId === "PRX009"));
 
   const report = sg.buildComplianceMarkdownReport([res], {
@@ -885,7 +885,7 @@ test("SARIF 2.1.0 & Compliance Markdown report include PRX findings with valid S
     generatedAt: "2026-12-06T18:00:00.000Z",
   });
   assert.ok(report.markdown.includes("PRX009"));
-  assert.ok(report.markdown.includes("StackGuard v0.3.4"));
+  assert.ok(report.markdown.includes("StackGuard v0.4.3"));
   assert.match(report.sha256, /^[0-9a-f]{64}$/);
 });
 

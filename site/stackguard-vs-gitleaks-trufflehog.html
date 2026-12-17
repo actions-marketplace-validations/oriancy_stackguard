@@ -21,7 +21,7 @@
     <meta name="twitter:title" content="StackGuard vs Gitleaks &amp; TruffleHog (2026) | StackGuard" />
     <meta
       name="twitter:description"
-      content="Honest engineering comparison: Gitleaks &amp; TruffleHog vs StackGuard v0.3.4 for MCP, n8n, Docker Compose, and reverse-proxy stacks."
+      content="Honest engineering comparison: Gitleaks &amp; TruffleHog vs StackGuard v0.4.3 for MCP, n8n, Docker Compose, and reverse-proxy stacks."
     />
     <meta name="twitter:image" content="https://stackguard.oriancy.com/og.png" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -58,7 +58,7 @@
       "name": "StackGuard",
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "Windows, macOS, Linux, Web",
-      "softwareVersion": "0.3.4",
+      "softwareVersion": "0.4.3",
       "url": "https://stackguard.oriancy.com/",
       "downloadUrl": "https://open-vsx.org/extension/oriancy/stackguard"
     },
@@ -142,7 +142,7 @@
       <nav class="breadcrumb-nav" aria-label="Breadcrumb">
         <a href="/">Home</a> &rsaquo; <span>StackGuard vs Gitleaks &amp; TruffleHog</span>
       </nav>
-      <p class="kicker">Honest Engineering Comparison · v0.3.4 · December 2026</p>
+      <p class="kicker">Honest Engineering Comparison · v0.4.3 · December 2026</p>
       <h1>StackGuard vs Gitleaks &amp; TruffleHog: Secret Scanners vs AI Stack AST Linting</h1>
       <p class="lead">
         Gitleaks and TruffleHog are the gold standard for catching raw credentials in Git commits. Here is exactly where they excel, where they stay completely blind on self-hosted AI stacks, and how StackGuard fills the gap locally in &lt; 10 ms.
@@ -158,7 +158,7 @@
 
       <h2>Short Answer: Which Tool Should You Run?</h2>
       <div class="answer-capsule">
-        Use <strong>Gitleaks</strong> or <strong>TruffleHog</strong> to sweep full Git commit history and verify live leaked API tokens across 800+ SaaS providers. Pair them with <strong>StackGuard v0.3.4</strong> to catch the structural configuration bugs secret scanners cannot see: Docker Compose <code>0.0.0.0</code> ports bypassing UFW, unauthenticated n8n webhooks, <code>npx -y</code> supply-chain RCE in <code>mcp.json</code>, prompt-injection metadata, Traefik <code>api.insecure: true</code>, and missing <code>N8N_ENCRYPTION_KEY</code>—with 1-click IDE Quick Fixes and print-PDF client audit reports.
+        Use <strong>Gitleaks</strong> or <strong>TruffleHog</strong> to sweep full Git commit history and verify live leaked API tokens across 800+ SaaS providers. Pair them with <strong>StackGuard v0.4.3</strong> to catch the structural configuration bugs secret scanners cannot see: Docker Compose <code>0.0.0.0</code> ports bypassing UFW, unauthenticated n8n webhooks, <code>npx -y</code> supply-chain RCE in <code>mcp.json</code>, prompt-injection metadata, Traefik <code>api.insecure: true</code>, and missing <code>N8N_ENCRYPTION_KEY</code>—with 1-click IDE Quick Fixes and print-PDF client audit reports.
       </div>
 
       <h2>Side-by-Side Comparison (2026)</h2>
@@ -169,7 +169,7 @@
               <th>Capability</th>
               <th>Gitleaks (MIT)</th>
               <th>TruffleHog (AGPL / SaaS)</th>
-              <th>StackGuard v0.3.4 (MIT + Pro)</th>
+              <th>StackGuard v0.4.3 (MIT + Pro)</th>
             </tr>
           </thead>
           <tbody>
