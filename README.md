@@ -1,5 +1,7 @@
 # StackGuard
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-oriancy-stackguard-49987f11/badge.svg)](https://www.tensorblock.co/mcp/servers/github-oriancy-stackguard-49987f11)
+
 **100% local, zero-telemetry static security & reliability linter for `mcp.json`, n8n workflows, Docker Compose, Caddyfile & Traefik — 74 AST rules, 1-click Quick Fixes, executive HTML/PDF client reports, SARIF 2.1.0 & SOC 2 / ISO 27001 / DORA compliance.**
 
 [![CI](https://github.com/oriancy/stackguard/actions/workflows/ci.yml/badge.svg)](https://github.com/oriancy/stackguard/actions/workflows/ci.yml)
