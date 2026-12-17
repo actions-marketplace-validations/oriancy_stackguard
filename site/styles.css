@@ -1855,7 +1855,6 @@ table.rules-table td.col-sev {
 
 .demo-line {
   overflow-wrap: anywhere;
-  transition: opacity 0.2s ease;
 }
 
 .demo-shell.is-animated .demo-line {
@@ -1901,7 +1900,7 @@ table.rules-table td.col-sev {
 }
 
 .demo-line-muted {
-  color: #9aa7b8;
+  color: #adb8c7;
 }
 
 .demo-sev {
