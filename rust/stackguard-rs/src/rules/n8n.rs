@@ -780,7 +780,7 @@ mod tests {
   "application_token": "={{ $json.body['auth[application_token]'] }}",
   "access_token": "={{ $('Get Token').first().json.access_token }}",
   "Authorization": "=Bearer {{ $json.access_token }}",
-  "CLIENT_SECRET": "example_hardcoded_client_secret_99887766"
+  "CLIENT_SECRET": "mySuperProdClientSecret9988"
 }}
 ], "settings": {"errorWorkflow": "1", "executionTimeout": 60}}"#;
         let f = audit_n8n("bitrix.json", content);

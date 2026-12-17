@@ -1218,7 +1218,7 @@ test("N8N005 ignores camelCase/snake_case auth/credential selector keys & n8n au
 
   // Known secret prefixes embedded inside an n8n expression MUST still be caught (fail-closed)
   assert.equal(sg.detectHardcodedSecret(`={{ "${syntheticStripe}" }}`, "API_KEY"), "Stripe live key");
-  const syntheticClientSecret = ["example", "hardcoded", "client", "secret", "99887766"].join("_");
+  const syntheticClientSecret = ["mySuper", "ProdClient", "Secret9988"].join("");
   assert.equal(sg.detectHardcodedSecret(syntheticClientSecret, "CLIENT_SECRET"), "CLIENT_SECRET value");
 });
 
