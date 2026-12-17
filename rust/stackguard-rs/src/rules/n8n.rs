@@ -771,4 +771,28 @@ mod tests {
         assert!(!is_unrestricted_dynamic_http_url("={{ $env.BASE_URL }}"));
         assert!(!is_unrestricted_dynamic_http_url("https://api.example.com"));
     }
+
+    #[test]
+    fn n8n005_ignores_dynamic_runtime_expressions_but_catches_real_secrets() {
+        let content = r#"{"nodes": [
+{"name": "Creds", "type": "n8n-nodes-base.set", "parameters": {
+  "AUTH": "={{ $json.AUTH }}",
+  "application_token": "={{ $json.body['auth[application_token]'] }}",
+  "access_token": "={{ $('Get Token').first().json.access_token }}",
+  "Authorization": "=Bearer {{ $json.access_token }}",
+  "CLIENT_SECRET": "example_hardcoded_client_secret_99887766"
+}}
+], "settings": {"errorWorkflow": "1", "executionTimeout": 60}}"#;
+        let f = audit_n8n("bitrix.json", content);
+        let n8n005: Vec<_> = f.iter().filter(|x| x.rule_id == "N8N005").collect();
+        assert_eq!(n8n005.len(), 1, "expected only hardcoded CLIENT_SECRET, got {:?}", n8n005);
+        assert!(n8n005[0].message.contains("CLIENT_SECRET"));
+
+        // Hardcoded secret prefix inside an n8n expression must remain caught
+        let leaked = format!("={{{{ \"{}_{}_{}\" }}}}", "sk", "live", "1234567890abcdefghijklmnop");
+        assert_eq!(
+            crate::engine::text_utils::detect_hardcoded_secret(&leaked, Some("API_KEY")).as_deref(),
+            Some("Stripe live key")
+        );
+    }
 }

@@ -333,7 +333,9 @@ pub fn detect_hardcoded_secret(value: &str, key_name: Option<&str>) -> Option<St
                 .get_or_init(|| Regex::new(r"\$\{[^}]+\}").unwrap())
                 .is_match(trimmed)
                 || ENV_INTERP2
-                    .get_or_init(|| Regex::new(r"\{\{\s*\$env\.").unwrap())
+                    .get_or_init(|| {
+                        Regex::new(r"\{\{\s*\$(?:(?:env|vars|credentials|json|node|input|item|items|binary|execution|workflow|fromAI)\b|\()").unwrap()
+                    })
                     .is_match(trimmed)
             {
                 return None;

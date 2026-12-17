@@ -167,7 +167,10 @@ export function detectHardcodedSecret(value: string, keyName?: string): string |
     if (NON_SECRET_AUTH_ENUM_RE.test(trimmed)) {
       return null;
     }
-    if (/\$\{[^}]+\}/.test(trimmed) || /\{\{\s*\$env\./.test(trimmed)) {
+    if (
+      /\$\{[^}]+\}/.test(trimmed) ||
+      /\{\{\s*\$(?:(?:env|vars|credentials|json|node|input|item|items|binary|execution|workflow|fromAI)\b|\()/.test(trimmed)
+    ) {
       return null;
     }
     if (trimmed.startsWith("/") && !trimmed.includes("PRIVATE KEY")) {

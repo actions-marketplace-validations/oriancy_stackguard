@@ -1208,6 +1208,18 @@ test("N8N005 ignores camelCase/snake_case auth/credential selector keys & n8n au
   assert.equal(sg.detectHardcodedSecret("mySuperSecretProdToken99", "authentication"), "authentication value");
   assert.equal(sg.detectHardcodedSecret("mySuperSecretProdToken99", "hubspotAppToken"), "hubspotAppToken value");
   assert.equal(sg.detectHardcodedSecret("mySuperSecretProdToken99", "JWT_SECRET_KEY"), "JWT_SECRET_KEY value");
+
+  // Dynamic n8n runtime expressions ($json, $node, $('...'), $input, $fromAI, $vars, $credentials) must NOT false-positive
+  assert.equal(sg.detectHardcodedSecret("={{ $json.AUTH }}", "AUTH"), null);
+  assert.equal(sg.detectHardcodedSecret("={{ $json.body['auth[application_token]'] }}", "application_token"), null);
+  assert.equal(sg.detectHardcodedSecret("={{ $('Get Token').first().json.access_token }}", "access_token"), null);
+  assert.equal(sg.detectHardcodedSecret("=Bearer {{ $json.access_token }}", "Authorization"), null);
+  assert.equal(sg.detectHardcodedSecret("={{ $fromAI('api_key') }}", "API_KEY"), null);
+
+  // Known secret prefixes embedded inside an n8n expression MUST still be caught (fail-closed)
+  assert.equal(sg.detectHardcodedSecret(`={{ "${syntheticStripe}" }}`, "API_KEY"), "Stripe live key");
+  const syntheticClientSecret = ["example", "hardcoded", "client", "secret", "99887766"].join("_");
+  assert.equal(sg.detectHardcodedSecret(syntheticClientSecret, "CLIENT_SECRET"), "CLIENT_SECRET value");
 });
 
 test("DKR015 resolves YAML merge anchors (<<: *anchor) and ignores non-n8n companion images like n8n-mcp", () => {
