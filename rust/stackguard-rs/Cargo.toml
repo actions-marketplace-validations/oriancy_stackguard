@@ -1,6 +1,6 @@
 [package]
 name = "stackguard"
-version = "0.4.1"
+version = "0.4.2"
 edition = "2024"
 description = "100% Local MCP, n8n, Docker & Caddy/Traefik Security Auditor (Rust port)"
 license = "MIT"

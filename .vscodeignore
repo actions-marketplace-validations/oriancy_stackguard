@@ -16,6 +16,13 @@ docs/**
 .github/**
 assets/**
 scripts/**
+rust/**
+test-results/**
+release-dist/**
+artifacts/**
+playwright.config.mjs
+*.tar.gz
+*.zip
 .DS_Store
 .brain/**
 .agents/**
