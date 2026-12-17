@@ -94,6 +94,9 @@ nav.top-nav {
 }
 
 nav.top-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
   text-decoration: none;
   color: var(--ink-muted);
   font-weight: 500;
@@ -414,8 +417,15 @@ footer.site-footer {
 
 .footer-links {
   display: flex;
-  gap: 16px;
+  gap: 8px 16px;
   flex-wrap: wrap;
+}
+
+.footer-links a,
+.oriancy-suite-bridge a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
 }
 
 /* Interactive client-side scanner (strict matte editorial) */
@@ -613,7 +623,7 @@ footer.site-footer {
 .sev-badge {
   display: inline-block;
   font-family: var(--mono);
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.04em;
   padding: 3px 9px;
@@ -717,7 +727,7 @@ footer.site-footer {
 
 .tier-tag {
   font-family: var(--mono);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   padding: 2px 6px;
   border-radius: 3px;
   border: 1px solid var(--border);
@@ -743,7 +753,7 @@ footer.site-footer {
 
 .comp-tag {
   font-family: var(--mono);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   color: var(--ink-muted);
   background: var(--surface-alt);
   border: 1px solid var(--border);
@@ -902,7 +912,9 @@ code {
 }
 
 .card-link {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
   margin-top: 14px;
   font-size: 0.9rem;
   font-weight: 600;
@@ -982,7 +994,7 @@ table.rules-table td.col-sev {
 .qf-badge {
   display: inline-block;
   font-family: var(--mono);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
   padding: 2px 7px;
   border-radius: 3px;
@@ -1024,8 +1036,16 @@ table.rules-table td.col-sev {
 .cross-links-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 18px;
+  gap: 8px 18px;
   margin-top: 10px;
+}
+
+.cross-links-row a,
+.trust-b-item strong a,
+th a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
 }
 
 @media (max-width: 680px) {
@@ -1227,7 +1247,7 @@ table.rules-table td.col-sev {
   }
 
   .kicker {
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     padding: 3px 8px;
     margin-bottom: 8px;
   }
@@ -1263,7 +1283,7 @@ table.rules-table td.col-sev {
   }
 
   .hero-polar-note {
-    font-size: 0.74rem;
+    font-size: 0.75rem;
     margin-bottom: 14px;
   }
 }
@@ -1277,7 +1297,7 @@ table.rules-table td.col-sev {
   font-size: 0.9rem;
   color: var(--ink-muted);
 }
-.store-line code { font-size: 0.85em; }
+.store-line code { font-size: max(0.75rem, 0.85em); }
 
 /* Interactive Pro Output Preview (SARIF 2.1.0 / SOC 2 / GitHub Actions) — matte DA 1A */
 .pro-preview-shell {
@@ -1378,7 +1398,7 @@ table.rules-table td.col-sev {
 .pro-gate-badge {
   display: inline-block;
   font-family: var(--mono);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -1424,7 +1444,7 @@ table.rules-table td.col-sev {
 .price-badge {
   display: inline-block;
   font-family: var(--mono);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.02em;
   text-transform: uppercase;
@@ -1511,7 +1531,7 @@ table.rules-table td.col-sev {
 .capture-kicker {
   margin: 0 0 6px;
   font-family: var(--mono);
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -1667,7 +1687,7 @@ table.rules-table td.col-sev {
 .wl-unlock-badge {
   display: inline-block;
   font-family: var(--mono);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -1772,7 +1792,7 @@ table.rules-table td.col-sev {
   background: #1f6f50;
   color: #ffffff;
   font-family: var(--mono);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.03em;
   text-transform: uppercase;
@@ -1910,7 +1930,7 @@ table.rules-table td.col-sev {
   background: #5b2220;
   color: #ffd0cc;
   font-weight: 700;
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   margin-right: 4px;
 }
 
@@ -1973,7 +1993,7 @@ table.rules-table td.col-sev {
 
 .trust-b-kicker {
   font-family: var(--mono);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -2039,7 +2059,7 @@ table.rules-table td.col-sev {
 .sample-audit-kicker {
   display: block;
   font-family: var(--mono);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -2166,7 +2186,7 @@ table.rules-table td.col-sev {
 .agency-roi-kicker {
   display: block;
   font-family: var(--mono);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -2322,7 +2342,7 @@ table.rules-table td.col-sev {
 
 .checklist-badge {
   font-family: var(--mono);
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 700;
   padding: 2px 8px;
   border-radius: 4px;
@@ -2332,7 +2352,7 @@ table.rules-table td.col-sev {
 
 .checklist-sev {
   font-family: var(--mono);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
   padding: 2px 7px;
   border-radius: 4px;
@@ -2443,7 +2463,7 @@ table.rules-table td.col-sev {
 }
 .pdf-export-band .kicker {
   display: inline-block;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -2492,6 +2512,11 @@ table.rules-table td.col-sev {
   width: 1px;
   height: 1px;
   overflow: hidden;
+}
+
+.hp-field input {
+  min-width: 24px;
+  min-height: 24px;
 }
 
 .promo-banner { margin: 14px 0 18px; padding: 14px 18px; border: 1px solid var(--border, #d6d3cb); border-left: 4px solid var(--accent, #2f6ca3); border-radius: 10px; background: var(--surface-alt, #f4f1ea); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 18px; }
