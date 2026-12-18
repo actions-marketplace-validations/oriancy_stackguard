@@ -165,7 +165,7 @@ test("site-worker canonical clean-URL 301 allowlist, fail-closed 404, 405 guard,
     const resp = await worker.fetch(new Request(bad), env);
     assert.equal(resp.status, 404, `${bad} must return 404`);
     assert.equal(resp.headers.get("Location"), null, `${bad} must not redirect`);
-    assert.equal(resp.headers.get("Cache-Control"), "no-store");
+    assert.equal(resp.headers.get("Cache-Control"), "public, max-age=300, stale-while-revalidate=60");
   }
 
   // Non-GET/HEAD rejected with 405 before ASSETS.fetch or /go/* processing.
@@ -203,5 +203,176 @@ test("site-worker canonical clean-URL 301 allowlist, fail-closed 404, 405 guard,
   for (const m of workerSrc.matchAll(/\["([^"]+)", `\$\{SITE_ORIGIN\}(\/[^`#]+)`\]/g)) {
     const targetRel = m[2].replace(/^\//, "");
     assert.ok(fs.existsSync(path.join(SITE_DIR, targetRel)), `CLEAN_REDIRECTS target missing on disk: ${targetRel}`);
+  }
+});
+
+test("RFC 9116 /.well-known/security.txt, disclosure & /pro redirects, /go/pro shield, 404 edge cache, and non-404 no-store", async () => {
+  const { default: worker } = await import("../deploy/site-worker/index.mjs");
+  const securityTxtPath = path.join(SITE_DIR, ".well-known", "security.txt");
+  assert.ok(fs.existsSync(securityTxtPath), "site/.well-known/security.txt must exist on disk");
+  const securityTxtBody = fs.readFileSync(securityTxtPath, "utf8");
+
+  // Validate RFC 9116 required & recommended fields on disk.
+  assert.match(securityTxtBody, /^Contact:\s*mailto:security@oriancy\.com$/m);
+  assert.match(securityTxtBody, /^Canonical:\s*https:\/\/stackguard\.oriancy\.com\/\.well-known\/security\.txt$/m);
+  assert.match(securityTxtBody, /^Policy:\s*https:\/\/stackguard\.oriancy\.com\/support\.html$/m);
+  assert.match(securityTxtBody, /^Preferred-Languages:\s*en,\s*fr$/m);
+  const expiresMatch = securityTxtBody.match(/^Expires:\s*(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)$/m);
+  assert.ok(expiresMatch, "security.txt must declare an RFC 3339 UTC Expires timestamp");
+  assert.ok(Date.parse(expiresMatch[1]) > Date.now(), "security.txt Expires must be in the future");
+
+  // Validate site/_headers rule: /*.txt supplies Cache-Control once (Cloudflare appends matching rules),
+  // and /.well-known/security.txt pins Content-Type without duplicating Cache-Control.
+  const siteHeaders = fs.readFileSync(path.join(SITE_DIR, "_headers"), "utf8");
+  assert.match(
+    siteHeaders,
+    /\/\*\.txt\r?\n\s+Cache-Control:\s*public, max-age=3600, stale-while-revalidate=86400/,
+    "site/_headers /*.txt rule must set public Cache-Control for .txt assets",
+  );
+  assert.match(
+    siteHeaders,
+    /\/\.well-known\/security\.txt\r?\n\s+Content-Type:\s*text\/plain; charset=utf-8(?:\r?\n|$)/,
+    "site/_headers must pin Content-Type for /.well-known/security.txt",
+  );
+  assert.doesNotMatch(
+    siteHeaders,
+    /\/\.well-known\/security\.txt\r?\n(?:[ \t]+.+\r?\n)*[ \t]+Cache-Control:/,
+    "site/_headers must not duplicate Cache-Control under /.well-known/security.txt (already inherited from /*.txt)",
+  );
+
+  const env = {
+    ASSETS: {
+      fetch: async (req) => {
+        const p = new URL(req.url).pathname;
+        if (p === "/.well-known/security.txt") {
+          return new Response(req.method === "HEAD" ? null : securityTxtBody, {
+            status: 200,
+            headers: { "content-type": "text/plain; charset=utf-8" },
+          });
+        }
+        if (p === "/sim-403") return new Response("Forbidden", { status: 403 });
+        if (p === "/sim-500") return new Response("Internal Error", { status: 500 });
+        if (p === "/sim-502") return new Response("Bad Gateway", { status: 502 });
+        if (p === "/sim-503") return new Response("Unavailable", { status: 503 });
+        if (p === "/html-404-probe") {
+          return new Response("<!doctype html><body><h1>Not Found</h1></body>", {
+            status: 404,
+            headers: { "content-type": "text/html; charset=utf-8" },
+          });
+        }
+        return new Response("Not Found", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
+      },
+    },
+  };
+
+  // 1. GET & HEAD /.well-known/security.txt -> 200 + RFC 9116 body + public Cache-Control + security headers/CSP.
+  const secGet = await worker.fetch(new Request("https://stackguard.oriancy.com/.well-known/security.txt"), env);
+  assert.equal(secGet.status, 200);
+  assert.equal(secGet.headers.get("Content-Type"), "text/plain; charset=utf-8");
+  assert.equal(secGet.headers.get("Cache-Control"), "public, max-age=3600, stale-while-revalidate=86400");
+  assert.ok((secGet.headers.get("Content-Security-Policy") || "").includes("default-src 'self'"));
+  assert.equal(secGet.headers.get("X-Content-Type-Options"), "nosniff");
+  const secText = await secGet.text();
+  assert.ok(secText.includes("Contact: mailto:security@oriancy.com"));
+  assert.ok(!secText.includes("cloudflareinsights"), "security.txt must never have beacon injected");
+
+  const secHead = await worker.fetch(new Request("https://stackguard.oriancy.com/.well-known/security.txt", { method: "HEAD" }), env);
+  assert.equal(secHead.status, 200);
+  assert.equal(secHead.headers.get("Cache-Control"), "public, max-age=3600, stale-while-revalidate=86400");
+  assert.equal(await secHead.text(), "");
+
+  // 2. Disclosure aliases & /pro -> 301 to canonical targets.
+  for (const [input, expectedLoc] of [
+    ["/security.txt", "https://stackguard.oriancy.com/.well-known/security.txt"],
+    ["/security", "https://stackguard.oriancy.com/.well-known/security.txt"],
+    ["/security/", "https://stackguard.oriancy.com/.well-known/security.txt"],
+    ["/SECURITY.TXT", "https://stackguard.oriancy.com/.well-known/security.txt"],
+    ["/responsible-disclosure", "https://stackguard.oriancy.com/.well-known/security.txt"],
+    ["/vulnerability-disclosure", "https://stackguard.oriancy.com/.well-known/security.txt"],
+    ["/bugbounty", "https://stackguard.oriancy.com/.well-known/security.txt"],
+    ["/bug-bounty", "https://stackguard.oriancy.com/.well-known/security.txt"],
+    ["/bug-bounty/", "https://stackguard.oriancy.com/.well-known/security.txt"],
+    ["/pro", "https://stackguard.oriancy.com/#pricing"],
+    ["/pro/", "https://stackguard.oriancy.com/#pricing"],
+  ]) {
+    const resp = await worker.fetch(new Request(`https://stackguard.oriancy.com${input}`), env);
+    assert.equal(resp.status, 301, `GET ${input} must 301 redirect`);
+    assert.equal(resp.headers.get("Location"), expectedLoc, `GET ${input} location mismatch`);
+    assert.equal(resp.headers.get("Cache-Control"), "public, max-age=3600");
+  }
+
+  // 3. /go/pro -> 302 Polar for browser UA, 204 on prefetch/preview, 403 on bots, always no-store + noindex/nofollow.
+  const goProBrowser = await worker.fetch(
+    new Request("https://stackguard.oriancy.com/go/pro", {
+      headers: { "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Safari/605.1.15" },
+    }),
+    env,
+  );
+  assert.equal(goProBrowser.status, 302);
+  assert.equal(
+    goProBrowser.headers.get("Location"),
+    "https://buy.polar.sh/polar_cl_ZWxJuhHR2xyzovQIGU9TqwcuymtwDGlgdkMIv14TOuF?discount_code=FOUNDING",
+  );
+  assert.equal(goProBrowser.headers.get("Cache-Control"), "no-store");
+  assert.equal(goProBrowser.headers.get("X-Robots-Tag"), "noindex, nofollow");
+  assert.equal(goProBrowser.headers.get("Referrer-Policy"), "no-referrer");
+
+  const goProPrefetch = await worker.fetch(
+    new Request("https://stackguard.oriancy.com/go/pro", {
+      headers: {
+        "user-agent": "Mozilla/5.0 Chrome/130.0",
+        "sec-purpose": "prefetch",
+      },
+    }),
+    env,
+  );
+  assert.equal(goProPrefetch.status, 204);
+  assert.equal(goProPrefetch.headers.get("Location"), null);
+  assert.equal(goProPrefetch.headers.get("Cache-Control"), "no-store");
+  assert.equal(goProPrefetch.headers.get("X-Robots-Tag"), "noindex, nofollow");
+
+  for (const botUa of ["GPTBot/1.2", "Googlebot/2.1"]) {
+    const goProBot = await worker.fetch(
+      new Request("https://stackguard.oriancy.com/go/pro", {
+        headers: { "user-agent": botUa },
+      }),
+      env,
+    );
+    assert.equal(goProBot.status, 403, `/go/pro must block ${botUa}`);
+    assert.equal(goProBot.headers.get("Location"), null);
+    assert.equal(goProBot.headers.get("Cache-Control"), "no-store");
+    assert.equal(goProBot.headers.get("X-Robots-Tag"), "noindex, nofollow");
+  }
+
+  // 4. Static GET/HEAD 404 -> edge-cacheable 5 min (no beacon injected even on HTML 404).
+  for (const method of ["GET", "HEAD"]) {
+    const r404 = await worker.fetch(new Request("https://stackguard.oriancy.com/nonexistent-probe", { method }), env);
+    assert.equal(r404.status, 404);
+    assert.equal(r404.headers.get("Cache-Control"), "public, max-age=300, stale-while-revalidate=60");
+    if (method === "HEAD") assert.equal(await r404.text(), "");
+  }
+  const rHtml404 = await worker.fetch(new Request("https://stackguard.oriancy.com/html-404-probe"), env);
+  assert.equal(rHtml404.status, 404);
+  assert.equal(rHtml404.headers.get("Cache-Control"), "public, max-age=300, stale-while-revalidate=60");
+  assert.ok(!(await rHtml404.text()).includes("cloudflareinsights"), "404 HTML must not inject RUM beacon");
+
+  // 5. POST /anything (and other non-GET/HEAD) -> 405 with Cache-Control: no-store.
+  for (const method of ["POST", "PUT", "DELETE"]) {
+    const r405 = await worker.fetch(new Request("https://stackguard.oriancy.com/anything", { method }), env);
+    assert.equal(r405.status, 405, `${method} /anything must return 405`);
+    assert.equal(r405.headers.get("Allow"), "GET, HEAD");
+    assert.equal(r405.headers.get("Cache-Control"), "no-store");
+  }
+
+  // 6. Non-404 upstream errors (403, 5xx) from env.ASSETS.fetch -> strictly Cache-Control: no-store.
+  for (const [slug, code] of [
+    ["/sim-403", 403],
+    ["/sim-500", 500],
+    ["/sim-502", 502],
+    ["/sim-503", 503],
+  ]) {
+    const errResp = await worker.fetch(new Request(`https://stackguard.oriancy.com${slug}`), env);
+    assert.equal(errResp.status, code);
+    assert.equal(errResp.headers.get("Cache-Control"), "no-store", `HTTP ${code} must remain no-store`);
   }
 });

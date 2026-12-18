@@ -9,6 +9,7 @@ const SECURITY_HEADERS = {
 };
 
 const GO_REDIRECTS = {
+  "/go/pro": "https://buy.polar.sh/polar_cl_ZWxJuhHR2xyzovQIGU9TqwcuymtwDGlgdkMIv14TOuF?discount_code=FOUNDING",
   "/go/team": "https://buy.polar.sh/polar_cl_ZWxJuhHR2xyzovQIGU9TqwcuymtwDGlgdkMIv14TOuF?discount_code=FOUNDING",
   "/go/pro-team": "https://buy.polar.sh/polar_cl_ZWxJuhHR2xyzovQIGU9TqwcuymtwDGlgdkMIv14TOuF?discount_code=FOUNDING",
   "/go/stackguard-team": "https://buy.polar.sh/polar_cl_ZWxJuhHR2xyzovQIGU9TqwcuymtwDGlgdkMIv14TOuF?discount_code=FOUNDING",
@@ -90,20 +91,20 @@ function cacheControlFor(pathname) {
   return null;
 }
 
+const NO_BODY_STATUSES = new Set([101, 204, 205, 304]);
+
 // Cloudflare Web Analytics manual setup snippet (canonical type="module" format, T-09a).
 // Must stay in sync with the site's Web Analytics manual snippet; the zone's Web Analytics
 // site (auto_install=false, manual setup) accepts this snippet's POSTs to cloudflareinsights.com.
 const CF_BEACON = '<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\'{"token":"b9c413e460e449f4b9055a131f9f585e"}\'></script>';
 async function withBeacon(resp, headers, method) {
+  const noBody = method === "HEAD" || NO_BODY_STATUSES.has(resp.status);
   if (
-    method === "HEAD" ||
-    resp.status === 101 ||
-    resp.status === 204 ||
-    resp.status === 205 ||
-    resp.status === 304 ||
+    noBody ||
+    resp.status >= 400 ||
     !(headers.get("content-type") || "").toLowerCase().includes("text/html")
   ) {
-    return new Response(resp.body, { status: resp.status, statusText: resp.statusText, headers });
+    return new Response(noBody ? null : resp.body, { status: resp.status, statusText: resp.statusText, headers });
   }
   headers.delete("content-length");
   const html = await resp.text();
@@ -117,7 +118,6 @@ const BADGE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="210" height="2
 
 const LEGACY_REDIRECT_HOSTS = new Set(["runnerproof.oriancy.com", "leastproof.oriancy.com"]);
 const SITE_ORIGIN = "https://stackguard.oriancy.com";
-const NO_BODY_STATUSES = new Set([101, 204, 205, 304]);
 const TRACKING_QUERY_PARAMS = new Set([
   "utm_source",
   "utm_medium",
@@ -133,7 +133,14 @@ const TRACKING_QUERY_PARAMS = new Set([
 // Explicit fail-closed allowlist of canonical clean-URL 301 redirects (eliminates extensionless 404 crawl bleed).
 const CLEAN_REDIRECTS = new Map([
   ["/pricing", `${SITE_ORIGIN}/#pricing`],
+  ["/pro", `${SITE_ORIGIN}/#pricing`],
   ["/scanner", `${SITE_ORIGIN}/#scanner`],
+  ["/security.txt", `${SITE_ORIGIN}/.well-known/security.txt`],
+  ["/security", `${SITE_ORIGIN}/.well-known/security.txt`],
+  ["/responsible-disclosure", `${SITE_ORIGIN}/.well-known/security.txt`],
+  ["/vulnerability-disclosure", `${SITE_ORIGIN}/.well-known/security.txt`],
+  ["/bugbounty", `${SITE_ORIGIN}/.well-known/security.txt`],
+  ["/bug-bounty", `${SITE_ORIGIN}/.well-known/security.txt`],
   ["/benchmark", `${SITE_ORIGIN}/n8n-mcp-security-benchmark-2026.html`],
   ["/benchmark.html", `${SITE_ORIGIN}/n8n-mcp-security-benchmark-2026.html`],
   ["/checker", `${SITE_ORIGIN}/checker.html`],
@@ -269,7 +276,12 @@ export default {
     for (const [key, value] of Object.entries(SECURITY_HEADERS)) {
       headers.set(key, value);
     }
-    if (resp.status >= 400) {
+    if (url.pathname === "/.well-known/security.txt" && resp.status === 200) {
+      headers.set("Content-Type", "text/plain; charset=utf-8");
+    }
+    if (resp.status === 404 && (request.method === "GET" || request.method === "HEAD")) {
+      headers.set("Cache-Control", "public, max-age=300, stale-while-revalidate=60");
+    } else if (resp.status >= 400) {
       headers.set("Cache-Control", "no-store");
     } else {
       const cc = cacheControlFor(url.pathname);
