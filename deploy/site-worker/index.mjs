@@ -33,6 +33,14 @@ const TRACKING_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content"
 const TRACKING_VALUE_RE = /^[a-zA-Z0-9._-]{1,64}$/;
 const DISCOUNT_CODE_RE = /^[A-Za-z0-9_-]{2,32}$/;
 const POLAR_BOT_UA_RE = /\b(?:GPTBot|ClaudeBot|Claude-SearchBot|OAI-SearchBot|PerplexityBot|Bytespider|AhrefsBot|SemrushBot|MJ12bot|DotBot|PetalBot|Baiduspider|YandexBot|Sogou|DataForSeoBot|CCBot|Amazonbot|Meta-ExternalAgent|Scrapy|Barkrowler|BLEXBot|HeadlessChrome|Googlebot|Bingbot|Applebot|DuckDuckBot|Qwantify|ia_archiver|Slackbot|Discordbot|Twitterbot|facebookexternalhit|LinkedInBot|WhatsApp|TelegramBot|SkypeUriPreview|Mimecast|Proofpoint|Barracuda|SafeLinks|UrlScan|UptimeRobot|Pingdom|Chrome-Lighthouse|GTmetrix|Pagespeed|wget|python-requests|httpx|aiohttp|Go-http-client|axios|undici|node-fetch|libwww|okhttp)\b/i;
+const POLAR_CLI_SCANNER_UA_RE = /(?:^|[\s/(\[])(?:curl|libcurl|httpie|PostmanRuntime|Insomnia|Java|Apache-HttpClient|PowerShell|playwright|puppeteer|phantomjs|zgrab|censys|masscan|nuclei|nikto|sqlmap|ruby|perl|php|CFNetwork)(?:[\s/)\];]|$)/i;
+
+function isPolarBotOrScanner(request, ua) {
+  if (POLAR_BOT_UA_RE.test(ua)) return true;
+  if (POLAR_CLI_SCANNER_UA_RE.test(ua)) return true;
+  if (request.cf && !ua.trim()) return true;
+  return false;
+}
 
 function isPrefetchOrPreview(request) {
   const sp = `${request.headers.get("sec-purpose") || ""} ${request.headers.get("purpose") || ""} ${request.headers.get("x-purpose") || ""} ${request.headers.get("x-moz") || ""}`;
@@ -81,7 +89,7 @@ function buildRedirectLocation(baseLocation, incomingUrl) {
 }
 
 function cacheControlFor(pathname) {
-  if (pathname.endsWith(".html")) return "public, max-age=300, stale-while-revalidate=3600";
+  if (pathname.endsWith(".html")) return "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400";
   if (/\.(?:m?js|css|svg|png|jpe?g|webp|ico|woff2?|mp4|webm)$/i.test(pathname)) {
     return "public, max-age=86400, stale-while-revalidate=604800";
   }
@@ -132,6 +140,7 @@ const TRACKING_QUERY_PARAMS = new Set([
 
 // Explicit fail-closed allowlist of canonical clean-URL 301 redirects (eliminates extensionless 404 crawl bleed).
 const CLEAN_REDIRECTS = new Map([
+  ["/about", `${SITE_ORIGIN}/`],
   ["/pricing", `${SITE_ORIGIN}/#pricing`],
   ["/pro", `${SITE_ORIGIN}/#pricing`],
   ["/scanner", `${SITE_ORIGIN}/#scanner`],
@@ -260,7 +269,7 @@ export default {
       if (isPolar && isPrefetchOrPreview(request)) {
         return new Response(null, { status: 204, headers });
       }
-      if ((request.method === "GET" || request.method === "HEAD") && POLAR_BOT_UA_RE.test(ua)) {
+      if ((request.method === "GET" || request.method === "HEAD") && (POLAR_BOT_UA_RE.test(ua) || (isPolar && isPolarBotOrScanner(request, ua)))) {
         return new Response(null, { status: 403, headers });
       }
       headers.set("Location", targetHref);

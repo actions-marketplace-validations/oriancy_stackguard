@@ -132,6 +132,7 @@ test("site-worker canonical clean-URL 301 allowlist, fail-closed 404, 405 guard,
   for (const [input, expectedLoc] of [
     ["https://stackguard.oriancy.com/pricing", "https://stackguard.oriancy.com/#pricing"],
     ["https://stackguard.oriancy.com/pricing/", "https://stackguard.oriancy.com/#pricing"],
+    ["https://stackguard.oriancy.com/about", "https://stackguard.oriancy.com/"],
     ["https://stackguard.oriancy.com/checker", "https://stackguard.oriancy.com/checker.html"],
     ["https://stackguard.oriancy.com/rules", "https://stackguard.oriancy.com/rules.html"],
     ["https://stackguard.oriancy.com/support", "https://stackguard.oriancy.com/support.html"],
@@ -182,6 +183,7 @@ test("site-worker canonical clean-URL 301 allowlist, fail-closed 404, 405 guard,
     env,
   );
   assert.equal(rUtm.status, 200);
+  assert.equal(rUtm.headers.get("Cache-Control"), "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400");
   assert.equal(seenAssetUrls[0], "https://stackguard.oriancy.com/index.html?mode=mcp");
 
   const rGo = await worker.fetch(
@@ -331,7 +333,7 @@ test("RFC 9116 /.well-known/security.txt, disclosure & /pro redirects, /go/pro s
   assert.equal(goProPrefetch.headers.get("Cache-Control"), "no-store");
   assert.equal(goProPrefetch.headers.get("X-Robots-Tag"), "noindex, nofollow");
 
-  for (const botUa of ["GPTBot/1.2", "Googlebot/2.1"]) {
+  for (const botUa of ["GPTBot/1.2", "Googlebot/2.1", "curl/8.7.1", "PostmanRuntime/7.43.0", "nuclei/3.3.0"]) {
     const goProBot = await worker.fetch(
       new Request("https://stackguard.oriancy.com/go/pro", {
         headers: { "user-agent": botUa },
@@ -343,6 +345,9 @@ test("RFC 9116 /.well-known/security.txt, disclosure & /pro redirects, /go/pro s
     assert.equal(goProBot.headers.get("Cache-Control"), "no-store");
     assert.equal(goProBot.headers.get("X-Robots-Tag"), "noindex, nofollow");
   }
+  const goProEmptyCf = new Request("https://stackguard.oriancy.com/go/pro", { headers: { "user-agent": "" } });
+  Object.defineProperty(goProEmptyCf, "cf", { value: { country: "FR" } });
+  assert.equal((await worker.fetch(goProEmptyCf, env)).status, 403);
 
   // 4. Static GET/HEAD 404 -> edge-cacheable 5 min (no beacon injected even on HTML 404).
   for (const method of ["GET", "HEAD"]) {

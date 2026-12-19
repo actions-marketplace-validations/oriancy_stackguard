@@ -19,7 +19,7 @@
 
 [![StackGuard v0.4.3 — 36-Second Local Security Audit Walkthrough](https://stackguard.oriancy.com/media/stackguard-poster.png)](https://stackguard.oriancy.com/#video-demo)
 
-Verify the zero-egress guarantee yourself: open **DevTools → Network** on [stackguard.oriancy.com](https://stackguard.oriancy.com/?s=gh-sg#scanner), paste any config or click a vulnerable preset — **0 bytes** leave your device.
+Verify the zero-egress guarantee yourself: open **DevTools → Network** on [stackguard.oriancy.com/checker.html](https://stackguard.oriancy.com/checker.html) (0 analytics beacons, 0 third-party scripts), paste any config or click a vulnerable preset — **0 bytes** leave your device.
 
 ## 2026 Empirical Scan: 154 Live Public n8n, MCP & Docker Stacks Audited
 
@@ -144,8 +144,8 @@ Run StackGuard directly inside your AI coding agent over stdio (`io.github.orian
 
 ### IDE Extension (Cursor, Windsurf, VSCodium, VS Code)
 
-- **Cursor / Windsurf / VSCodium (Open VSX — 590+ downloads):** Install [`oriancy.stackguard`](https://open-vsx.org/extension/oriancy/stackguard) directly from the Extensions panel.
-- **VS Code Marketplace (100+ downloads):** Install [`oriancy.stackguard`](https://marketplace.visualstudio.com/items?itemName=oriancy.stackguard) or grab the offline `.vsix` from GitHub Release `v0.4.3`:
+- **Cursor / Windsurf / VSCodium (Open VSX):** Install [`oriancy.stackguard`](https://open-vsx.org/extension/oriancy/stackguard) directly from the Extensions panel.
+- **VS Code Marketplace:** Install [`oriancy.stackguard`](https://marketplace.visualstudio.com/items?itemName=oriancy.stackguard) or grab the offline `.vsix` from GitHub Release `v0.4.3`:
   ```bash
   curl -fsSLO https://github.com/oriancy/stackguard/releases/download/v0.4.3/stackguard-0.4.3.vsix
   code --install-extension stackguard-0.4.3.vsix
@@ -214,7 +214,24 @@ repos:
 | **n8n Workflows** (`*.n8n.json`, `*workflow*.json`) | `N8N001`–`N8N022` | 22 | Unauthenticated webhooks (`authentication: "none"`), SSRF / Cloud IMDS (`169.254.169.254`, `metadata.google.internal`, `file://`), unrestricted dynamic HTTP Request URLs (`={{ $json.url }}`), wildcard CORS `*`, `Execute Command` OS injection, `Code` node `eval` / `child_process`, `allowUnauthorizedCerts: true`, hardcoded Bearer/API tokens, `$env` leaks in URLs, SQL interpolation, missing `errorWorkflow` / `retryOnFail` / `timeout`, `pinData` PII & `meta.instanceId` leaks |
 | **Docker Compose** (`docker-compose*.yml`, `compose*.yml`) | `DKR001`–`DKR018` | 18 | Postgres/Redis/Mongo/n8n ports exposed on `0.0.0.0` (bypassing UFW), `privileged: true`, `/var/run/docker.sock` mount, sensitive host mounts, `:latest` tags, `network_mode: host`, dangerous `cap_add`, plaintext secrets, missing `N8N_ENCRYPTION_KEY`, missing `healthcheck` / `mem_limit` / non-root `user` / `no-new-privileges` / `read_only` / log rotation (13 1-click Quick Fixes) |
 | **Caddy & Traefik** (`Caddyfile`, `*.caddy`, `traefik*.yml`, `traefik*.toml`) | `PRX001`–`PRX016` | 16 | Exposed Caddy admin API (`0.0.0.0:2019`), `auto_https off`, cleartext `:80` without HTTPS redirect, `tls_insecure_skip_verify`, missing HSTS / security headers, `file_server browse`, `debug` / `log_credentials`, Traefik `api.insecure: true`, `exposedByDefault: true`, writable `docker.sock`, TLS `< 1.2`, weak `basicAuth`, missing `rateLimit` |
-| **Total** | **`MCP` + `N8N` + `DKR` + `PRX`** | **74** | **100% deterministic TypeScript AST analysis, `< 10 ms` per file** |
+| **Total** | **`MCP` + `N8N` + `DKR` + `PRX`** | **74** | **100% deterministic AST analysis — 74/74 rule parity across TypeScript & Rust (`stackguard-rs`)** |
+
+---
+
+## Hybrid Architecture & Rust Core Benchmarks (`stackguard-rs`)
+
+StackGuard ships one verified 74-rule specification across two runtimes:
+- **TypeScript (`esbuild`)**: VS Code / Cursor / Windsurf extension (`263.5 KB`), 0-egress browser checker (`249.4 KB`), GitHub Action (Node 20 native), and `npx` CLI (`264.5 KB`).
+- **Rust (`rust/stackguard-rs`)**: Standalone **5.83 MB** static binary (zero Node.js runtime, `FROM scratch` Docker container, Homebrew native binary) with **74/74 golden-matrix rule parity** (`cargo test` + `node rust/parity-test.mjs`).
+
+Measured locally on `darwin/arm64` (8 cores, Node `v22.23.4`, reproducible via `node rust/deep-before-after-bench.mjs` → [`rust/benchmark-before-after.json`](rust/benchmark-before-after.json)):
+
+| Scenario | Node CLI (`p50` / RSS) | Rust `stackguard-rs` (`p50` / RSS) | Speedup / RAM |
+|---|---:|---:|---:|
+| Cold start (`--version`) | `40.03 ms` / `45.55 MB` | **`3.76 ms`** / **`5.55 MB`** | **10.6×** faster · **8.2×** less RAM |
+| Single `docker-compose.yml` (JSON) | `47.45 ms` / `46.77 MB` | **`7.48 ms`** / **`9.80 MB`** | **6.3×** faster · **4.8×** less RAM |
+| 50-file monorepo stress scan | `70.39 ms` / `55.44 MB` (`710 files/s`) | **`17.65 ms`** / **`13.38 MB`** (**`2,833 files/s`**) | **4.0×** faster · **4.1×** less RAM |
+| MCP JSON-RPC stdio session (5 reqs) | `49.31 ms` / `46.80 MB` | **`7.70 ms`** / **`10.06 MB`** | **6.4×** faster · **4.7×** less RAM |
 
 ---
 
@@ -240,13 +257,16 @@ Explore side-by-side comparisons and zero-upload hardening playbooks on [stackgu
 npm ci
 npm run typecheck
 npm test
+(cd rust/stackguard-rs && cargo test)
+node rust/parity-test.mjs
 npm audit --omit=dev
 ```
 
 ## Privacy & Zero-Telemetry Guarantee
 
 - StackGuard never transmits your source code, `mcp.json`, `*.n8n.json`, `docker-compose.yml`, `Caddyfile`, or `traefik.yml` contents over the network.
-- Optional Pro license keys are validated directly against Polar.sh's public Customer Portal API (`POST https://api.polar.sh/v1/customer-portal/license-keys/validate`) with no middleman backend and a 14-day offline grace period cached locally.
+- CLI `--free` mode, GitHub Action without a license key, the local `--mcp` server without a license key, and `/checker.html` (zero analytics beacons) make **0 network requests**.
+- Optional Pro license keys are validated directly against Polar.sh's public Customer Portal API (`POST https://api.polar.sh/v1/customer-portal/license-keys/validate`) with no middleman backend (IDE extension caches activation for 14 days offline; CLI `--license` validates online per run).
 
 ## License & Publisher
 

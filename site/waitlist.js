@@ -3,8 +3,20 @@
   "use strict";
 
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  const DEFAULT_WAITLIST_ENDPOINT = "https://waitlist.oriancy.com/api/waitlist";
   const STACKGUARD_SOLO_URL = "/go/solo";
   const STACKGUARD_TEAM_URL = "/go/team";
+
+  function isValidEmail(email) {
+    return typeof email === "string" && EMAIL_RE.test(email.trim());
+  }
+
+  function resolveFormAction(form) {
+    const attr = form && typeof form.getAttribute === "function" ? form.getAttribute("action") : "";
+    if (typeof attr === "string" && attr.trim()) return attr.trim();
+    if (form && typeof form.action === "string" && form.action.trim()) return form.action.trim();
+    return DEFAULT_WAITLIST_ENDPOINT;
+  }
 
   const PACKS = {
     stackguard: {
@@ -245,23 +257,27 @@
     const prefetch = () => {
       if (state.token && Date.now() - state.issuedAt < 25 * 60 * 1000) return state.inflight;
       if (state.inflight) return state.inflight;
-      const endpoint = deriveChallengeUrl(form.action);
+      const endpoint = deriveChallengeUrl(resolveFormAction(form));
       state.inflight = fetch(endpoint, { method: "GET", headers: { Accept: "application/json" } })
         .then((r) => (r && r.ok ? r.json() : null))
         .then((d) => {
           if (d && d.ok && typeof d.challenge === "string" && d.challenge) {
             state.token = d.challenge;
             state.issuedAt = Date.now();
-            state.minDwellMs = Number(d.minDwellMs) || 1500;
+            const dwell = Number(d.minDwellMs);
+            state.minDwellMs = Number.isFinite(dwell) && dwell >= 0 ? dwell : 1500;
           }
         })
         .catch(() => {})
         .finally(() => { state.inflight = null; });
       return state.inflight;
     };
-    form.addEventListener("focusin", prefetch);
-    form.addEventListener("pointerdown", prefetch);
+    if (form && typeof form.addEventListener === "function") {
+      form.addEventListener("focusin", prefetch);
+      form.addEventListener("pointerdown", prefetch);
+    }
     return {
+      prefetch,
       getToken() { return state.token; },
       consume() { state.token = ""; state.issuedAt = 0; },
       async waitDwell() {
@@ -290,12 +306,37 @@
     if (prefetched && challengeCtrl) await challengeCtrl.waitDwell();
     let result = await send(prefetched);
     if (result.res.status === 403 && result.data && typeof result.data.challenge === "string" && result.data.challenge) {
-      const waitMs = (Number(result.data.minDwellMs) || 1500) + 100;
+      const dwell = Number(result.data.minDwellMs);
+      const waitMs = (Number.isFinite(dwell) && dwell >= 0 ? dwell : 1500) + 100;
       await new Promise((r) => setTimeout(r, Math.min(waitMs, 3000)));
       result = await send(result.data.challenge);
     }
     if (challengeCtrl) challengeCtrl.consume();
     return result;
+  }
+
+  async function submitLead(form, payload, challengeCtrl) {
+    const email = payload && typeof payload.email === "string" ? payload.email.trim() : "";
+    if (!isValidEmail(email)) {
+      throw new Error("Invalid email address");
+    }
+    const endpoint = resolveFormAction(form);
+    const bodyPayload = {
+      email,
+      product: (payload && typeof payload.product === "string" && payload.product.trim()) || "oriancy",
+      source: (payload && typeof payload.source === "string" && payload.source.trim()) || "web",
+      website_hp: payload && typeof payload.website_hp === "string" ? payload.website_hp : "",
+    };
+    if (payload && typeof payload.summary === "string" && payload.summary.trim()) {
+      bodyPayload.summary = payload.summary.trim().slice(0, 240);
+    }
+    const { res, data } = await submitWaitlistPayload(endpoint, bodyPayload, challengeCtrl);
+    if (!res || !res.ok || !data || !data.ok) {
+      const err = new Error((data && data.error) || `HTTP ${res ? res.status : "network"}`);
+      err.status = res ? res.status : 0;
+      throw err;
+    }
+    return { res, data };
   }
 
   function bindWaitlistForm(form) {
@@ -311,7 +352,7 @@
       const submitBtn = form.querySelector('button[type="submit"]');
       const email = emailInput ? emailInput.value.trim() : "";
 
-      if (!email || !EMAIL_RE.test(email)) {
+      if (!isValidEmail(email)) {
         if (statusEl) {
           statusEl.dataset.state = "err";
           statusEl.textContent = "Enter a valid email address.";
@@ -409,11 +450,15 @@
   const api = {
     VERSION: "2.0.0",
     PACKS,
+    isValidEmail,
     resolvePack,
     buildPolarPrefillUrl,
     buildChecklistPayload,
     triggerBlobDownload,
     renderUnlockCard,
+    attachChallengePrefetch,
+    submitWaitlistPayload,
+    submitLead,
     bindWaitlistForm,
     initWaitlistForms,
   };

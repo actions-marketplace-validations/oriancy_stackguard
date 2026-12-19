@@ -437,7 +437,7 @@
         <a
           class="header-pro-cta"
           href="/go/team"
-          rel="noopener"
+          rel="nofollow noopener"
           data-cta="nav-pro-team-founding"
         >
           Team $39.20 (-20%)
@@ -549,8 +549,8 @@
         <div id="checker-autofix-banner" hidden></div>
         <div id="checker-pro-bar" class="autofix-bar" aria-label="Automate in IDE and CI">
           <span class="autofix-bar-meta"><strong>Automate all 74 rules in IDE + CI/CD SARIF gates</strong> (1-time, 0 egress, 14-day refund):</span>
-          <a href="/go/solo" rel="noopener" class="btn btn-secondary btn-sm" data-cta="checker-bar-solo">Solo $29</a>
-          <a href="/go/team" rel="noopener" class="btn btn-primary btn-sm" data-cta="checker-bar-team">Team 10 seats · $39.20 (-20%)</a>
+          <a href="/go/solo" rel="nofollow noopener" class="btn btn-secondary btn-sm" data-cta="checker-bar-solo">Solo $29</a>
+          <a href="/go/team" rel="nofollow noopener" class="btn btn-primary btn-sm" data-cta="checker-bar-team">Team 10 seats · $39.20 (-20%)</a>
         </div>
         <div id="checker-diff-panel" class="autofix-diff-panel" hidden aria-live="polite"></div>
 
@@ -572,17 +572,21 @@
             <button type="button" class="btn btn-secondary btn-sm" data-preview-pdf>Preview PDF locally</button>
           </div>
           <div class="audit-actions">
-            <a class="btn btn-primary btn-sm" data-plan="/go/agency" href="/go/agency" rel="noreferrer">Team · 10 seats · $39.20 Founding</a>
-            <a class="btn btn-secondary btn-sm" data-plan="/go/solo" href="/go/solo" rel="noreferrer">Solo · $29</a>
+            <a class="btn btn-primary btn-sm" data-plan="/go/agency" href="/go/agency" rel="nofollow noreferrer">Team · 10 seats · $39.20 Founding</a>
+            <a class="btn btn-secondary btn-sm" data-plan="/go/solo" href="/go/solo" rel="nofollow noreferrer">Solo · $29</a>
           </div>
-          <form>
+          <form action="https://waitlist.oriancy.com/api/waitlist" method="post" novalidate>
             <label for="audit-email">Free remediation checklist for this scan</label>
             <div class="audit-actions">
               <input id="audit-email" type="email" name="email" autocomplete="email" placeholder="you@agency.com" required maxlength="254" />
               <button type="submit" class="btn btn-secondary btn-sm">Download checklist</button>
             </div>
-            <small>Generated locally. Your email goes to checkout only if you follow a plan link. No signup.</small>
-            <div role="status"></div>
+            <div class="hp-field" aria-hidden="true">
+              <label for="audit-website-hp">Website</label>
+              <input id="audit-website-hp" name="website_hp" type="text" tabindex="-1" autocomplete="off" />
+            </div>
+            <small>0 bytes of your config leave your browser. Checklist downloads locally; your email saves your follow-up &amp; prefills Polar checkout (unsubscribe anytime).</small>
+            <div role="status" aria-live="polite"></div>
           </form>
         </aside>
         <div id="checker-results" aria-live="polite"></div>
@@ -803,7 +807,7 @@
           <a
             class="btn btn-primary"
             href="/go/team"
-            rel="noopener"
+            rel="nofollow noopener"
             data-cta="checker-pro-team-founding"
           >
             Get Pro Team — $39.20 (Code FOUNDING -20%) &rarr;
@@ -811,7 +815,7 @@
           <a
             class="btn btn-secondary"
             href="/go/solo"
-            rel="noopener"
+            rel="nofollow noopener"
             data-cta="checker-pro-solo"
           >
             Pro Solo — $29 One-Time (3 seats)
@@ -895,8 +899,8 @@
     </footer>
 
     <script defer src="/scanner-bundle.js"></script>
-    <script defer src="/waitlist.js"></script>
-    <script defer src="/audit-pack.js?v=0.4.3-agency"></script>
+    <script defer src="/waitlist.js?v=0.4.3-cro1"></script>
+    <script defer src="/audit-pack.js?v=0.4.3-cro1"></script>
     <script defer src="/checker-ui.js?v=0.4.3-sev1"></script>
   </body>
 </html>

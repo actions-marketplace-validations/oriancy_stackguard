@@ -257,16 +257,83 @@ test.describe("StackGuard Web Real Browser E2E (CSP + Mobile 390px + Axe + 0-Egr
 });
 
 for (const [pagePath, clean] of [["/index.html", "[data-sample=cleanMcp]"], ["/checker.html", "[data-checker-sample=hardened]"]]) {
-  test(`Agency handover on ${pagePath} stays local and resets after a clean scan`, async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
+  test(`Agency handover on ${pagePath} submits sanitized lead to waitlist (200 & 500 fallback), zero config egress, 390/1440px, and resets after clean scan`, async ({ page }) => {
+    const consoleErrors = [];
+    const pageErrors = [];
+    const unexpectedExternal = [];
+    const waitlistPosts = [];
+    let waitlistStatus = 200;
+
+    page.on("console", (msg) => {
+      if (msg.type() === "error") consoleErrors.push(msg.text());
+    });
+    page.on("pageerror", (err) => pageErrors.push(String(err)));
+
+    await page.route("**/*", (route) => {
+      const req = route.request();
+      const url = req.url();
+      if (url.startsWith("http://127.0.0.1") || url.startsWith("data:") || url.startsWith("blob:")) {
+        return route.continue();
+      }
+      if (url === "https://waitlist.oriancy.com/api/challenge" && req.method() === "GET") {
+        return route.fulfill({
+          status: 200,
+          contentType: "application/json",
+          headers: { "access-control-allow-origin": "*" },
+          body: JSON.stringify({ ok: true, challenge: "e2e-challenge-token", minDwellMs: 10 }),
+        });
+      }
+      if (url === "https://waitlist.oriancy.com/api/waitlist" && req.method() === "POST") {
+        waitlistPosts.push({
+          headers: req.headers(),
+          rawBody: req.postData() || "",
+          body: req.postDataJSON(),
+        });
+        if (waitlistStatus === 200) {
+          return route.fulfill({
+            status: 200,
+            contentType: "application/json",
+            headers: { "access-control-allow-origin": "*" },
+            body: JSON.stringify({ ok: true, status: "subscribed" }),
+          });
+        }
+        return route.fulfill({
+          status: 500,
+          contentType: "application/json",
+          headers: { "access-control-allow-origin": "*" },
+          body: JSON.stringify({ ok: false, error: "upstream_unavailable" }),
+        });
+      }
+      if (url.startsWith("https://waitlist.oriancy.com/") && req.method() === "OPTIONS") {
+        return route.fulfill({
+          status: 204,
+          headers: {
+            "access-control-allow-origin": "*",
+            "access-control-allow-methods": "GET, POST, OPTIONS",
+            "access-control-allow-headers": "Content-Type, Accept, X-Oriancy-Waitlist",
+          },
+        });
+      }
+      unexpectedExternal.push(`${req.method()} ${url}`);
+      return route.abort();
+    });
+
+    // Desktop 1440px first
+    await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(pagePath, { waitUntil: "networkidle" });
-    const requests = [];
-    page.on("request", r => { if (/^https?:/.test(r.url())) requests.push(r.url()); });
     const panel = page.locator("#audit-pack");
     await page.click("#agency-sample");
     await expect(panel.locator("[data-summary]")).toHaveText(/2 files.*[1-9]\d* critical.*[1-9]\d* high/);
     await panel.locator("[data-file=mcp]").click();
-    await assertNoHorizontalOverflow(page, pagePath);
+    await assertNoHorizontalOverflow(page, `${pagePath} audit-pack desktop 1440`);
+
+    // Switch to 390px mobile and verify zero overflow + axe WCAG AA with visible #audit-pack + hp-field
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForTimeout(100);
+    await assertNoHorizontalOverflow(page, `${pagePath} audit-pack mobile 390`);
+    await assertAxeClean(page, `${pagePath} audit-pack mobile 390`);
+
+    // 1. Success path (HTTP 200)
     await panel.locator("#audit-email").fill("team+audit@example.org");
     const [download] = await Promise.all([
       page.waitForEvent("download"),
@@ -276,14 +343,53 @@ for (const [pagePath, clean] of [["/index.html", "[data-sample=cleanMcp]"], ["/c
     expect(checklist).toContain("MCP001");
     expect(checklist).toContain("N8N001");
     expect(checklist).not.toContain("demo_hardcoded");
+
+    await expect(panel.locator("[role=status]")).toHaveAttribute("data-state", "ok");
+    await expect(panel.locator("[role=status]")).toContainText(/email saved/i);
+    expect(waitlistPosts.length).toBe(1);
+    const firstPost = waitlistPosts[0];
+    expect(firstPost.headers["x-oriancy-waitlist"]).toBe("2");
+    expect(firstPost.body.email).toBe("team+audit@example.org");
+    expect(firstPost.body.product).toBe("stackguard");
+    expect(firstPost.body.source).toBe("audit-pack");
+    expect(firstPost.body.website_hp).toBe("");
+    expect(firstPost.body.summary).toMatch(/^\d+ critical, \d+ high \(\d+ findings\)$/);
+    expect(firstPost.body.summary.length).toBeLessThanOrEqual(240);
+    for (const forbidden of ["demo_hardcoded", "mcpServers", "n8n-nodes-base", "webhook", "postgres", "Bearer"]) {
+      expect(firstPost.rawBody, `POST body leaked config token: ${forbidden}`).not.toContain(forbidden);
+    }
+
     for (const plan of ["agency", "solo"]) {
       const href = await panel.locator(`[data-plan="/go/${plan}"]`).getAttribute("href");
       expect(href).toMatch(new RegExp(`^/go/${plan}\\?`));
       expect(new URL(href, page.url()).searchParams.get("customer_email")).toBe("team+audit@example.org");
     }
+    expect(consoleErrors, `Console errors on 200 flow (${pagePath}): ${consoleErrors.join(" | ")}`).toEqual([]);
+
+    // 2. Graceful degradation path (HTTP 500): download & Polar prefill still work
+    waitlistStatus = 500;
+    await panel.locator("#audit-email").fill("offline+audit@example.org");
+    const [offlineDownload] = await Promise.all([
+      page.waitForEvent("download"),
+      panel.locator("button[type=submit]").click(),
+    ]);
+    expect(offlineDownload.suggestedFilename()).toBe("stackguard-remediation.md");
+    await expect(panel.locator("[role=status]")).toHaveAttribute("data-state", "warn");
+    await expect(panel.locator("[role=status]")).toContainText(/offline/i);
+    for (const plan of ["agency", "solo"]) {
+      const href = await panel.locator(`[data-plan="/go/${plan}"]`).getAttribute("href");
+      expect(new URL(href, page.url()).searchParams.get("customer_email")).toBe("offline+audit@example.org");
+    }
+
+    // 3. Complete reset after a clean scan
     await page.click(clean);
     await expect(panel).toBeHidden();
     await expect(panel.locator("#audit-email")).toHaveValue("");
-    expect(requests).toEqual([]);
+    await expect(panel.locator("[role=status]")).toHaveText("");
+
+    expect(unexpectedExternal, `Unexpected external egress on ${pagePath}: ${unexpectedExternal.join(", ")}`).toEqual([]);
+    expect(pageErrors, `Page errors on ${pagePath}: ${pageErrors.join(" | ")}`).toEqual([]);
+    const non500ConsoleErrors = consoleErrors.filter((m) => !/status of 500/.test(m));
+    expect(non500ConsoleErrors, `Unexpected console/CSP errors on ${pagePath}: ${non500ConsoleErrors.join(" | ")}`).toEqual([]);
   });
 }

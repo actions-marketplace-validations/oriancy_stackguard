@@ -275,7 +275,9 @@ test("site/ carries zero direct buy.polar.sh checkout links outside _headers CSP
 test("site-worker /go/* bloque les robots et redirige les visiteurs en GET et HEAD", async () => {
   const { default: worker } = await import("../deploy/site-worker/index.mjs");
   const bots = ["GPTBot/1.2", "Googlebot/2.1", "ClaudeBot/1.0", "Mozilla/5.0 HeadlessChrome/120.0"];
-  const visitors = ["Mozilla/5.0 Safari/605.1.15", "Mozilla/5.0 Chrome/130.0", "Firefox/132.0", "curl/8.7.1"];
+  const polarCliScanners = ["curl/8.7.1", "PostmanRuntime/7.43.0", "nuclei/3.3.0", "Java/21.0.2"];
+  const browsers = ["Mozilla/5.0 Safari/605.1.15", "Mozilla/5.0 Chrome/130.0", "Firefox/132.0"];
+  const polarRoutes = new Set(["team", "agency"]);
   for (const route of ["team", "agency", "github", "openvsx", "vsix", "report"]) {
     for (const method of ["GET", "HEAD"]) {
       const request = (ua) => new Request(`https://stackguard.oriancy.com/go/${route}`, {
@@ -289,7 +291,20 @@ test("site-worker /go/* bloque les robots et redirige les visiteurs en GET et HE
         assert.equal(blocked.headers.get("Cache-Control"), "no-store");
         assert.equal(blocked.headers.get("Referrer-Policy"), "no-referrer");
       }
-      for (const ua of visitors) {
+      if (polarRoutes.has(route)) {
+        for (const ua of polarCliScanners) {
+          const blocked = await worker.fetch(request(ua));
+          assert.equal(blocked.status, 403, `${method} /go/${route} · CLI ${ua}`);
+          assert.equal(blocked.headers.has("Location"), false);
+        }
+        const emptyCfReq = new Request(`https://stackguard.oriancy.com/go/${route}`, { method, headers: { "user-agent": "   " } });
+        Object.defineProperty(emptyCfReq, "cf", { value: { country: "US" } });
+        assert.equal((await worker.fetch(emptyCfReq)).status, 403, `${method} /go/${route} · empty UA on CF edge`);
+      } else {
+        const curlOk = await worker.fetch(request("curl/8.7.1"));
+        assert.equal(curlOk.status, 302, `${method} /go/${route} · non-Polar curl allowed`);
+      }
+      for (const ua of browsers) {
         const redirect = await worker.fetch(request(ua));
         assert.equal(redirect.status, 302, `${method} /go/${route} · ${ua}`);
         assert.ok(redirect.headers.has("Location"));
@@ -339,8 +354,8 @@ test("les CTA agences pointent sur /go/agency, les CTA dev restent sur /go/team 
   assert.ok(pack.includes('data-plan="/go/agency" href="/go/agency"'), "checker : pack white-label -> /go/agency");
   assert.ok(pack.includes('data-plan="/go/solo" href="/go/solo"'), "checker : Solo du pack reste sur /go/solo");
   assert.ok(checker.includes('data-cta="checker-pro-team-founding"'), "checker : CTA dev Team conservé");
-  assert.match(checker, /href="\/go\/team"\s+rel="noopener"\s+data-cta="checker-pro-team-founding"/, "checker : CTA dev Team -> /go/team");
-  assert.match(checker, /href="\/go\/solo"\s+rel="noopener"\s+data-cta="checker-pro-solo"/, "checker : CTA dev Solo -> /go/solo");
+  assert.match(checker, /href="\/go\/team"\s+rel="nofollow noopener"\s+data-cta="checker-pro-team-founding"/, "checker : CTA dev Team -> /go/team");
+  assert.match(checker, /href="\/go\/solo"\s+rel="nofollow noopener"\s+data-cta="checker-pro-solo"/, "checker : CTA dev Solo -> /go/solo");
   assert.ok(read("audit-pack.js").includes('new URL("/go/agency"'), "PDF local brandé agence -> /go/agency");
 
   const resp = await worker.fetch(new Request("https://stackguard.oriancy.com/go/agency", { headers: { "user-agent": "Mozilla/5.0 Safari/605.1.15" } }));

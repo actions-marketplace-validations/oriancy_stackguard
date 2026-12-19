@@ -26,6 +26,7 @@ run_worker_first = [
   "/rules/*",
   "/vs/*",
   "/go/*",
+  "/about",
   "/pricing",
   "/pro",
   "/scanner",
