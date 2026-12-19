@@ -37,8 +37,8 @@ Which config would you expect to pass that the scanner flags? A redacted example
   1. **The Docker UFW Bypass (`DKR001`):** Writing `ports: ["5678:5678"]` or `"5432:5432"` binds `0.0.0.0` and injects iptables DNAT rules *before* UFW. Even with `ufw default deny incoming`, your port is publicly reachable. Fix: bind `127.0.0.1:5678:5678` (or remove host ports and route over an internal Docker bridge) and verify with `ss -tulpn | grep -E ":(5432|5678)"`.
   2. **Missing `N8N_ENCRYPTION_KEY` (`DKR015`):** Omitting a pinned 32-byte key in Compose risks losing decryptability of stored credentials on container rebuild or restore.
   3. **Unauthenticated Webhooks + Wildcard CORS (`N8N001`, `N8N019`):** Workflows exported with `authentication: "none"` and `allowedOrigins: "*"`.
-  4. **SSRF & TLS Bypass (`N8N004`, `N8N010`):** Dynamic `={{ $json.url }}` HTTP Request nodes hitting cloud IMDS (`169.254.169.254`), `allowUnauthorizedCerts: true`, or `$env` secrets leaked in URL query strings.
-  5. **SQLite `SQLITE_BUSY` & Missing `errorWorkflow` (`N8N006`, `N8N018`):** Concurrent webhook bursts on SQLite without execution pruning or `executionTimeout`.
+  4. **SSRF, TLS and URL secrets (`N8N021`, `N8N022`, `N8N004`, `N8N010`):** Dynamic `={{ $json.url }}` HTTP Request nodes hitting cloud IMDS (`169.254.169.254`), `allowUnauthorizedCerts: true`, or `$env` secrets leaked in URL query strings.
+  5. **Missing workflow safeguards (`N8N006`, `N8N018`):** No `errorWorkflow` or `executionTimeout` in the workflow settings.
   6. **Committed `pinData` & `meta.instanceId` (`N8N009`, `N8N020`):** Real customer emails/tokens accidentally pushed to Git inside exported workflow JSONs.
 
   I wrote up the full 2026 production checklist with verification commands and `age` + Cloudflare R2 backup snippet here:

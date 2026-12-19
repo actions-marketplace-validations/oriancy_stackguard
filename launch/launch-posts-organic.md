@@ -97,7 +97,7 @@ Which config would you expect to pass that the scanner flags? A redacted example
   - Full 74-rule scanner: https://stackguard.oriancy.com/#scanner
   - Dedicated Caddyfile & Traefik 16-rule hardening scanner: https://stackguard.oriancy.com/caddy-traefik-hardening.html
 
-  Privacy note: the entire 74-rule parser is compiled to JS and executes strictly inside your browser. Zero bytes are sent to any backend (check DevTools Network tab; it keeps working offline once loaded).
+  Privacy note: the entire 74-rule parser is compiled to JS and executes strictly inside your browser. The site uses Cloudflare Web Analytics. Scans send no configuration data and work offline after the page loads.
 
   Docker Compose (`DKR001–DKR018`, 18 rules) + Caddy/Traefik (`PRX001–PRX016`, 16 rules) include:
   - Sensitive ports (`5432`, `6379`, `27017`, `5678`, etc.) exposed on `0.0.0.0` instead of `127.0.0.1`

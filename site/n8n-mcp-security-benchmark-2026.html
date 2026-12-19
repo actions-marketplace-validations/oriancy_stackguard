@@ -55,7 +55,7 @@
       <p class="kicker">EMPIRICAL STUDY &amp; BENCHMARK · DEC 16, 2026 · STACKGUARD v0.3.4 (74 AST RULES)</p>
       <h1>We scanned 154 public artifacts. 11/18 MCP configs (61.1%) used unpinned <code>npx</code> packages.</h1>
       <p class="scanner-sub">
-        On December 16, 2026, we scanned <strong>154 public artifacts</strong> with StackGuard v0.3.4. We checked 120 n8n community workflows, 18 GitHub MCP configs and 16 Docker Compose or Caddy templates. Overall, 148/154 artifacts (96.1%) triggered a finding and 62/154 (40.3%) triggered at least one error. These are static checks. We did not test whether credentials worked or services were reachable.
+        On December 16, 2026, we scanned <strong>154 public artifacts</strong> with StackGuard v0.3.4. We checked 120 n8n community workflows, 18 GitHub MCP configs and 16 Docker Compose templates. Overall, 148/154 artifacts (96.1%) triggered a finding and 62/154 (40.3%) triggered at least one error. These are static checks. We did not test whether credentials worked or services were reachable.
       </p>
       <p>
         <strong>How we selected the MCP files.</strong> We searched GitHub for <code>mcp.json</code> and <code>.mcp.json</code> files with <code>mcpServers</code>, taking at most one file per repository. One query explicitly included <code>npx</code>. This can overrepresent projects that use it. The 20 MCP002 findings came from 11 distinct files. The sample cannot establish a rate for all MCP projects.
@@ -109,7 +109,7 @@
                 <td><code>MCP002</code> 11/18 MCP configs (61.1%), <code>MCP011</code> 4/18 (22.2%), <code>MCP009</code> 1/18 (5.6%)</td>
               </tr>
               <tr>
-                <td><strong>Self-Hosted OSS Docker / Caddy Stacks</strong> (upstream repos)</td>
+                <td><strong>Public Docker Compose templates</strong> (upstream repos)</td>
                 <td>16</td>
                 <td><strong>87.5%</strong> (14/16)</td>
                 <td>9.6 / 100</td>
@@ -181,7 +181,7 @@
                 <td>Warning</td>
                 <td>56.3% of OSS Compose (9/16)</td>
                 <td>26</td>
-                <td>Unpinned <code>:latest</code> container tags cause silent breaking upgrades on VPS restarts.</td>
+                <td>Images use <code>:latest</code> or omit the tag. A later pull can fetch a different version.</td>
               </tr>
               <tr>
                 <td><code>N8N006</code> / <code>N8N018</code></td>
@@ -195,7 +195,7 @@
                 <td>Warning</td>
                 <td>100% of OSS Compose (16/16)</td>
                 <td>386</td>
-                <td>Containers run as root without memory caps or <code>no-new-privileges:true</code>.</td>
+                <td>Compose files specify root or omit a non-root user, lack memory caps and omit <code>no-new-privileges</code>. The scan does not establish the running user.</td>
               </tr>
             </tbody>
           </table>
