@@ -22,7 +22,7 @@ function startMockPolarServer(handler) {
       let raw = "";
       for await (const chunk of req) raw += chunk;
       const body = raw ? JSON.parse(raw) : {};
-      const out = await handler(req.url, body);
+      const out = await handler(req.url, body, req.headers);
       res.writeHead(out.status, { "Content-Type": "application/json" });
       res.end(JSON.stringify(out.body));
     });
@@ -40,8 +40,8 @@ test("PolarLicenseManager contract: real HTTP activate -> validate -> offline 14
   let mode = "active";
   const receivedCalls = [];
 
-  const mockServer = await startMockPolarServer((url, body) => {
-    receivedCalls.push({ url, body });
+  const mockServer = await startMockPolarServer((url, body, headers) => {
+    receivedCalls.push({ url, body, headers });
     if (url.endsWith("/activate")) {
       if (mode === "http500") return { status: 500, body: { error: "internal" } };
       if (mode === "revoked") return { status: 200, body: { id: "act_rev", status: "revoked" } };
@@ -132,6 +132,12 @@ test("PolarLicenseManager contract: real HTTP activate -> validate -> offline 14
     mode = "expired";
     const expiredRes = await mgr.verify(true);
     assert.equal(expiredRes.valid, false);
+
+    for (const endpoint of ["/activate", "/validate"]) {
+      const calls = receivedCalls.filter(({ url }) => url.endsWith(endpoint));
+      assert.ok(calls.length > 0, endpoint);
+      for (const { headers } of calls) assert.equal(headers["polar-version"], "2026-10", endpoint);
+    }
 
     // 9. Clear wipes stored secret cleanly
     await mgr.clear();

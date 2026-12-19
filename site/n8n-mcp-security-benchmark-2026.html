@@ -3,30 +3,30 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>2026 Empirical Audit: 154 Public n8n, MCP &amp; Docker Stacks Scanned | StackGuard</title>
+    <title>154 artifacts scanned · 11/18 MCP configs (61.1%) used unpinned npx packages | StackGuard</title>
     <meta
       name="description"
-      content="Empirical Dec 2026 audit of 154 live public n8n templates, GitHub mcp.json configs &amp; OSS Docker Compose stacks with StackGuard v0.4.3: 40.3% had ERROR risks, 61.1% unpinned npx MCP, 20.8% hardcoded n8n secrets."
+      content="StackGuard v0.3.4 flagged unpinned npx packages in 11/18 MCP configs (61.1%). The 154 public artifacts also included 120 n8n workflows and 16 infrastructure templates."
     />
     <link rel="canonical" href="https://stackguard.oriancy.com/n8n-mcp-security-benchmark-2026.html" />
     <meta property="og:type" content="article" />
     <meta property="og:site_name" content="StackGuard" />
     <meta property="og:url" content="https://stackguard.oriancy.com/n8n-mcp-security-benchmark-2026.html" />
-    <meta property="og:title" content="2026 Empirical Audit: 154 Public n8n, MCP &amp; Docker Stacks Scanned" />
-    <meta property="og:description" content="Reproducible static AST scan of 120 public n8n templates, 18 GitHub mcp.json files, and 16 major OSS Docker Compose stacks. 40.3% triggered ERROR-severity rules." />
+    <meta property="og:title" content="154 artifacts scanned · 11/18 MCP configs (61.1%) used unpinned npx packages" />
+    <meta property="og:description" content="StackGuard v0.3.4 flagged unpinned npx packages in 11/18 MCP configs (61.1%). The 154 public artifacts also included 120 n8n workflows and 16 infrastructure templates." />
     <meta property="og:image" content="https://stackguard.oriancy.com/og.png" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="2026 Empirical Audit: 154 Public n8n, MCP &amp; Docker Stacks Scanned" />
-    <meta name="twitter:description" content="61.1% of public mcp.json configs ship unpinned npx, 20.8% of public n8n workflows leak hardcoded keys, and 56.3% of OSS Docker Compose templates bind DB ports on 0.0.0.0." />
+    <meta name="twitter:title" content="154 artifacts scanned · 11/18 MCP configs (61.1%) used unpinned npx packages" />
+    <meta name="twitter:description" content="StackGuard v0.3.4 flagged unpinned npx packages in 11/18 MCP configs (61.1%). The 154 public artifacts also included 120 n8n workflows and 16 infrastructure templates." />
     <meta name="twitter:image" content="https://stackguard.oriancy.com/og.png" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "TechArticle",
-        "headline": "2026 Empirical Security Study: 154 Public n8n Templates, MCP Configs & OSS Docker Stacks Audited",
-        "description": "Reproducible static AST scan of 120 live public n8n community templates, 18 public GitHub mcp.json configs, and 16 self-hosted OSS Docker Compose/Caddy stacks using StackGuard v0.4.3, plus a rule-by-rule comparison against n8n audit, KICS, and mcp-scan.",
+        "headline": "154 artifacts scanned · 11/18 MCP configs (61.1%) used unpinned npx packages",
+        "description": "StackGuard v0.3.4 flagged unpinned npx packages in 11/18 MCP configs (61.1%). The 154 public artifacts also included 120 n8n workflows and 16 infrastructure templates.",
         "datePublished": "2026-12-13",
-        "dateModified": "2026-12-16",
+        "dateModified": "2026-12-19",
         "author": { "@type": "Organization", "name": "Oriancy", "url": "https://oriancy.com/" },
         "publisher": { "@type": "Organization", "name": "Oriancy", "url": "https://oriancy.com/" },
         "mainEntityOfPage": "https://stackguard.oriancy.com/n8n-mcp-security-benchmark-2026.html"
@@ -52,28 +52,31 @@
     </header>
 
     <main class="wrap" style="padding-block: 36px 64px; max-width: 960px;">
-      <p class="kicker">EMPIRICAL STUDY &amp; BENCHMARK · DEC 16, 2026 · STACKGUARD v0.4.3 (74 AST RULES)</p>
-      <h1>We Scanned 154 Live Public n8n Workflows, <code>mcp.json</code> Configs &amp; OSS Docker Stacks</h1>
+      <p class="kicker">EMPIRICAL STUDY &amp; BENCHMARK · DEC 16, 2026 · STACKGUARD v0.3.4 (74 AST RULES)</p>
+      <h1>We scanned 154 public artifacts. 11/18 MCP configs (61.1%) used unpinned <code>npx</code> packages.</h1>
       <p class="scanner-sub">
-        On December 16, 2026, we ran StackGuard v0.4.3's local 74-rule AST engine (zero cloud upload) across <strong>154 live public artifacts</strong>: 120 free community workflows from <code>api.n8n.io</code>, 18 public GitHub <code>mcp.json</code> files, and 16 upstream <code>docker-compose.yml</code> / <code>Caddyfile</code> templates from major self-hosted OSS projects (n8n, Dify, Flowise, Supabase, Coolify, Directus, Langfuse, Open WebUI, Windmill, and peers). Overall, <strong>96.1%</strong> triggered findings (1,931 total) and <strong>40.3% (62/154)</strong> carried at least one <strong>ERROR-severity</strong> vulnerability.
+        On December 16, 2026, we scanned <strong>154 public artifacts</strong> with StackGuard v0.3.4. We checked 120 n8n community workflows, 18 GitHub MCP configs and 16 Docker Compose or Caddy templates. Overall, 148/154 artifacts (96.1%) triggered a finding and 62/154 (40.3%) triggered at least one error. These are static checks. We did not test whether credentials worked or services were reachable.
+      </p>
+      <p>
+        <strong>How we selected the MCP files.</strong> We searched GitHub for <code>mcp.json</code> and <code>.mcp.json</code> files with <code>mcpServers</code>, taking at most one file per repository. One query explicitly included <code>npx</code>. This can overrepresent projects that use it. The 20 MCP002 findings came from 11 distinct files. The sample cannot establish a rate for all MCP projects.
       </p>
 
       <div class="facts-bar" aria-label="Headline empirical scan results">
         <div class="fact-cell">
-          <div class="fact-num">40.3%</div>
-          <div class="fact-label">62/154 stacks had ERROR-severity issues (166 errors total)</div>
+          <div class="fact-num">62/154</div>
+          <div class="fact-label">artifacts triggered an error (40.3%, 166 errors)</div>
         </div>
         <div class="fact-cell">
-          <div class="fact-num">61.1%</div>
-          <div class="fact-label">11/18 public <code>mcp.json</code> ship unpinned <code>npx</code> (<code>MCP002</code>)</div>
+          <div class="fact-num">11/18</div>
+          <div class="fact-label">MCP configs (61.1%) used unpinned <code>npx</code> packages (<code>MCP002</code>)</div>
         </div>
         <div class="fact-cell">
-          <div class="fact-num">20.8%</div>
-          <div class="fact-label">25/120 public n8n templates leak hardcoded keys (<code>N8N005</code>)</div>
+          <div class="fact-num">25/120</div>
+          <div class="fact-label">n8n workflows (20.8%) contained possible credentials (<code>N8N005</code>)</div>
         </div>
         <div class="fact-cell">
-          <div class="fact-num">56.3%</div>
-          <div class="fact-label">9/16 OSS Compose files bind DB/admin ports on <code>0.0.0.0</code> (<code>DKR001</code>)</div>
+          <div class="fact-num">9/16</div>
+          <div class="fact-label">infrastructure templates (56.3%) published DB/admin ports (<code>DKR001</code>)</div>
         </div>
       </div>
 
@@ -101,9 +104,9 @@
               <tr>
                 <td><strong>Public GitHub <code>mcp.json</code> Configs</strong> (valid <code>mcpServers</code>)</td>
                 <td>18</td>
-                <td><strong>61.1%</strong> (11/18)</td>
+                <td><strong>11/18 MCP configs (61.1%)</strong></td>
                 <td>81.6 / 100</td>
-                <td><code>MCP002</code> 61.1%, <code>MCP011</code> 22.2%, <code>MCP009</code> 5.6%</td>
+                <td><code>MCP002</code> 11/18 MCP configs (61.1%), <code>MCP011</code> 4/18 (22.2%), <code>MCP009</code> 1/18 (5.6%)</td>
               </tr>
               <tr>
                 <td><strong>Self-Hosted OSS Docker / Caddy Stacks</strong> (upstream repos)</td>
@@ -117,7 +120,7 @@
                 <td><strong>154</strong></td>
                 <td><strong>40.3%</strong> (62/154)</td>
                 <td><strong>49.1 / 100</strong></td>
-                <td><strong>1,931 findings</strong> (166 errors) · 96.1% had &ge;1 finding</td>
+                <td><strong>1,931 findings</strong> (166 errors) · 148/154 (96.1%) had &ge;1 finding</td>
               </tr>
             </tbody>
           </table>
@@ -141,9 +144,9 @@
               <tr>
                 <td><a href="/rules/mcp002.html"><code>MCP002</code></a></td>
                 <td><strong>ERROR</strong></td>
-                <td>61.1% of MCP configs (11/18)</td>
+                <td>11/18 MCP configs (61.1%)</td>
                 <td>20</td>
-                <td>Unpinned <code>npx</code> MCP package executes latest upstream version with local shell/env access.</td>
+                <td>An unpinned <code>npx</code> package can resolve to a different version on a later run.</td>
               </tr>
               <tr>
                 <td><a href="/rules/dkr001.html"><code>DKR001</code></a></td>
@@ -157,7 +160,7 @@
                 <td><strong>ERROR</strong></td>
                 <td>20.8% of n8n workflows (25/120)</td>
                 <td>93</td>
-                <td>Hardcoded API keys or Bearer tokens embedded directly inside exported workflow JSON nodes.</td>
+                <td>Possible API keys or Bearer tokens embedded in exported workflow JSON nodes.</td>
               </tr>
               <tr>
                 <td><a href="/rules/n8n022.html"><code>N8N022</code></a></td>
@@ -198,7 +201,7 @@
           </table>
         </div>
         <p class="store-line" style="margin-top: 12px;">
-          <strong>Reproduce locally in 15 seconds (0 secrets stored):</strong> Clone <a href="https://github.com/oriancy/stackguard" target="_blank" rel="noopener"><code>oriancy/stackguard</code></a> and run <code>node scripts/scan-public-benchmark-2026.mjs --n8n-count 120 --mcp-count 30</code>. Aggregated dataset saved in <code>docs/benchmark-2026-real-scan.json</code>.
+          <a href="https://github.com/oriancy/stackguard/blob/main/docs/benchmark-2026-real-scan.json">Inspect the December 16 counts</a> or run <code>node scripts/scan-public-benchmark-2026.mjs --n8n-count 120 --mcp-count 30</code> from the <a href="https://github.com/oriancy/stackguard">repository</a> to draw a new sample. The MCP target was 30. Only 18 files qualified in this run. Live search results can change.
         </p>
       </section>
 

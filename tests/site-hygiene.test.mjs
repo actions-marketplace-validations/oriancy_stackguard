@@ -400,3 +400,22 @@ test("checker-ui.js sorts CRITICAL findings first (no zero-falsy sevOrder[x] || 
     ["N8N005", "N8N001", "MCP001", "N8N006", "DKR010", "PROTO", "EMPTY", "FUT"],
   );
 });
+
+test("Show HN et les pages publiques distinguent les fichiers MCP des autres artefacts", () => {
+  const read = (file) => fs.readFileSync(path.join(ROOT, file), "utf8");
+  const data = JSON.parse(read("docs/benchmark-2026-real-scan.json"));
+  const mcp = data.publicMcpConfigs;
+  const rule = mcp.topRules.find((r) => r.ruleId === "MCP002");
+  const claim = `${rule.affectedArtifacts}/${mcp.scanned} MCP configs (${rule.affectedPct}%)`;
+  const hn = (dir) => read(`${dir}/launch-posts-organic.md`).split("## 1.")[1].split("## 2.")[0];
+  assert.equal(hn("launch"), hn("docs"));
+  assert.ok(hn("launch").includes(`StackGuard v${PRODUCT_VERSION}`));
+  const benchmark = read("site/n8n-mcp-security-benchmark-2026.html");
+  assert.ok(benchmark.includes(`StackGuard v${data.engineVersion}`));
+  for (const copy of [hn("launch"), benchmark, read("site/index.html"), read("site/checker.html")]) {
+    const text = copy.replace(/<[^>]+>/g, "").replace(/\s+/g, " ");
+    assert.ok(text.includes(String(data.overall.scanned)));
+    assert.ok(text.includes(claim));
+    assert.ok(!text.replaceAll(claim, "").includes(`${rule.affectedPct}%`));
+  }
+});

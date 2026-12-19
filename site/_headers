@@ -10,31 +10,31 @@
   Cache-Control: public, max-age=300, s-maxage=3600, stale-while-revalidate=86400
 
 /*.js
-  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+  Cache-Control: public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800
 
 /*.mjs
-  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+  Cache-Control: public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800
 
 /*.css
-  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+  Cache-Control: public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800
 
 /media/*
-  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+  Cache-Control: public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800
 
 /fonts/*
   Cache-Control: public, max-age=604800, immutable
 
 /*.png
-  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+  Cache-Control: public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800
 
 /*.svg
-  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+  Cache-Control: public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800
 
 /*.webp
-  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+  Cache-Control: public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800
 
 /*.ico
-  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+  Cache-Control: public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800
 
 /*.xml
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400

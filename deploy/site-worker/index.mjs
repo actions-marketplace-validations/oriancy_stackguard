@@ -35,8 +35,10 @@ const DISCOUNT_CODE_RE = /^[A-Za-z0-9_-]{2,32}$/;
 const POLAR_BOT_UA_RE = /\b(?:GPTBot|ClaudeBot|Claude-SearchBot|OAI-SearchBot|PerplexityBot|Bytespider|AhrefsBot|SemrushBot|MJ12bot|DotBot|PetalBot|Baiduspider|YandexBot|Sogou|DataForSeoBot|CCBot|Amazonbot|Meta-ExternalAgent|Scrapy|Barkrowler|BLEXBot|HeadlessChrome|Googlebot|Bingbot|Applebot|DuckDuckBot|Qwantify|ia_archiver|Slackbot|Discordbot|Twitterbot|facebookexternalhit|LinkedInBot|WhatsApp|TelegramBot|SkypeUriPreview|Mimecast|Proofpoint|Barracuda|SafeLinks|UrlScan|UptimeRobot|Pingdom|Chrome-Lighthouse|GTmetrix|Pagespeed|wget|python-requests|httpx|aiohttp|Go-http-client|axios|undici|node-fetch|libwww|okhttp)\b/i;
 const POLAR_CLI_SCANNER_UA_RE = /(?:^|[\s/(\[])(?:curl|libcurl|httpie|PostmanRuntime|Insomnia|Java|Apache-HttpClient|PowerShell|playwright|puppeteer|phantomjs|zgrab|censys|masscan|nuclei|nikto|sqlmap|ruby|perl|php|CFNetwork)(?:[\s/)\];]|$)/i;
 
-function isPolarBotOrScanner(request, ua) {
+function isBotOrScanner(request, destination) {
+  const ua = request.headers.get("user-agent") || "";
   if (POLAR_BOT_UA_RE.test(ua)) return true;
+  if (!isPolarHost(new URL(destination).hostname)) return false;
   if (POLAR_CLI_SCANNER_UA_RE.test(ua)) return true;
   if (request.cf && !ua.trim()) return true;
   return false;
@@ -91,7 +93,7 @@ function buildRedirectLocation(baseLocation, incomingUrl) {
 function cacheControlFor(pathname) {
   if (pathname.endsWith(".html")) return "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400";
   if (/\.(?:m?js|css|svg|png|jpe?g|webp|ico|woff2?|mp4|webm)$/i.test(pathname)) {
-    return "public, max-age=86400, stale-while-revalidate=604800";
+    return "public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800";
   }
   if (/\.(?:xml|txt|json)$/i.test(pathname)) {
     return "public, max-age=3600, stale-while-revalidate=86400";
@@ -121,8 +123,6 @@ async function withBeacon(resp, headers, method) {
     : html.replace(/<\/body>/i, `${CF_BEACON}\n</body>`);
   return new Response(out, { status: resp.status, statusText: resp.statusText, headers });
 }
-
-const BADGE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="210" height="22" role="img" aria-label="StackGuard: 74 Rules · 0-Egress"><title>StackGuard: 74 Rules · 0-Egress</title><rect width="84" height="22" rx="4" fill="#141413"/><rect x="80" width="130" height="22" rx="4" fill="#166534"/><rect x="80" width="6" height="22" fill="#166534"/><g fill="#F7F5F0" text-anchor="middle" font-family="ui-sans-serif,system-ui,-apple-system,sans-serif" font-size="11" font-weight="600"><text x="42" y="15">StackGuard</text><text x="145" y="15">74 Rules · 0-Egress</text></g></svg>`;
 
 const LEGACY_REDIRECT_HOSTS = new Set(["runnerproof.oriancy.com", "leastproof.oriancy.com"]);
 const SITE_ORIGIN = "https://stackguard.oriancy.com";
@@ -210,7 +210,14 @@ function stripTrackingParams(urlObj) {
 
 export default {
   async fetch(request, env) {
+    const { method } = request;
     const url = new URL(request.url);
+    if (method !== "GET" && method !== "HEAD") {
+      const headers = new Headers(SECURITY_HEADERS);
+      headers.set("Allow", "GET, HEAD");
+      headers.set("Cache-Control", "no-store");
+      return new Response("Method Not Allowed", { status: 405, headers });
+    }
     if (url.protocol === "http:") {
       const httpsUrl = new URL(url.href);
       httpsUrl.protocol = "https:";
@@ -221,12 +228,6 @@ export default {
           "Cache-Control": "public, max-age=3600",
         },
       });
-    }
-    if (request.method !== "GET" && request.method !== "HEAD") {
-      const headers = new Headers(SECURITY_HEADERS);
-      headers.set("Allow", "GET, HEAD");
-      headers.set("Cache-Control", "no-store");
-      return new Response("Method Not Allowed", { status: 405, headers });
     }
     const cleanPath = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, "") : url.pathname;
     if (LEGACY_REDIRECT_HOSTS.has(url.hostname.toLowerCase())) {
@@ -249,46 +250,43 @@ export default {
       headers.set("Cache-Control", "public, max-age=3600");
       return new Response(null, { status: 301, headers });
     }
-    if (cleanPath === "/badge.svg" || cleanPath === "/badge") {
-      const headers = new Headers({
-        "Content-Type": "image/svg+xml; charset=utf-8",
-        "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800",
-        "X-Content-Type-Options": "nosniff",
-        "Access-Control-Allow-Origin": "*",
-      });
-      return new Response(request.method === "HEAD" ? null : BADGE_SVG, { status: 200, headers });
-    }
     if (Object.prototype.hasOwnProperty.call(GO_REDIRECTS, cleanPath)) {
       const headers = new Headers(SECURITY_HEADERS);
       headers.set("Cache-Control", "no-store");
       headers.set("Referrer-Policy", "no-referrer");
       headers.set("X-Robots-Tag", "noindex, nofollow");
-      const ua = request.headers.get("user-agent") || "";
-      const targetHref = buildRedirectLocation(GO_REDIRECTS[cleanPath], url);
-      const isPolar = isPolarHost(new URL(targetHref).hostname);
-      if (isPolar && isPrefetchOrPreview(request)) {
+      const destination = GO_REDIRECTS[cleanPath];
+      if (isPrefetchOrPreview(request)) {
         return new Response(null, { status: 204, headers });
       }
-      if ((request.method === "GET" || request.method === "HEAD") && (POLAR_BOT_UA_RE.test(ua) || (isPolar && isPolarBotOrScanner(request, ua)))) {
+      if (isBotOrScanner(request, destination)) {
         return new Response(null, { status: 403, headers });
       }
-      headers.set("Location", targetHref);
+      headers.set("Location", buildRedirectLocation(destination, url));
       return new Response(null, { status: 302, headers });
     }
     if (url.pathname === "/") url.pathname = "/index.html";
+    // Les deux URL du badge servent le même fichier, sans variante par requête.
+    if (cleanPath === "/badge.svg" || cleanPath === "/badge") {
+      url.pathname = "/badge.svg";
+      url.search = "";
+    }
     const assetUrl = stripTrackingParams(url);
     const resp = await env.ASSETS.fetch(new Request(assetUrl.toString(), {
-      method: request.method,
+      method,
       headers: request.headers,
     }));
+    // Une réponse 101 transporte le WebSocket et ne peut pas être reconstruite.
+    if (resp.status === 101) return resp;
     const headers = new Headers(resp.headers);
+    if (url.pathname === "/badge.svg") headers.set("Access-Control-Allow-Origin", "*");
     for (const [key, value] of Object.entries(SECURITY_HEADERS)) {
       headers.set(key, value);
     }
     if (url.pathname === "/.well-known/security.txt" && resp.status === 200) {
       headers.set("Content-Type", "text/plain; charset=utf-8");
     }
-    if (resp.status === 404 && (request.method === "GET" || request.method === "HEAD")) {
+    if (resp.status === 404) {
       headers.set("Cache-Control", "public, max-age=300, stale-while-revalidate=60");
     } else if (resp.status >= 400) {
       headers.set("Cache-Control", "no-store");
@@ -297,12 +295,12 @@ export default {
       if (cc) headers.set("Cache-Control", cc);
     }
     if (url.pathname === "/checker.html" || url.pathname === "/checker") {
-      return new Response(request.method === "HEAD" || NO_BODY_STATUSES.has(resp.status) ? null : resp.body, {
+      return new Response(method === "HEAD" || NO_BODY_STATUSES.has(resp.status) ? null : resp.body, {
         status: resp.status,
         statusText: resp.statusText,
         headers,
       });
     }
-    return withBeacon(resp, headers, request.method);
+    return withBeacon(resp, headers, method);
   },
 };
