@@ -31,11 +31,11 @@ function loadBrowserBundleInIsolatedSandbox() {
   };
 }
 
-test("Browser scanner bundle loads cleanly with 72 rules and 0 Node/network deps", () => {
+test("Browser scanner bundle loads cleanly with 74 rules and 0 Node/network deps", () => {
   assert.ok(fs.existsSync(BUNDLE_PATH), "site/scanner-bundle.js must exist");
   const { api, getNetworkCalls } = loadBrowserBundleInIsolatedSandbox();
   assert.ok(api, "window.StackGuardScanner must be defined");
-  assert.ok(api.TOTAL_RULES >= 72, `expected >= 72 rules, got ${api.TOTAL_RULES}`);
+  assert.equal(api.TOTAL_RULES, 74);
   assert.equal(api.RULE_CATALOG.length, api.TOTAL_RULES);
   assert.equal(getNetworkCalls(), 0);
 });
@@ -59,6 +59,17 @@ test("Browser scanner detects vulnerable mcp.json with grouped severities and 0 
     assert.ok(f.line >= 1, `${f.ruleId} must report 1-based line`);
     assert.ok(f.remediation.length > 10, `${f.ruleId} must include remediation`);
   }
+});
+
+test("Show HN: pinning the MCP sample clears only MCP002 offline", () => {
+  const { api, getNetworkCalls } = loadBrowserBundleInIsolatedSandbox();
+  const sample = JSON.parse(api.SAMPLE_PAYLOADS.mcp.content);
+  const scan = () => api.scanConfig(JSON.stringify(sample), "auto").findings.map((f) => f.ruleId);
+  const before = scan();
+  assert.ok(before.includes("MCP002"));
+  sample.mcpServers.filesystem.args[1] += "@2.4.3";
+  assert.deepEqual(scan(), before.filter((id) => id !== "MCP002"));
+  assert.equal(getNetworkCalls(), 0);
 });
 
 test("Browser scanner detects vulnerable n8n workflow with grouped severities and 0 network calls", () => {
@@ -168,13 +179,16 @@ test("Site SEO metadata, JSON-LD, robots.txt, sitemap.xml & Show HN title length
   );
 });
 
-test("Site includes live Pro Output Preview (SARIF/SOC2/CI), $49 Team featured card, Pro Pack v0.4.3 manifest & 14-day MoR guarantee", () => {
+test("Site includes live Pro Output Preview (SARIF/SOC2/CI), $39.20 Founding Team card, Polar bundle and current release & 14-day MoR guarantee", () => {
   const html = fs.readFileSync(path.join(ROOT, "site", "index.html"), "utf8");
   const uiJs = fs.readFileSync(path.join(ROOT, "site", "scanner-ui.js"), "utf8");
   const readme = fs.readFileSync(path.join(ROOT, "README.md"), "utf8");
   assert.ok(html.includes('id="scanner-pro-preview"'), "Pro preview container present");
   assert.ok(html.includes("Recommended · AI Agencies &amp; Teams · Founding -20%"), "Team card featured badge present");
-  assert.ok(html.includes("stackguard-pro-pack-v0.4.3.zip"), "Pro Pack v0.4.3 manifest present");
+  assert.ok(html.includes("stackguard-pro-pack-v0.3.4.zip"), "ZIP listed at Polar checkout");
+  assert.ok(html.includes("ide/stackguard-0.3.4.vsix"), "Bundled VSIX matches Polar");
+  assert.ok(html.includes("https://github.com/oriancy/stackguard/releases/download/v0.4.3/stackguard-0.4.3.vsix"));
+  assert.ok(!html.includes("stackguard-pro-pack-v0.4.3.zip"), "Do not promise a ZIP absent from the checkout description");
   assert.ok(html.includes("14-day no-questions-asked refund"), "14-day refund guarantee present");
   assert.ok(html.includes("Merchant of Record") || html.includes("MoR VAT invoice"), "MoR invoicing present");
   assert.ok(html.includes('data-cta="nav-pro-29"') || html.includes("header-pro-cta"), "Navbar Polar CTA present");

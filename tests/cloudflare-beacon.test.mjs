@@ -381,3 +381,70 @@ test("RFC 9116 /.well-known/security.txt, disclosure & /pro redirects, /go/pro s
     assert.equal(errResp.headers.get("Cache-Control"), "no-store", `HTTP ${code} must remain no-store`);
   }
 });
+
+test("Les deux URL du badge utilisent le même fichier statique, sans paramètres", async () => {
+  const { default: worker } = await import("../deploy/site-worker/index.mjs");
+  const svg = fs.readFileSync(path.join(SITE_DIR, "badge.svg"), "utf8");
+  for (const method of ["GET", "HEAD"]) {
+    for (const route of ["/badge?ref=hn", "/badge.svg?noise=1"]) {
+      const req = new Request("https://stackguard.oriancy.com" + route, { method });
+      const resp = await worker.fetch(req, { ASSETS: { fetch(asset) {
+        assert.notEqual(asset, req);
+        assert.equal(asset.url, "https://stackguard.oriancy.com/badge.svg");
+        assert.equal(asset.method, method);
+        return new Response(method === "HEAD" ? null : svg, {
+          headers: { "Content-Type": "image/svg+xml", ETag: '"badge"' },
+        });
+      } } });
+      assert.equal(resp.headers.get("ETag"), '"badge"');
+      assert.equal(resp.headers.get("Access-Control-Allow-Origin"), "*");
+      assert.match(resp.headers.get("Cache-Control"), /s-maxage=86400/);
+      assert.equal(await resp.text(), method === "HEAD" ? "" : svg);
+    }
+  }
+});
+
+test("Le Worker préserve les réponses sans corps et ne relance pas une requête en 404", async () => {
+  const { default: worker } = await import("../deploy/site-worker/index.mjs");
+  const config = fs.readFileSync(path.join(ROOT, "deploy/site-worker/wrangler.toml"), "utf8");
+  assert.match(config, /run_worker_first\s*=\s*\[[^\]]*"\/\*\.html"/);
+  for (const page of ["/", "/checker.html"]) {
+    const req = new Request("https://stackguard.oriancy.com" + page);
+    const upgrade = { status: 101, webSocket: {} };
+    assert.equal(await worker.fetch(req, { ASSETS: { fetch: () => upgrade } }), upgrade);
+    for (const status of [204, 205, 304, 404]) {
+      let calls = 0;
+      const response = await worker.fetch(req, { ASSETS: { fetch(asset) {
+        calls++;
+        assert.notEqual(asset, req);
+        return new Response(null, { status, headers: { "Content-Type": "text/html" } });
+      } } });
+      assert.equal(calls, 1);
+      assert.equal(response.status, status);
+      assert.equal(response.body, null);
+    }
+  }
+});
+
+test("Aucun lien Polar pour les préchargements, les outils en ligne de commande et les POST", async () => {
+  const { default: worker } = await import("../deploy/site-worker/index.mjs");
+  for (const route of ["pro", "team", "pro-team", "stackguard-team", "founding", "agency", "solo", "pro-solo"]) {
+    const url = "https://stackguard.oriancy.com/go/" + route;
+    for (const method of ["GET", "HEAD"]) {
+      for (const purpose of ["Sec-Purpose", "Purpose", null]) {
+        const headers = { "User-Agent": "curl/8.7.1" };
+        if (purpose) headers[purpose] = "prefetch";
+        const response = await worker.fetch(new Request(url, { method, headers }));
+        assert.equal(response.status, purpose ? 204 : 403);
+        assert.equal(response.headers.get("Cache-Control"), "no-store");
+        assert.equal(response.headers.has("Location"), false);
+        assert.equal(response.body, null);
+      }
+    }
+    for (const target of [url, url.replace("https:", "http:")]) {
+      const response = await worker.fetch(new Request(target, { method: "POST" }));
+      assert.equal(response.status, 405);
+      assert.equal(response.headers.has("Location"), false);
+    }
+  }
+});

@@ -152,8 +152,8 @@
     },
     {
       "@type": "VideoObject",
-      "name": "StackGuard v0.4.3 — 30-Second Local MCP, n8n & Docker Security Audit",
-      "description": "30-second product walkthrough of StackGuard v0.4.3: 74 static AST security rules for MCP, n8n, Docker Compose, Caddy & Traefik, 0 bytes uploaded, SARIF 2.1.0 & client PDF reports from $29 once.",
+      "name": "StackGuard v0.4.3 — 36-Second Local MCP, n8n & Docker Security Audit",
+      "description": "36-second product walkthrough of StackGuard v0.4.3: 74 static AST security rules for MCP, n8n, Docker Compose, Caddy & Traefik, 0 bytes uploaded, SARIF 2.1.0 & client PDF reports from $29 once.",
       "thumbnailUrl": [
         "https://stackguard.oriancy.com/media/stackguard-poster.png"
       ],
@@ -238,14 +238,14 @@
       </div>
 
       <div class="notice-box" role="region" aria-label="December 2026 Empirical Security Scan">
-        <strong>Dec 2026 Empirical Scan (154 live public stacks audited locally):</strong> <strong>40.3%</strong> carried ERROR-severity risks — including <strong>61.1%</strong> of public <code>mcp.json</code> files running unpinned <code>npx</code> (<code>MCP002</code>), <strong>20.8%</strong> of public n8n templates leaking hardcoded keys (<code>N8N005</code>), and <strong>56.3%</strong> of upstream OSS Docker Compose templates binding DB/admin ports on <code>0.0.0.0</code> (<code>DKR001</code>). <a href="/n8n-mcp-security-benchmark-2026.html">Read the reproducible 2026 dataset &rarr;</a> · <a href="https://github.com/oriancy/stackguard" target="_blank" rel="noopener">Star MIT Core on GitHub</a>
+        <strong>December 2026 sample</strong> · StackGuard v0.3.4 flagged at least one error in <strong>62/154 public artifacts (40.3%)</strong>. It flagged unpinned <code>npx</code> packages in <strong>11/18 MCP configs (61.1%)</strong>, possible hardcoded credentials in 25/120 n8n workflows (20.8%) and exposed ports in 9/16 infrastructure templates (56.3%). <a href="/n8n-mcp-security-benchmark-2026.html">See how we selected and scanned the files &rarr;</a> · <a href="https://github.com/oriancy/stackguard" target="_blank" rel="noopener">Star MIT Core on GitHub</a>
       </div>
 
-      <section id="video-demo" class="promo-video-shell" aria-label="30-second StackGuard product walkthrough">
+      <section id="video-demo" class="promo-video-shell" aria-label="36-second StackGuard product walkthrough">
         <div class="promo-video-head">
           <div>
-            <span class="kicker">30-Second Product Walkthrough · 0 Bytes Uploaded</span>
-            <h2>See StackGuard audit MCP, n8n &amp; Docker in 30 seconds</h2>
+            <span class="kicker">36-Second Product Walkthrough · 0 Bytes Uploaded</span>
+            <h2>See StackGuard audit MCP, n8n &amp; Docker in 36 seconds</h2>
           </div>
           <a class="btn btn-green" href="/go/team" rel="nofollow noopener">Get Pro Team — $39.20 (-20%) &rarr;</a>
         </div>
@@ -712,7 +712,7 @@
               <li>Full 1-click Quick Fix suite &amp; multi-repo workspace audit</li>
               <li><strong>SARIF 2.1.0</strong> export (GitHub Code Scanning)</li>
               <li><strong>SOC 2 / ISO 27001 / DORA</strong> HTML + Markdown reports (SHA-256)</li>
-              <li>Pro Pack v0.4.3 CI templates, rulesets &amp; 4 hardening playbooks</li>
+              <li>Pro Pack CI templates, 4 rulesets, 4 hardening playbooks &amp; an agency audit kit</li>
             </ul>
           </div>
           <div>
@@ -752,7 +752,7 @@
               <tr><th>Capability</th><th>Free (MIT · $0)</th><th>Pro Solo ($29 One-Time)</th><th>Pro Team ($39.20 with <code>FOUNDING</code> · reg. $49)</th></tr>
             </thead>
             <tbody>
-              <tr><td>CLI &amp; IDE Rules (<code>npx @oriancy/stackguard@0.4.3</code>)</td><td>25 critical rules + manual web paste</td><td><strong>All 74 rules</strong> (MCP, n8n, Docker, Proxy)</td><td><strong>All 74 rules</strong> + 3 team ruleset presets</td></tr>
+              <tr><td>CLI &amp; IDE Rules (<code>npx @oriancy/stackguard@0.4.3</code>)</td><td>25 critical rules + manual web paste</td><td><strong>All 74 rules</strong> (MCP, n8n, Docker, Proxy)</td><td><strong>All 74 rules</strong> + 4 ruleset presets</td></tr>
               <tr><td>CI/CD PR Gate &amp; SARIF 2.1.0</td><td>Manual single-file check</td><td><strong>Included</strong> (GitHub Actions &amp; GitLab CI)</td><td><strong>Included</strong> (10 workstation &amp; CI runner seats)</td></tr>
               <tr><td>Client Compliance Report (HTML/PDF + SHA-256)</td><td>Not included</td><td><strong>Included</strong> · <a href="/sample-audit-report.html">Preview sample report &rarr;</a></td><td><strong>Included</strong> (white-label agency handover)</td></tr>
               <tr><td>Billing, VAT Invoice &amp; Refund</td><td>Free forever (MIT)</td><td><strong>$29 once</strong> · 0 subscription · 14-day refund</td><td><strong>$39.20 once</strong> (<code>FOUNDING</code> -20%) · 14-day refund</td></tr>
@@ -761,15 +761,15 @@
         </div>
       </div>
 
-      <section class="pack-manifest" aria-label="StackGuard Pro Pack v0.4.3 Contents">
-        <h3>What's inside StackGuard Pro Pack v0.4.3 (<code>stackguard-pro-pack-v0.4.3.zip</code> + Polar Key)</h3>
+      <section class="pack-manifest" aria-label="StackGuard Pro Pack contents">
+        <h3>What’s included with the StackGuard Pro license?</h3>
         <p style="margin:0;font-size:0.88rem;color:var(--ink-muted);">
-          Built deterministically for air-gapped teams, AI agencies, and CI/CD pipelines — zero telemetry, zero SaaS lock-in, perpetual commercial license. <a href="/sample-audit-report.html">Inspect the generated HTML/PDF client report sample &rarr;</a>
+          Polar lists a perpetual license key and <code>stackguard-pro-pack-v0.3.4.zip</code>. For the current extension and native CLI, use <a href="https://github.com/oriancy/stackguard/releases/tag/v0.4.3">GitHub Release v0.4.3</a>. <a href="/sample-audit-report.html">Inspect the generated HTML/PDF client report sample &rarr;</a>
         </p>
         <div class="pack-manifest-grid">
           <div class="pack-manifest-item">
-            <strong>ide/stackguard-0.4.3.vsix</strong>
-            Offline IDE extension for VS Code, Cursor, Windsurf &amp; VSCodium (all 74 rules + Quick Fixes).
+            <strong>ide/stackguard-0.3.4.vsix</strong>
+            Bundled extension for VS Code, Cursor, Windsurf &amp; VSCodium. <a href="https://github.com/oriancy/stackguard/releases/download/v0.4.3/stackguard-0.4.3.vsix">Download stackguard-0.4.3.vsix</a>.
           </div>
           <div class="pack-manifest-item">
             <strong>bin/stackguard-cli.js</strong>
@@ -784,12 +784,12 @@
             Zero-dep HTML (print-to-PDF) &amp; Markdown compliance generator mapped to SOC 2 / ISO 27001 / DORA.
           </div>
           <div class="pack-manifest-item">
-            <strong>rulesets/ (3 team presets)</strong>
-            Starter configs: <code>team-strict.json</code>, <code>team-balanced.json</code>, and <code>startup-soc2.json</code>.
+            <strong>rulesets/ (4 presets)</strong>
+            Starter configs: <code>team-strict.json</code>, <code>team-balanced.json</code>, <code>startup-soc2.json</code> and <code>agency-n8n-ai.json</code>.
           </div>
           <div class="pack-manifest-item">
-            <strong>playbooks/ (4 hardened baselines)</strong>
-            Copy-paste hardened MCP, n8n, Docker Compose, and Caddy/Traefik remediation guides.
+            <strong>playbooks/ (5 guides)</strong>
+            Four hardening guides for MCP, n8n, Docker Compose and Caddy/Traefik, plus the agency client audit kit.
           </div>
         </div>
       </section>
@@ -877,7 +877,7 @@
 
       <section class="capture-band ep-proof-band" aria-label="Live EP02 MCP Sandbox Video Proof" data-yt-id="-yrVAMUxhJs">
         <a class="ep-proof-thumb-link" href="https://youtu.be/-yrVAMUxhJs" rel="noopener">
-          <img src="/media/thumb-ep02-studio-light-v3.jpg" alt="Watch One mcp.json File Owns Your Whole Laptop on YouTube" width="640" height="360" loading="lazy" decoding="async" />
+          <img src="/media/thumb-ep02-studio-light-v3.jpg" alt="Watch One mcp.json File Owns Your Whole Laptop on YouTube" width="640" height="360" fetchpriority="low" decoding="async" />
           <span class="ep-proof-play">▶ 6:02</span>
         </a>
         <div class="capture-copy">

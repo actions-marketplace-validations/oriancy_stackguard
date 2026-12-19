@@ -43,7 +43,7 @@ function assertDedicatedScannerPage({ file, canonical, category, expectedCount, 
     `${file} must link to GitHub latest .vsix release`,
   );
   assert.ok(html.includes(`href="${POLAR_SOLO}"`), `${file} must include Polar Solo $29 link via /go/solo`);
-  assert.ok(html.includes(`href="${POLAR_TEAM}"`), `${file} must include Polar Team $49 link via /go/team`);
+  assert.ok(html.includes(`href="${POLAR_TEAM}"`), `${file} must include Polar Team link via /go/team`);
   assert.ok(html.includes('<script defer src="/scanner-bundle.js"></script>'), `${file} must load scanner-bundle.js`);
   assert.ok(html.includes('<script defer src="/scanner-ui.js"></script>'), `${file} must load scanner-ui.js`);
 
@@ -58,6 +58,12 @@ function assertDedicatedScannerPage({ file, canonical, category, expectedCount, 
   const types = new Set(ld["@graph"].map((n) => n["@type"]));
   assert.ok(types.has("WebApplication"), `${file} JSON-LD must include WebApplication`);
   assert.ok(types.has("FAQPage"), `${file} JSON-LD must include FAQPage`);
+  const offers = ld["@graph"].find((n) => n["@type"] === "WebApplication").offers;
+  for (const [url, price] of [[POLAR_SOLO_ABS, "29"], [POLAR_TEAM_ABS, "39.20"]]) {
+    const offer = offers.find((o) => o.url === url);
+    assert.equal(offer?.priceCurrency, "USD", file);
+    assert.equal(offer.price, price, file);
+  }
   const faq = ld["@graph"].find((n) => n["@type"] === "FAQPage");
   assert.ok(faq.mainEntity.length >= 3, `${file} FAQPage must have >= 3 Q&As`);
 
