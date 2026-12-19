@@ -141,6 +141,34 @@ fn get_range(
         let s_byte = line_index.utf16_to_byte(s16);
         let e_byte = line_index.utf16_to_byte(e16);
         let raw = &content[s_byte..e_byte];
+        // A block scalar's span starts at its first content character in
+        // Saphyr. JS includes the header, indentation and final line break.
+        let prefix = &content[..s_byte];
+        if let Some((before, indent)) = prefix.rsplit_once('\n')
+            && indent.trim().is_empty()
+        {
+            static BLOCK_HEADER: OnceLock<Regex> = OnceLock::new();
+            let header = before.trim_end_matches(char::is_whitespace);
+            let line = header.rsplit('\n').next().unwrap_or("");
+            let code = strip_inline_comment(line).trim_end();
+            let pattern =
+                BLOCK_HEADER.get_or_init(|| Regex::new(r"(?:^|\s)([|>][+1-9-]{0,2})$").unwrap());
+            if indent.len() > line.len() - line.trim_start().len()
+                && let Some(marker) = pattern.captures(code).and_then(|c| c.get(1))
+            {
+                let start = header.len() - line.len() + marker.start();
+                let end = if marker.as_str().contains('+') {
+                    e_byte
+                } else {
+                    let last = raw.trim_end_matches(['\r', '\n']).len();
+                    s_byte + last + raw[last..].find('\n').map_or(0, |i| i + 1)
+                };
+                return (
+                    line_index.byte_to_utf16(start),
+                    line_index.byte_to_utf16(end),
+                );
+            }
+        }
         if let Some(rest) = raw.strip_prefix('"') {
             let mut escaped = false;
             for (idx, ch) in rest.char_indices() {
@@ -212,8 +240,34 @@ fn yaml_scalar_str<'a>(node: &'a MarkedYaml<'a>) -> Option<&'a str> {
     }
 }
 
-fn yaml_is_true(node: &MarkedYaml<'_>) -> bool {
-    matches!(&unwrap_tagged(node).data, YamlData::Value(Scalar::Boolean(true)))
+// The JS YAML AST keeps aliases as distinct nodes. Saphyr copies the target
+// into the alias span, which would otherwise report (and edit) the wrong node.
+fn yaml_root<'a>(content: &'a str) -> Option<MarkedYaml<'a>> {
+    if !crate::engine::text_utils::is_safe_yaml_input(content) {
+        return None;
+    }
+    let mut root = MarkedYaml::load_from_str(content)
+        .ok()?
+        .into_iter()
+        .next()?;
+    if content.contains('&') && content.contains('*') {
+        // Marker indices count Unicode scalars, including in comments.
+        let stars: Vec<bool> = content.chars().map(|ch| ch == '*').collect();
+        let mut pending = vec![&mut root];
+        while let Some(node) = pending.pop() {
+            if stars.get(node.span.start.index()) == Some(&true) {
+                node.data = YamlData::BadValue;
+                continue;
+            }
+            match &mut node.data {
+                YamlData::Mapping(map) => pending.extend(map.values_mut()),
+                YamlData::Sequence(items) => pending.extend(items.iter_mut()),
+                YamlData::Tagged(_, inner) => pending.push(inner.as_mut()),
+                _ => {}
+            }
+        }
+    }
+    Some(root)
 }
 
 fn yaml_as_mapping<'a, 'b>(
@@ -1206,16 +1260,54 @@ fn audit_traefik_yaml(file_path: &str, content: &str) -> Vec<Finding> {
 
     let node_range = |node: &MarkedYaml<'_>| get_range(node, content, &line_index, &char_map);
 
-    if crate::engine::text_utils::is_safe_yaml_input(content)
-        && let Ok(docs) = MarkedYaml::load_from_str(content)
-        && let Some(root_node) = docs.first()
-            && let Some(root) = yaml_as_mapping(root_node) {
+    // Saphyr recognizes only lowercase booleans. Read the original token to
+    // distinguish YAML 1.2 True/TRUE from quoted strings. For duplicate keys
+    // Saphyr keeps the first key and last value, whereas getMapPairCI takes
+    // the first pair. Check for an earlier plain boolean between their spans.
+    let true_range = |(key, value): (&MarkedYaml<'_>, &MarkedYaml<'_>)| {
+        static EARLIER_BOOL: OnceLock<Regex> = OnceLock::new();
+        let (_, key_end) = node_range(key);
+        let (start, end) = node_range(value);
+        let gap = slice_utf16(content, &line_index, key_end, start);
+        let earlier = EARLIER_BOOL.get_or_init(|| {
+            Regex::new(r#"^\s*:\s*([^\s,#&!]+)[ \t]*(?:#.*)?(?:\r?\n|,)"#).unwrap()
+        });
+        if let Some(token) = earlier.captures(gap).and_then(|c| c.get(1)) {
+            let base = line_index.utf16_to_byte(key_end);
+            return matches!(token.as_str(), "true" | "True" | "TRUE").then(|| {
+                (
+                    line_index.byte_to_utf16(base + token.start()),
+                    line_index.byte_to_utf16(base + token.end()),
+                )
+            });
+        }
+        let raw = slice_utf16(content, &line_index, start, end);
+        let tag = gap
+            .trim_start_matches(':')
+            .split_whitespace()
+            .take_while(|word| !word.starts_with('#'))
+            .find(|word| word.starts_with('!'));
+        let is_true = match tag {
+            Some("!!bool" | "!<tag:yaml.org,2002:bool>") => {
+                matches!(strip_outer_quotes(raw), "true" | "True" | "TRUE")
+            }
+            Some(_) => false,
+            None => {
+                matches!(
+                    unwrap_tagged(value).data,
+                    YamlData::Value(Scalar::Boolean(true))
+                ) || matches!(raw, "True" | "TRUE")
+            }
+        };
+        is_true.then_some((start, end))
+    };
+
+    if let Some(root_node) = yaml_root(content)
+        && let Some(root) = yaml_as_mapping(&root_node) {
                 // PRX009: api.insecure: true
                 if let Some((_, api_val)) = get_map_pair_ci(root, "api")
                     && let Some(api_map) = yaml_as_mapping(api_val)
-                        && let Some((_, insecure_val)) = get_map_pair_ci(api_map, "insecure")
-                            && yaml_is_true(insecure_val) {
-                                let (s, e) = node_range(insecure_val);
+                        && let Some((s, e)) = get_map_pair_ci(api_map, "insecure").and_then(true_range) {
                                 push_finding(
                                     "PRX009",
                                     s,
@@ -1238,9 +1330,9 @@ fn audit_traefik_yaml(file_path: &str, content: &str) -> Vec<Finding> {
                             get_map_pair_ci(providers_map, "docker")
                         {
                             if let Some(docker_map) = yaml_as_mapping(docker_val) {
-                                match get_map_pair_ci(docker_map, "exposedByDefault") {
-                                    Some((_, exposed_val)) if yaml_is_true(exposed_val) => {
-                                        let (s, e) = node_range(exposed_val);
+                                let exposed = get_map_pair_ci(docker_map, "exposedByDefault");
+                                match exposed.and_then(true_range) {
+                                    Some((s, e)) => {
                                         push_finding(
                                             "PRX010",
                                             s,
@@ -1255,7 +1347,7 @@ fn audit_traefik_yaml(file_path: &str, content: &str) -> Vec<Finding> {
                                             }),
                                         );
                                     }
-                                    None => {
+                                    None if exposed.is_none() => {
                                         let (ks, ke) = node_range(docker_key);
                                         let indent = format!(
                                             "{}  ",
@@ -1321,9 +1413,7 @@ fn audit_traefik_yaml(file_path: &str, content: &str) -> Vec<Finding> {
                 // PRX012: serversTransport.insecureSkipVerify: true
                 if let Some((_, st_val)) = get_map_pair_ci(root, "serversTransport")
                     && let Some(st_map) = yaml_as_mapping(st_val)
-                        && let Some((_, skip_val)) = get_map_pair_ci(st_map, "insecureSkipVerify")
-                            && yaml_is_true(skip_val) {
-                                let (s, e) = node_range(skip_val);
+                        && let Some((s, e)) = get_map_pair_ci(st_map, "insecureSkipVerify").and_then(true_range) {
                                 push_finding(
                                     "PRX012",
                                     s,
@@ -1474,10 +1564,7 @@ fn audit_traefik_yaml(file_path: &str, content: &str) -> Vec<Finding> {
                                     let Some(st_map) = yaml_as_mapping(st_val) else {
                                         continue;
                                     };
-                                    if let Some((_, skip_val)) =
-                                        get_map_pair_ci(st_map, "insecureSkipVerify")
-                                        && yaml_is_true(skip_val) {
-                                            let (s, e) = node_range(skip_val);
+                                    if let Some((s, e)) = get_map_pair_ci(st_map, "insecureSkipVerify").and_then(true_range) {
                                             push_finding(
                                                 "PRX012",
                                                 s,
@@ -2808,6 +2895,67 @@ http:
         assert!(
             fixed_013.contains("    address: \":80\"\n    http:\n      redirections:"),
             "PRX013 quickfix indent mismatch: {fixed_013}"
+        );
+    }
+
+    #[test]
+    fn yaml_boolean_spelling_and_first_duplicate_keep_source_offsets() {
+        for token in ["True", "TRUE", "true", "!!bool 'True'"] {
+            let input = format!("# 🔒 été\r\napi:\r\n  insecure: {token} # web\r\n");
+            let found = audit_proxy_config("traefik.yaml", &input);
+            assert_eq!(found.len(), 1, "{token}");
+            assert_eq!(found[0].rule_id, "PRX009");
+            assert_eq!(
+                apply_quick_fix(&input, &found[0]),
+                input.replace(token.trim_start_matches("!!bool "), "false")
+            );
+        }
+        for token in ["'TRUE'", "!!str True", "tRue", "false"] {
+            let input = format!("api: {{ insecure: {token} }}");
+            assert!(
+                audit_proxy_config("traefik.yaml", &input).is_empty(),
+                "{token}"
+            );
+        }
+        let input = "api:\n  insecure: true # first\n  insecure: false\n";
+        let found = audit_proxy_config("traefik.yml", input);
+        assert_eq!(found.len(), 1);
+        assert_eq!(
+            apply_quick_fix(input, &found[0]),
+            input.replace("true", "false")
+        );
+        let reversed = "api: { insecure: false, insecure: true }";
+        assert!(audit_proxy_config("traefik.yml", reversed).is_empty());
+    }
+
+    #[test]
+    fn yaml_aliases_are_not_independent_scalar_or_mapping_findings() {
+        let input = "# 🔒\napi: &opts { insecure: &flag true }\nserversTransport: { insecureSkipVerify: *flag }\n";
+        let found = audit_proxy_config("traefik.yaml", input);
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0].rule_id, "PRX009");
+        assert_eq!(found[0].snippet, "true");
+        let alias = "defaults: &opts { insecure: true }\napi: *opts\n";
+        assert!(audit_proxy_config("traefik.yaml", alias).is_empty());
+    }
+
+    #[test]
+    fn yaml_block_scalar_span_includes_header_and_line_break() {
+        let prefix = "# café 🔒\r\ntls:\r\n  options:\r\n    default:\r\n      minVersion: ";
+        let scalar = ">- # old\r\n        TLSv1.0\r\n";
+        let input = format!("{prefix}{scalar}\r\nnext: 1");
+        let found = audit_proxy_config("traefik.yaml", &input);
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0].rule_id, "PRX014");
+        assert_eq!(found[0].start_offset, prefix.encode_utf16().count());
+        assert_eq!(
+            found[0].end_offset,
+            (prefix.to_owned() + scalar).encode_utf16().count()
+        );
+        let empty = "providers:\n  test: |\n  docker: {}\n";
+        assert_eq!(
+            audit_proxy_config("traefik.yaml", empty)[0].snippet,
+            "docker"
         );
     }
 
