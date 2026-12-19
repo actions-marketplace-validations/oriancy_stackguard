@@ -2608,6 +2608,9 @@ th a {
   border-radius: 4px;
 }
 #audit-pack [role="status"] { color: var(--green); }
+#audit-pack [role="status"][data-state="err"] { color: var(--crimson); }
+#audit-pack [role="status"][data-state="warn"],
+#audit-pack [role="status"][data-state="pending"] { color: var(--ink-muted); }
 .infra-link { margin: 20px 0 0; }
 table.handover-table th[scope="row"] { background: var(--surface-alt); color: var(--ink); }
 @media (max-width: 620px) {

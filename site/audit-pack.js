@@ -1,4 +1,4 @@
-/* Shared by the homepage scanner and the standalone checker. No transport or storage. */
+/* Shared by the homepage scanner and the standalone checker. 0-egress config: only email + aggregate counts are submitted on explicit form submit. */
 (() => {
   "use strict";
   const scanner = window.StackGuardScanner;
@@ -13,13 +13,32 @@
   const files = panel.querySelector("[data-files]");
   const form = panel.querySelector("form");
   const status = form.querySelector("[role=status]");
+  const submitBtn = form.querySelector('button[type="submit"]');
+  const hpInput = form.querySelector('input[name="website_hp"]');
   const summary = panel.querySelector("[data-summary]");
   const actions = panel.querySelectorAll("[data-plan]");
   const pdfBtn = panel.querySelector("[data-preview-pdf]");
   const brandInput = panel.querySelector("[data-brand-input]");
   const samples = scanner.SAMPLE_PAYLOADS;
+  const challengeCtrl =
+    typeof waitlist.attachChallengePrefetch === "function" ? waitlist.attachChallengePrefetch(form) : null;
   let activeFile = null;
   let reports = [];
+  let submitSeq = 0;
+
+  function buildSafeSummary(list) {
+    const safeCount = (key) =>
+      Array.isArray(list)
+        ? list.reduce((acc, item) => {
+            const raw = item && item.counts ? Number(item.counts[key]) : 0;
+            return acc + (Number.isFinite(raw) && raw > 0 ? Math.floor(raw) : 0);
+          }, 0)
+        : 0;
+    const crit = safeCount("CRITICAL");
+    const high = safeCount("HIGH");
+    const total = safeCount("total");
+    return `${crit} critical, ${high} high (${total} findings)`.slice(0, 240);
+  }
 
   function escapeHtml(str) {
     return String(str || "")
@@ -120,12 +139,27 @@ body{overflow-wrap:anywhere}.cta>div{flex-wrap:wrap}
   }
 
   form.addEventListener("input", () => {
+    submitSeq += 1;
     status.textContent = "";
+    if (status.dataset) delete status.dataset.state;
     prefill("");
   });
-  form.addEventListener("submit", event => {
+  form.addEventListener("submit", async event => {
     event.preventDefault();
-    const email = form.elements.email.value.trim();
+    const emailInput = (form.elements && form.elements.email) || form.querySelector('input[name="email"]');
+    const email = emailInput ? emailInput.value.trim() : "";
+    const validEmail =
+      typeof waitlist.isValidEmail === "function"
+        ? waitlist.isValidEmail(email)
+        : /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+
+    if (!validEmail) {
+      if (status.dataset) status.dataset.state = "err";
+      status.textContent = "Enter a valid email address.";
+      if (emailInput && typeof emailInput.focus === "function") emailInput.focus();
+      return;
+    }
+
     const lines = ["# Pre-launch review", summary.textContent];
     for (const report of reports) {
       lines.push("", "## " + report.virtualFile);
@@ -139,10 +173,47 @@ body{overflow-wrap:anywhere}.cta>div{flex-wrap:wrap}
     lines.push("", waitlist.PACKS.stackguard.buildMarkdown());
     waitlist.triggerBlobDownload("stackguard-remediation.md", lines.join("\n"));
     prefill(email);
-    status.textContent = "Checklist prepared locally. Both checkout links now use your email.";
+
+    const seq = ++submitSeq;
+    if (status.dataset) status.dataset.state = "pending";
+    status.textContent = "Checklist downloaded locally. Both checkout links use your email — saving follow-up…";
+    if (submitBtn) submitBtn.disabled = true;
+
+    try {
+      if (typeof waitlist.submitLead !== "function") {
+        throw new Error("waitlist_unavailable");
+      }
+      const { data } = await waitlist.submitLead(
+        form,
+        {
+          email,
+          product: "stackguard",
+          source: "audit-pack",
+          website_hp: hpInput ? hpInput.value : "",
+          summary: buildSafeSummary(reports),
+        },
+        challengeCtrl,
+      );
+      if (seq === submitSeq) {
+        if (status.dataset) status.dataset.state = "ok";
+        status.textContent =
+          data && data.status === "already_subscribed"
+            ? "Checklist downloaded locally & email already saved. Both checkout links now use your email."
+            : "Checklist downloaded locally & email saved for follow-up. Both checkout links now use your email.";
+      }
+    } catch {
+      if (seq === submitSeq) {
+        if (status.dataset) status.dataset.state = "warn";
+        status.textContent =
+          "Checklist downloaded locally & checkout links prefilled (offline mode — email follow-up could not be saved right now).";
+      }
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
   });
 
   window.StackGuardHandoff = {
+    buildSafeSummary,
     update(report) {
       if (activeFile && input.value !== samples[activeFile].content) activeFile = null;
       reports = [report];
@@ -153,9 +224,11 @@ body{overflow-wrap:anywhere}.cta>div{flex-wrap:wrap}
       const count = key => reports.reduce((sum, item) => sum + item.counts[key], 0);
       panel.hidden = count("CRITICAL") + count("HIGH") === 0;
       if (panel.hidden) {
+        submitSeq += 1;
         form.reset();
         if (brandInput) brandInput.value = "";
         status.textContent = "";
+        if (status.dataset) delete status.dataset.state;
         prefill("");
         return;
       }

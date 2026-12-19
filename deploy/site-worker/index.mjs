@@ -9,6 +9,7 @@ const SECURITY_HEADERS = {
 };
 
 const GO_REDIRECTS = {
+  "/go/pro": "https://buy.polar.sh/polar_cl_ZWxJuhHR2xyzovQIGU9TqwcuymtwDGlgdkMIv14TOuF?discount_code=FOUNDING",
   "/go/team": "https://buy.polar.sh/polar_cl_ZWxJuhHR2xyzovQIGU9TqwcuymtwDGlgdkMIv14TOuF?discount_code=FOUNDING",
   "/go/pro-team": "https://buy.polar.sh/polar_cl_ZWxJuhHR2xyzovQIGU9TqwcuymtwDGlgdkMIv14TOuF?discount_code=FOUNDING",
   "/go/stackguard-team": "https://buy.polar.sh/polar_cl_ZWxJuhHR2xyzovQIGU9TqwcuymtwDGlgdkMIv14TOuF?discount_code=FOUNDING",
@@ -32,6 +33,14 @@ const TRACKING_KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_content"
 const TRACKING_VALUE_RE = /^[a-zA-Z0-9._-]{1,64}$/;
 const DISCOUNT_CODE_RE = /^[A-Za-z0-9_-]{2,32}$/;
 const POLAR_BOT_UA_RE = /\b(?:GPTBot|ClaudeBot|Claude-SearchBot|OAI-SearchBot|PerplexityBot|Bytespider|AhrefsBot|SemrushBot|MJ12bot|DotBot|PetalBot|Baiduspider|YandexBot|Sogou|DataForSeoBot|CCBot|Amazonbot|Meta-ExternalAgent|Scrapy|Barkrowler|BLEXBot|HeadlessChrome|Googlebot|Bingbot|Applebot|DuckDuckBot|Qwantify|ia_archiver|Slackbot|Discordbot|Twitterbot|facebookexternalhit|LinkedInBot|WhatsApp|TelegramBot|SkypeUriPreview|Mimecast|Proofpoint|Barracuda|SafeLinks|UrlScan|UptimeRobot|Pingdom|Chrome-Lighthouse|GTmetrix|Pagespeed|wget|python-requests|httpx|aiohttp|Go-http-client|axios|undici|node-fetch|libwww|okhttp)\b/i;
+const POLAR_CLI_SCANNER_UA_RE = /(?:^|[\s/(\[])(?:curl|libcurl|httpie|PostmanRuntime|Insomnia|Java|Apache-HttpClient|PowerShell|playwright|puppeteer|phantomjs|zgrab|censys|masscan|nuclei|nikto|sqlmap|ruby|perl|php|CFNetwork)(?:[\s/)\];]|$)/i;
+
+function isPolarBotOrScanner(request, ua) {
+  if (POLAR_BOT_UA_RE.test(ua)) return true;
+  if (POLAR_CLI_SCANNER_UA_RE.test(ua)) return true;
+  if (request.cf && !ua.trim()) return true;
+  return false;
+}
 
 function isPrefetchOrPreview(request) {
   const sp = `${request.headers.get("sec-purpose") || ""} ${request.headers.get("purpose") || ""} ${request.headers.get("x-purpose") || ""} ${request.headers.get("x-moz") || ""}`;
@@ -80,7 +89,7 @@ function buildRedirectLocation(baseLocation, incomingUrl) {
 }
 
 function cacheControlFor(pathname) {
-  if (pathname.endsWith(".html")) return "public, max-age=300, stale-while-revalidate=3600";
+  if (pathname.endsWith(".html")) return "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400";
   if (/\.(?:m?js|css|svg|png|jpe?g|webp|ico|woff2?|mp4|webm)$/i.test(pathname)) {
     return "public, max-age=86400, stale-while-revalidate=604800";
   }
@@ -90,20 +99,20 @@ function cacheControlFor(pathname) {
   return null;
 }
 
+const NO_BODY_STATUSES = new Set([101, 204, 205, 304]);
+
 // Cloudflare Web Analytics manual setup snippet (canonical type="module" format, T-09a).
 // Must stay in sync with the site's Web Analytics manual snippet; the zone's Web Analytics
 // site (auto_install=false, manual setup) accepts this snippet's POSTs to cloudflareinsights.com.
 const CF_BEACON = '<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\'{"token":"b9c413e460e449f4b9055a131f9f585e"}\'></script>';
 async function withBeacon(resp, headers, method) {
+  const noBody = method === "HEAD" || NO_BODY_STATUSES.has(resp.status);
   if (
-    method === "HEAD" ||
-    resp.status === 101 ||
-    resp.status === 204 ||
-    resp.status === 205 ||
-    resp.status === 304 ||
+    noBody ||
+    resp.status >= 400 ||
     !(headers.get("content-type") || "").toLowerCase().includes("text/html")
   ) {
-    return new Response(resp.body, { status: resp.status, statusText: resp.statusText, headers });
+    return new Response(noBody ? null : resp.body, { status: resp.status, statusText: resp.statusText, headers });
   }
   headers.delete("content-length");
   const html = await resp.text();
@@ -117,7 +126,6 @@ const BADGE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="210" height="2
 
 const LEGACY_REDIRECT_HOSTS = new Set(["runnerproof.oriancy.com", "leastproof.oriancy.com"]);
 const SITE_ORIGIN = "https://stackguard.oriancy.com";
-const NO_BODY_STATUSES = new Set([101, 204, 205, 304]);
 const TRACKING_QUERY_PARAMS = new Set([
   "utm_source",
   "utm_medium",
@@ -132,8 +140,16 @@ const TRACKING_QUERY_PARAMS = new Set([
 
 // Explicit fail-closed allowlist of canonical clean-URL 301 redirects (eliminates extensionless 404 crawl bleed).
 const CLEAN_REDIRECTS = new Map([
+  ["/about", `${SITE_ORIGIN}/`],
   ["/pricing", `${SITE_ORIGIN}/#pricing`],
+  ["/pro", `${SITE_ORIGIN}/#pricing`],
   ["/scanner", `${SITE_ORIGIN}/#scanner`],
+  ["/security.txt", `${SITE_ORIGIN}/.well-known/security.txt`],
+  ["/security", `${SITE_ORIGIN}/.well-known/security.txt`],
+  ["/responsible-disclosure", `${SITE_ORIGIN}/.well-known/security.txt`],
+  ["/vulnerability-disclosure", `${SITE_ORIGIN}/.well-known/security.txt`],
+  ["/bugbounty", `${SITE_ORIGIN}/.well-known/security.txt`],
+  ["/bug-bounty", `${SITE_ORIGIN}/.well-known/security.txt`],
   ["/benchmark", `${SITE_ORIGIN}/n8n-mcp-security-benchmark-2026.html`],
   ["/benchmark.html", `${SITE_ORIGIN}/n8n-mcp-security-benchmark-2026.html`],
   ["/checker", `${SITE_ORIGIN}/checker.html`],
@@ -253,7 +269,7 @@ export default {
       if (isPolar && isPrefetchOrPreview(request)) {
         return new Response(null, { status: 204, headers });
       }
-      if ((request.method === "GET" || request.method === "HEAD") && POLAR_BOT_UA_RE.test(ua)) {
+      if ((request.method === "GET" || request.method === "HEAD") && (POLAR_BOT_UA_RE.test(ua) || (isPolar && isPolarBotOrScanner(request, ua)))) {
         return new Response(null, { status: 403, headers });
       }
       headers.set("Location", targetHref);
@@ -269,7 +285,12 @@ export default {
     for (const [key, value] of Object.entries(SECURITY_HEADERS)) {
       headers.set(key, value);
     }
-    if (resp.status >= 400) {
+    if (url.pathname === "/.well-known/security.txt" && resp.status === 200) {
+      headers.set("Content-Type", "text/plain; charset=utf-8");
+    }
+    if (resp.status === 404 && (request.method === "GET" || request.method === "HEAD")) {
+      headers.set("Cache-Control", "public, max-age=300, stale-while-revalidate=60");
+    } else if (resp.status >= 400) {
       headers.set("Cache-Control", "no-store");
     } else {
       const cc = cacheControlFor(url.pathname);

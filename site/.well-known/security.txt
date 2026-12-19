@@ -1,0 +1,5 @@
+Contact: mailto:security@oriancy.com
+Canonical: https://stackguard.oriancy.com/.well-known/security.txt
+Policy: https://stackguard.oriancy.com/support.html
+Preferred-Languages: en, fr
+Expires: 2027-12-18T00:00:00Z
