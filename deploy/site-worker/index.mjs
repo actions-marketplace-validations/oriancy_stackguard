@@ -35,10 +35,18 @@ const DISCOUNT_CODE_RE = /^[A-Za-z0-9_-]{2,32}$/;
 const POLAR_BOT_UA_RE = /\b(?:GPTBot|ClaudeBot|Claude-SearchBot|OAI-SearchBot|PerplexityBot|Bytespider|AhrefsBot|SemrushBot|MJ12bot|DotBot|PetalBot|Baiduspider|YandexBot|Sogou|DataForSeoBot|CCBot|Amazonbot|Meta-ExternalAgent|Scrapy|Barkrowler|BLEXBot|HeadlessChrome|Googlebot|Bingbot|Applebot|DuckDuckBot|Qwantify|ia_archiver|Slackbot|Discordbot|Twitterbot|facebookexternalhit|LinkedInBot|WhatsApp|TelegramBot|SkypeUriPreview|Mimecast|Proofpoint|Barracuda|SafeLinks|UrlScan|UptimeRobot|Pingdom|Chrome-Lighthouse|GTmetrix|Pagespeed|wget|python-requests|httpx|aiohttp|Go-http-client|axios|undici|node-fetch|libwww|okhttp)\b/i;
 const POLAR_CLI_SCANNER_UA_RE = /(?:^|[\s/(\[])(?:curl|libcurl|httpie|PostmanRuntime|Insomnia|Java|Apache-HttpClient|PowerShell|playwright|puppeteer|phantomjs|zgrab|censys|masscan|nuclei|nikto|sqlmap|ruby|perl|php|CFNetwork)(?:[\s/)\];]|$)/i;
 
-function isBotOrScanner(request, destination) {
+function hasRawAmpQueryParam(incomingUrl) {
+  for (const key of incomingUrl.searchParams.keys()) {
+    if (/^amp;/i.test(key)) return true;
+  }
+  return false;
+}
+
+function isBotOrScanner(request, destination, incomingUrl = null) {
   const ua = request.headers.get("user-agent") || "";
   if (POLAR_BOT_UA_RE.test(ua)) return true;
   if (!isPolarHost(new URL(destination).hostname)) return false;
+  if (incomingUrl && hasRawAmpQueryParam(incomingUrl)) return true;
   if (POLAR_CLI_SCANNER_UA_RE.test(ua)) return true;
   if (request.cf && !ua.trim()) return true;
   return false;
@@ -65,7 +73,31 @@ function normalizeCustomerEmail(raw) {
   return cleaned;
 }
 
-function buildRedirectLocation(baseLocation, incomingUrl) {
+function deriveSameOriginRefererSource(request) {
+  if (!request) return "";
+  const rawRef = request.headers.get("referer") || "";
+  if (!rawRef) return "";
+  try {
+    const refUrl = new URL(rawRef);
+    if (refUrl.protocol !== "https:" || refUrl.hostname.toLowerCase() !== "stackguard.oriancy.com") {
+      return "";
+    }
+    const clean = refUrl.pathname.replace(/\/+$/, "").replace(/\.html$/i, "").replace(/^\/+/, "");
+    const slug = (clean || "home")
+      .toLowerCase()
+      .replace(/^rules\//, "rule-")
+      .replace(/^guides\//, "guide-")
+      .replace(/^vs\//, "vs-")
+      .replace(/[^a-z0-9._-]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+    const candidate = `sg-ref-${slug || "home"}`.slice(0, 64);
+    return TRACKING_VALUE_RE.test(candidate) ? candidate : "";
+  } catch {
+    return "";
+  }
+}
+
+function buildRedirectLocation(baseLocation, incomingUrl, request = null) {
   const targetUrl = new URL(baseLocation);
   if (isPolarHost(targetUrl.hostname)) {
     const customerEmail = normalizeCustomerEmail(incomingUrl.searchParams.get("customer_email"));
@@ -83,8 +115,29 @@ function buildRedirectLocation(baseLocation, incomingUrl) {
       }
     }
     const shortSource = incomingUrl.searchParams.get("s") ?? "";
-    if (TRACKING_VALUE_RE.test(shortSource) && !targetUrl.searchParams.has("utm_source")) {
-      targetUrl.searchParams.set("utm_source", shortSource);
+    if (TRACKING_VALUE_RE.test(shortSource)) {
+      if (/^sg-/i.test(shortSource)) {
+        if (!targetUrl.searchParams.has("utm_source")) {
+          targetUrl.searchParams.set("utm_source", shortSource);
+        }
+        if (!targetUrl.searchParams.has("utm_medium")) {
+          targetUrl.searchParams.set("utm_medium", "site");
+        }
+        if (!targetUrl.searchParams.has("utm_campaign")) {
+          targetUrl.searchParams.set("utm_campaign", shortSource);
+        }
+      } else if (!targetUrl.searchParams.has("utm_source")) {
+        targetUrl.searchParams.set("utm_source", shortSource);
+      }
+    } else if (!targetUrl.searchParams.has("utm_source") && !targetUrl.searchParams.has("utm_campaign")) {
+      const refSource = deriveSameOriginRefererSource(request);
+      if (refSource) {
+        targetUrl.searchParams.set("utm_source", refSource);
+        if (!targetUrl.searchParams.has("utm_medium")) {
+          targetUrl.searchParams.set("utm_medium", "site");
+        }
+        targetUrl.searchParams.set("utm_campaign", refSource);
+      }
     }
   }
   return targetUrl.href;
@@ -259,10 +312,10 @@ export default {
       if (isPrefetchOrPreview(request)) {
         return new Response(null, { status: 204, headers });
       }
-      if (isBotOrScanner(request, destination)) {
+      if (isBotOrScanner(request, destination, url)) {
         return new Response(null, { status: 403, headers });
       }
-      headers.set("Location", buildRedirectLocation(destination, url));
+      headers.set("Location", buildRedirectLocation(destination, url, request));
       return new Response(null, { status: 302, headers });
     }
     if (url.pathname === "/") url.pathname = "/index.html";

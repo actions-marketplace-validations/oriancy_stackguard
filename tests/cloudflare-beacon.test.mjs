@@ -448,3 +448,51 @@ test("Aucun lien Polar pour les préchargements, les outils en ligne de commande
     }
   }
 });
+
+test("T-01 /go/* : 403 sur &amp; brut, attribution ?s=sg-* (utm_source/medium/campaign) et repli Referer même origine", async () => {
+  const { default: worker } = await import("../deploy/site-worker/index.mjs");
+  const browserHeaders = { "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Safari/605.1.15" };
+
+  // 1. Raw HTML-entity &amp; query key from broken scrapers -> 403 fail-closed
+  const rAmp = await worker.fetch(
+    new Request("https://stackguard.oriancy.com/go/team?s=sg-home&amp;utm_source=bot", { headers: browserHeaders }),
+  );
+  assert.equal(rAmp.status, 403);
+  assert.equal(rAmp.headers.get("Location"), null);
+  assert.equal(rAmp.headers.get("Cache-Control"), "no-store");
+  assert.equal(rAmp.headers.get("X-Robots-Tag"), "noindex, nofollow");
+
+  // 2. Explicit ?s=sg-* sets utm_source, utm_medium=site, utm_campaign=sg-* while preserving FOUNDING
+  const rSg = await worker.fetch(
+    new Request("https://stackguard.oriancy.com/go/team?s=sg-rule-mcp001", { headers: browserHeaders }),
+  );
+  assert.equal(rSg.status, 302);
+  const sgLoc = new URL(rSg.headers.get("Location"));
+  assert.equal(sgLoc.searchParams.get("discount_code"), "FOUNDING");
+  assert.equal(sgLoc.searchParams.get("utm_source"), "sg-rule-mcp001");
+  assert.equal(sgLoc.searchParams.get("utm_medium"), "site");
+  assert.equal(sgLoc.searchParams.get("utm_campaign"), "sg-rule-mcp001");
+
+  // 3. Same-origin Referer fallback when ?s= and utm_source omitted
+  const rRef = await worker.fetch(
+    new Request("https://stackguard.oriancy.com/go/solo", {
+      headers: { ...browserHeaders, referer: "https://stackguard.oriancy.com/rules/dkr013.html" },
+    }),
+  );
+  assert.equal(rRef.status, 302);
+  const refLoc = new URL(rRef.headers.get("Location"));
+  assert.equal(refLoc.searchParams.get("utm_source"), "sg-ref-rule-dkr013");
+  assert.equal(refLoc.searchParams.get("utm_medium"), "site");
+  assert.equal(refLoc.searchParams.get("utm_campaign"), "sg-ref-rule-dkr013");
+
+  // 4. Cross-origin Referer ignored (no untrusted injection)
+  const rCross = await worker.fetch(
+    new Request("https://stackguard.oriancy.com/go/solo", {
+      headers: { ...browserHeaders, referer: "https://evil.example/checker.html" },
+    }),
+  );
+  assert.equal(rCross.status, 302);
+  const crossLoc = new URL(rCross.headers.get("Location"));
+  assert.equal(crossLoc.searchParams.get("utm_source"), null);
+  assert.equal(crossLoc.searchParams.get("utm_campaign"), null);
+});

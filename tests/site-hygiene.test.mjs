@@ -331,36 +331,58 @@ test("les CTA agences pointent sur /go/agency, les CTA dev restent sur /go/team 
 
   // Page benchmark : 100 % agences, aucun CTA Team non attribué.
   const bench = read("n8n-mcp-security-benchmark-2026.html");
-  assert.ok((bench.match(/href="\/go\/agency"/g) || []).length >= 3, "benchmark : CTA Team -> /go/agency");
-  assert.doesNotMatch(bench, /href="\/go\/team"/, "benchmark : zéro CTA /go/team (attribution agence)");
+  assert.ok((bench.match(/href="\/go\/agency\?s=sg-[a-z0-9._-]+"/g) || []).length >= 3, "benchmark : CTA Team -> /go/agency?s=sg-*");
+  assert.doesNotMatch(bench, /href="\/go\/team(?:"|\?)/, "benchmark : zéro CTA /go/team (attribution agence)");
 
   // Accueil : section #agencies + pack white-label.
   const index = read("index.html");
   const agencies = between(index, 'id="agencies"', "</section>");
-  assert.ok(agencies.includes('href="/go/agency"'), "index #agencies doit lier /go/agency");
-  assert.doesNotMatch(agencies, /href="\/go\/team"/, "index #agencies ne doit plus lier /go/team");
-  assert.ok(index.includes('data-plan="/go/agency" href="/go/agency"'), "index : pack white-label -> /go/agency");
+  assert.ok(agencies.includes('href="/go/agency?s=sg-home"'), "index #agencies doit lier /go/agency?s=sg-home");
+  assert.doesNotMatch(agencies, /href="\/go\/team(?:"|\?)/, "index #agencies ne doit plus lier /go/team");
+  assert.ok(index.includes('data-plan="/go/agency" href="/go/agency?s=sg-home"'), "index : pack white-label -> /go/agency?s=sg-home");
 
   // Rapport exemple : barre d'outils PDF + bandeau white-label.
   const report = read("sample-audit-report.html");
   const strip = between(report, 'class="pro-strip', "</section>");
-  assert.ok(strip.includes('href="/go/agency"'), "sample report : bandeau white-label -> /go/agency");
-  assert.ok(strip.includes('href="/go/solo"'), "sample report : Solo reste sur /go/solo");
-  assert.ok(between(report, 'class="report-toolbar', "<article").includes('href="/go/agency"'), "sample report : barre PDF -> /go/agency");
+  assert.ok(strip.includes('href="/go/agency?s=sg-report"'), "sample report : bandeau white-label -> /go/agency?s=sg-report");
+  assert.ok(strip.includes('href="/go/solo?s=sg-report"'), "sample report : Solo reste sur /go/solo?s=sg-report");
+  assert.ok(between(report, 'class="report-toolbar', "<article").includes('href="/go/agency?s=sg-report"'), "sample report : barre PDF -> /go/agency?s=sg-report");
 
   // Checker : pack white-label / Print-PDF agence sur /go/agency, CTA dev généraux inchangés.
   const checker = read("checker.html");
   const pack = between(checker, 'id="audit-pack"', "</aside>");
-  assert.ok(pack.includes('data-plan="/go/agency" href="/go/agency"'), "checker : pack white-label -> /go/agency");
-  assert.ok(pack.includes('data-plan="/go/solo" href="/go/solo"'), "checker : Solo du pack reste sur /go/solo");
+  assert.ok(pack.includes('data-plan="/go/agency" href="/go/agency?s=sg-checker"'), "checker : pack white-label -> /go/agency?s=sg-checker");
+  assert.ok(pack.includes('data-plan="/go/solo" href="/go/solo?s=sg-checker"'), "checker : Solo du pack reste sur /go/solo?s=sg-checker");
   assert.ok(checker.includes('data-cta="checker-pro-team-founding"'), "checker : CTA dev Team conservé");
-  assert.match(checker, /href="\/go\/team"\s+rel="nofollow noopener"\s+data-cta="checker-pro-team-founding"/, "checker : CTA dev Team -> /go/team");
-  assert.match(checker, /href="\/go\/solo"\s+rel="nofollow noopener"\s+data-cta="checker-pro-solo"/, "checker : CTA dev Solo -> /go/solo");
+  assert.match(checker, /href="\/go\/team\?s=sg-checker"\s+rel="nofollow noopener"\s+data-cta="checker-pro-team-founding"/, "checker : CTA dev Team -> /go/team?s=sg-checker");
+  assert.match(checker, /href="\/go\/solo\?s=sg-checker"\s+rel="nofollow noopener"\s+data-cta="checker-pro-solo"/, "checker : CTA dev Solo -> /go/solo?s=sg-checker");
   assert.ok(read("audit-pack.js").includes('new URL("/go/agency"'), "PDF local brandé agence -> /go/agency");
+  assert.ok(read("audit-pack.js").includes("sg-audit-pdf"), "PDF local brandé agence attribue ?s=sg-audit-pdf");
 
-  const resp = await worker.fetch(new Request("https://stackguard.oriancy.com/go/agency", { headers: { "user-agent": "Mozilla/5.0 Safari/605.1.15" } }));
+  const resp = await worker.fetch(new Request("https://stackguard.oriancy.com/go/agency?s=sg-home", { headers: { "user-agent": "Mozilla/5.0 Safari/605.1.15" } }));
   assert.equal(resp.status, 302);
-  assert.equal(new URL(resp.headers.get("Location")).searchParams.get("utm_content"), "agency");
+  const loc = new URL(resp.headers.get("Location"));
+  assert.equal(loc.searchParams.get("utm_content"), "agency");
+  assert.equal(loc.searchParams.get("utm_source"), "sg-home");
+  assert.equal(loc.searchParams.get("utm_medium"), "site");
+  assert.equal(loc.searchParams.get("utm_campaign"), "sg-home");
+
+  // Hygiène site-wide : zéro lien Polar <a href="/go/..."> nu sans ?s=sg-* dans tout site/**/*.html
+  const walkHtml = (dir, acc = []) => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, e.name);
+      if (e.isDirectory()) walkHtml(full, acc);
+      else if (e.name.endsWith(".html")) acc.push(full);
+    }
+    return acc;
+  };
+  const bareLinks = [];
+  for (const f of walkHtml(SITE_DIR)) {
+    const html = fs.readFileSync(f, "utf8");
+    const m = html.match(/href="\/go\/(?:solo|team|agency|pro|founding|pro-solo|pro-team|stackguard-team)"/g);
+    if (m) bareLinks.push(`${path.relative(SITE_DIR, f)} (${m.length})`);
+  }
+  assert.deepEqual(bareLinks, [], `Liens Polar nus sans ?s=sg-* détectés : ${bareLinks.join(", ")}`);
 });
 
 test("checker-ui.js sorts CRITICAL findings first (no zero-falsy sevOrder[x] || bug) and rejects unknown/proto keys", () => {

@@ -144,8 +144,8 @@ test("StackGuard buildBrowserSarifReport produces valid SARIF 2.1.0 locally and 
     'id="checker-download-sarif"',
     'id="checker-print-report"',
     'data-checker-sample="vulnNginx"',
-    'href="/go/team"',
-    'href="/go/solo"',
+    'href="/go/team?s=sg-checker"',
+    'href="/go/solo?s=sg-checker"',
   ]) {
     assert.ok(html.includes(id), `checker.html missing ${id}`);
   }
