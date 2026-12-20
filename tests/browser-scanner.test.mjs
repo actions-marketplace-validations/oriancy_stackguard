@@ -162,8 +162,8 @@ test("Site SEO metadata, JSON-LD, robots.txt, sitemap.xml & Show HN title length
   assert.match(html, /name="twitter:card"/);
   assert.match(html, /"@type":\s*"SoftwareApplication"/);
   assert.match(html, /"@type":\s*"FAQPage"/);
-  assert.ok(html.includes('href="/go/solo"'), "index.html Solo CTA must route via /go/solo");
-  assert.ok(html.includes('href="/go/team"'), "index.html Team CTA must route via /go/team");
+  assert.ok(html.includes('href="/go/solo?s=sg-home"'), "index.html Solo CTA must route via /go/solo?s=sg-home");
+  assert.ok(html.includes('href="/go/team?s=sg-home"'), "index.html Team CTA must route via /go/team?s=sg-home");
   assert.ok(!html.includes("https://buy.polar.sh"), "index.html must not expose direct Polar checkout links");
 
   assert.match(robots, /Sitemap:\s*https:\/\/stackguard\.oriancy\.com\/sitemap\.xml/);
@@ -185,10 +185,11 @@ test("Site includes live Pro Output Preview (SARIF/SOC2/CI), $39.20 Founding Tea
   const readme = fs.readFileSync(path.join(ROOT, "README.md"), "utf8");
   assert.ok(html.includes('id="scanner-pro-preview"'), "Pro preview container present");
   assert.ok(html.includes("Recommended · AI Agencies &amp; Teams · Founding -20%"), "Team card featured badge present");
-  assert.ok(html.includes("stackguard-pro-pack-v0.3.4.zip"), "ZIP listed at Polar checkout");
-  assert.ok(html.includes("ide/stackguard-0.3.4.vsix"), "Bundled VSIX matches Polar");
+  assert.ok(html.includes("stackguard-pro-pack-v0.4.3.zip"), "ZIP v0.4.3 listed at Polar checkout");
+  assert.ok(html.includes("ed3df155be6d"), "Verified SHA-256 prefix matches live Polar ZIP");
+  assert.ok(html.includes("ide/stackguard-0.4.3.vsix"), "Bundled VSIX v0.4.3 matches Polar");
   assert.ok(html.includes("https://github.com/oriancy/stackguard/releases/download/v0.4.3/stackguard-0.4.3.vsix"));
-  assert.ok(!html.includes("stackguard-pro-pack-v0.4.3.zip"), "Do not promise a ZIP absent from the checkout description");
+  assert.ok(!html.includes("stackguard-pro-pack-v0.3.4.zip"), "Do not reference stale v0.3.4 ZIP");
   assert.ok(html.includes("14-day no-questions-asked refund"), "14-day refund guarantee present");
   assert.ok(html.includes("Merchant of Record") || html.includes("MoR VAT invoice"), "MoR invoicing present");
   assert.ok(html.includes('data-cta="nav-pro-29"') || html.includes("header-pro-cta"), "Navbar Polar CTA present");

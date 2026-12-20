@@ -23,8 +23,8 @@ test("StackGuard index.html includes 20s ungated demo, Trust Block Option B, and
   assert.ok(demoHtml.includes('id="sg-demo-replay"'), "#demo must include Replay button");
   assert.ok(demoHtml.includes('href="#scanner"'), "#demo must link to #scanner");
   assert.ok(
-    demoHtml.includes('href="/go/solo"'),
-    "#demo must link to Polar Pro Solo ($29) via /go/solo",
+    demoHtml.includes('href="/go/solo?s=sg-home"'),
+    "#demo must link to Polar Pro Solo ($29) via /go/solo?s=sg-home",
   );
 
   const trustMatch = html.match(/<section class="trust-block-b"[\s\S]*?<\/section>/);
@@ -46,8 +46,8 @@ test("StackGuard index.html includes 20s ungated demo, Trust Block Option B, and
   assert.ok(sampleHtml.includes('id="sa-panel-sarif"'), "#sample-audit must include SARIF 2.1.0 panel");
   assert.ok(sampleHtml.includes('id="sa-panel-plan"'), "#sample-audit must include Executive Fix Plan panel");
   assert.ok(
-    html.includes('href="/go/team"'),
-    "Team checkout must route via /go/team (worker injects ?discount_code=FOUNDING)",
+    html.includes('href="/go/team?s=sg-home"'),
+    "Team checkout must route via /go/team?s=sg-home (worker injects ?discount_code=FOUNDING)",
   );
   assert.doesNotMatch(
     html,

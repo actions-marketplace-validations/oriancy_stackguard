@@ -267,8 +267,8 @@
   }
 
   var PREVIEW_LINE_LIMIT = 3;
-  var POLAR_SOLO_URL = "/go/solo";
-  var POLAR_TEAM_URL = "/go/team";
+  var POLAR_SOLO_URL = "/go/solo?s=sg-scanner";
+  var POLAR_TEAM_URL = "/go/team?s=sg-scanner";
 
   function slicePreviewLines(fullText, maxLines) {
     var allLines = String(fullText || "").split("\n");
