@@ -94,6 +94,19 @@ export function auditContent(
   };
 }
 
+const MAX_SNIFFED_JSON_BYTES = 5 * 1024 * 1024;
+
+/** n8n names exports after the workflow ("Lead sync.json"), so the file name alone cannot identify them. */
+function isN8nExport(filePath: string): boolean {
+  if (!filePath.toLowerCase().endsWith(".json")) return false;
+  try {
+    if (fs.statSync(filePath).size > MAX_SNIFFED_JSON_BYTES) return false;
+    return detectTargetType(filePath, fs.readFileSync(filePath, "utf8")) === "n8n";
+  } catch {
+    return false;
+  }
+}
+
 export function discoverAuditableFiles(rootDir: string, maxDepth = 6): string[] {
   const results: string[] = [];
 
@@ -119,8 +132,7 @@ export function discoverAuditableFiles(rootDir: string, maxDepth = 6): string[] 
         }
         walk(fullPath, depth + 1);
       } else if (entry.isFile()) {
-        const t = detectTargetType(fullPath);
-        if (t !== "unknown") {
+        if (detectTargetType(fullPath) !== "unknown" || isN8nExport(fullPath)) {
           results.push(fullPath);
         }
       }

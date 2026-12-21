@@ -251,7 +251,7 @@
           tool: {
             driver: {
               name: "StackGuard",
-              version: "0.4.3",
+              version: "0.4.4",
               informationUri: "https://stackguard.oriancy.com/"
             }
           },
@@ -301,7 +301,7 @@
     }
     var lines = [
       "# StackGuard Compliance & Security Audit Report — " + report.virtualFile + " (" + String(report.targetType).toUpperCase() + ")",
-      "- Health Score: " + report.score + " / 100 | Blocking Errors: " + errors + " | Warnings: " + warnings + " | Engine: StackGuard Pro v0.4.3 (0 bytes egress)",
+      "- Health Score: " + report.score + " / 100 | Blocking Errors: " + errors + " | Warnings: " + warnings + " | Engine: StackGuard Pro v0.4.4 (0 bytes egress)",
       "- Controls Mapped: SOC 2 (" + (Object.keys(soc2Set).sort().join(", ") || "PASS") + ") · ISO 27001 (" + (Object.keys(isoSet).sort().join(", ") || "PASS") + ") · DORA (" + (Object.keys(doraSet).sort().join(", ") || "PASS") + ")",
       "",
       "## Findings & Remediation",
@@ -328,7 +328,7 @@
 
   function buildCiGatePreview() {
     return [
-      "# Included in StackGuard Pro Pack v0.4.3: ci/github-actions-stackguard-sarif.yml",
+      "# Included in StackGuard Pro Pack v0.4.4: ci/github-actions-stackguard-sarif.yml",
       "# 100% SHA-pinned · StackGuard 100/100 (0 findings) · 1 single Polar validation per run",
       "name: StackGuard Security Gate (SARIF 2.1.0)",
       "on:",

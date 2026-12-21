@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.4 — 2026-12-21
+
+- **Directory scans now find n8n exports whatever their file name:** n8n names exports after the workflow (`Lead sync.json`), and `stackguard scan .` only looked at file names containing `workflow` or ending in `.n8n.json`. Any `.json` file up to 5 MB is now checked by content. Affects the CLI, the VS Code extension, the `--mcp` server and the native Rust binary.
+- **An empty scan is no longer scored:** when no supported file is found, the CLI and `--mcp` text output say that nothing was checked instead of reporting `Avg score 100/100`.
+
 ## 0.4.3 — 2026-12-17
 
 - **Unified Release (VS Code Extension + npm CLI + Native Rust + MCP Registry):** Synchronized the TypeScript IDE extension, npm package (`@oriancy/stackguard@0.4.3`), Open VSX / VS Code Marketplace VSIX, Official MCP Registry (`server.json`), and native Rust CLI (`v0.4.3`) on a single unified version.

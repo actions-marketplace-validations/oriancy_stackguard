@@ -3,7 +3,7 @@
   "name": "io.github.oriancy/stackguard",
   "title": "StackGuard Local Security Auditor",
   "description": "100% local, zero-egress security auditor for mcp.json, n8n, Docker Compose, Caddy & Traefik.",
-  "version": "0.4.3",
+  "version": "0.4.4",
   "repository": {
     "url": "https://github.com/oriancy/stackguard",
     "source": "github"
@@ -13,7 +13,7 @@
     {
       "registryType": "npm",
       "identifier": "@oriancy/stackguard",
-      "version": "0.4.3",
+      "version": "0.4.4",
       "transport": {
         "type": "stdio"
       },

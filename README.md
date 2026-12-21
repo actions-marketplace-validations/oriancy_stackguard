@@ -11,13 +11,13 @@
 [![npm](https://img.shields.io/npm/v/@oriancy/stackguard?label=npm)](https://www.npmjs.com/package/@oriancy/stackguard)
 [![Open VSX](https://img.shields.io/open-vsx/v/oriancy/stackguard?label=Open%20VSX)](https://open-vsx.org/extension/oriancy/stackguard)
 [![Open VSX Downloads](https://img.shields.io/open-vsx/dt/oriancy/stackguard?label=Open%20VSX%20Downloads)](https://open-vsx.org/extension/oriancy/stackguard)
-[![GitHub Marketplace](https://img.shields.io/badge/GitHub%20Marketplace-Action%20v0.4.3-2088FF?logo=githubactions&logoColor=white)](https://github.com/marketplace/actions/stackguard-security-audit-mcp-n8n-docker-proxy)
+[![GitHub Marketplace](https://img.shields.io/badge/GitHub%20Marketplace-Action%20v0.4.4-2088FF?logo=githubactions&logoColor=white)](https://github.com/marketplace/actions/stackguard-security-audit-mcp-n8n-docker-proxy)
 [![Rules: 74](https://img.shields.io/badge/Rules-74%20Static%20AST-0f172a.svg)](https://stackguard.oriancy.com/rules.html)
 [![Zero Telemetry](https://img.shields.io/badge/Egress-0%20bytes-brightgreen.svg)](https://stackguard.oriancy.com/#scanner)
 
 > **[Watch 36s Product Walkthrough](https://stackguard.oriancy.com/#video-demo)** · **[Try Free 0-Upload Auto-Fix Checker (All 74 Rules + SARIF 2.1.0)](https://stackguard.oriancy.com/checker.html?s=gh-sg)** · **[Watch 6-Min MCP Sandbox Proof (`@stackblueprint-hq`)](https://youtu.be/-yrVAMUxhJs)** · **[View Sample HTML/PDF Client Report](https://stackguard.oriancy.com/sample-audit-report.html)** · **[Open VSX (Cursor / Windsurf / VSCodium)](https://open-vsx.org/extension/oriancy/stackguard)** · **[GitHub Marketplace Action](https://github.com/marketplace/actions/stackguard-security-audit-mcp-n8n-docker-proxy)** · **[npm (`@oriancy/stackguard`)](https://www.npmjs.com/package/@oriancy/stackguard)** · **[Homebrew (`oriancy/tap/stackguard`)](https://github.com/oriancy/homebrew-tap)** · **[Pro Team (-20% Founding · $39.20)](https://stackguard.oriancy.com/go/team?s=gh-sg)**
 
-[![StackGuard v0.4.3 — 36-Second Local Security Audit Walkthrough](https://stackguard.oriancy.com/media/stackguard-poster.png)](https://stackguard.oriancy.com/#video-demo)
+[![StackGuard v0.4.4 — 36-Second Local Security Audit Walkthrough](https://stackguard.oriancy.com/media/stackguard-poster.png)](https://stackguard.oriancy.com/#video-demo)
 
 Verify the zero-egress guarantee yourself: open **DevTools → Network** on [stackguard.oriancy.com/checker.html](https://stackguard.oriancy.com/checker.html) (0 analytics beacons, 0 third-party scripts), paste any config or click a vulnerable preset — **0 bytes** leave your device.
 
@@ -62,7 +62,7 @@ See the full interactive print-to-PDF HTML client deliverable at **[stackguard.o
   "version": "2.1.0",
   "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
   "runs": [{
-    "tool": { "driver": { "name": "StackGuard", "version": "0.4.3" } },
+    "tool": { "driver": { "name": "StackGuard", "version": "0.4.4" } },
     "results": [
       {
         "ruleId": "MCP001",
@@ -85,7 +85,7 @@ See the full interactive print-to-PDF HTML client deliverable at **[stackguard.o
 
 ```markdown
 # StackGuard Executive Fix Plan — demo-ai-stack (Score: 42/100 · HIGH RISK)
-- Generated locally by StackGuard v0.4.3 (0 bytes uploaded) · Integrity SHA-256: e3b0c44298fc...
+- Generated locally by StackGuard v0.4.4 (0 bytes uploaded) · Integrity SHA-256: e3b0c44298fc...
 | Priority | Rule | File:Line | Compliance | 1-Step Remediation |
 | --- | --- | --- | --- | --- |
 | P0 | `MCP001` | `.cursor/mcp.json:7` | CWE-798 · SOC 2 CC6.1 | Replace secret literal with `${input:OPENAI_API_KEY}` and rotate key |
@@ -103,13 +103,13 @@ See the full interactive print-to-PDF HTML client deliverable at **[stackguard.o
 
 ```bash
 # Audit the current workspace locally (0 bytes uploaded)
-npx @oriancy/stackguard@0.4.3 scan . --free
+npx @oriancy/stackguard@0.4.4 scan . --free
 
 # Generate a client-ready executive HTML / Print-PDF audit report in 1 command
-npx @oriancy/stackguard@0.4.3 scan . --free --html-out audit-report.html --client "Acme Corp" --agency "Your Agency"
+npx @oriancy/stackguard@0.4.4 scan . --free --html-out audit-report.html --client "Acme Corp" --agency "Your Agency"
 
 # List all 74 built-in AST rules
-npx @oriancy/stackguard@0.4.3 --list-rules
+npx @oriancy/stackguard@0.4.4 --list-rules
 ```
 
 ### Homebrew (macOS & Linux)
@@ -136,7 +136,7 @@ Run StackGuard directly inside your AI coding agent over stdio (`io.github.orian
   "mcpServers": {
     "stackguard": {
       "command": "npx",
-      "args": ["-y", "@oriancy/stackguard@0.4.3", "--mcp"]
+      "args": ["-y", "@oriancy/stackguard@0.4.4", "--mcp"]
     }
   }
 }
@@ -145,10 +145,10 @@ Run StackGuard directly inside your AI coding agent over stdio (`io.github.orian
 ### IDE Extension (Cursor, Windsurf, VSCodium, VS Code)
 
 - **Cursor / Windsurf / VSCodium (Open VSX):** Install [`oriancy.stackguard`](https://open-vsx.org/extension/oriancy/stackguard) directly from the Extensions panel.
-- **VS Code Marketplace:** Install [`oriancy.stackguard`](https://marketplace.visualstudio.com/items?itemName=oriancy.stackguard) or grab the offline `.vsix` from GitHub Release `v0.4.3`:
+- **VS Code Marketplace:** Install [`oriancy.stackguard`](https://marketplace.visualstudio.com/items?itemName=oriancy.stackguard) or grab the offline `.vsix` from GitHub Release `v0.4.4`:
   ```bash
-  curl -fsSLO https://github.com/oriancy/stackguard/releases/download/v0.4.3/stackguard-0.4.3.vsix
-  code --install-extension stackguard-0.4.3.vsix
+  curl -fsSLO https://github.com/oriancy/stackguard/releases/download/v0.4.4/stackguard-0.4.4.vsix
+  code --install-extension stackguard-0.4.4.vsix
   ```
 
 ### From Source (Node.js `>= 20`)
@@ -181,7 +181,7 @@ Use the official [GitHub Marketplace Action](https://github.com/marketplace/acti
 
 ```yaml
 - name: StackGuard Security Audit
-  uses: oriancy/stackguard@v0.4.3 # pin to full 40-char commit SHA in production
+  uses: oriancy/stackguard@v0.4.4 # pin to full 40-char commit SHA in production
   with:
     path: "."
     fail-on: "error"
@@ -199,7 +199,7 @@ Or enable shift-left scanning via `.pre-commit-config.yaml`:
 ```yaml
 repos:
   - repo: https://github.com/oriancy/stackguard
-    rev: v0.4.3
+    rev: v0.4.4
     hooks:
       - id: stackguard
 ```

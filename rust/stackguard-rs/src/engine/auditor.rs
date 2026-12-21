@@ -127,6 +127,22 @@ pub fn audit_content(file_path: &str, content: &str, options: &AuditOptions) -> 
 }
 
 #[cfg(not(target_arch = "wasm32"))]
+const MAX_SNIFFED_JSON_BYTES: u64 = 5 * 1024 * 1024;
+
+/// n8n names exports after the workflow ("Lead sync.json"), so the file name alone cannot identify them.
+#[cfg(not(target_arch = "wasm32"))]
+fn is_n8n_export(path: &Path, path_str: &str) -> bool {
+    let is_json = path
+        .extension()
+        .is_some_and(|e| e.eq_ignore_ascii_case("json"));
+    if !is_json || !fs::metadata(path).is_ok_and(|m| m.len() <= MAX_SNIFFED_JSON_BYTES) {
+        return false;
+    }
+    fs::read_to_string(path)
+        .is_ok_and(|content| detect_target_type(path_str, Some(&content)) == TargetType::N8n)
+}
+
+#[cfg(not(target_arch = "wasm32"))]
 pub fn discover_auditable_files(root_dir: &Path, max_depth: usize) -> Vec<String> {
     let mut results: Vec<String> = Vec::new();
     walk_dir(root_dir, 0, max_depth, &mut results);
@@ -161,7 +177,9 @@ fn walk_dir(dir: &Path, depth: usize, max_depth: usize, results: &mut Vec<String
             walk_dir(&path, depth + 1, max_depth, results);
         } else if ft.is_file() {
             let full_str = path.to_string_lossy().to_string();
-            if detect_target_type(&full_str, None) != TargetType::Unknown {
+            if detect_target_type(&full_str, None) != TargetType::Unknown
+                || is_n8n_export(&path, &full_str)
+            {
                 results.push(full_str);
             }
         }

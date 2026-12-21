@@ -198,6 +198,9 @@ function summarizeResults(results: AuditResult[], proEnabled: boolean) {
 
 function formatAuditResultText(results: AuditResult[], proEnabled: boolean): string {
   const summary = summarizeResults(results, proEnabled);
+  if (results.length === 0) {
+    return `StackGuard Local Audit (${summary.mode}) — 0 file(s) audited — nothing was checked, so no score. Pass an MCP config, n8n export, Docker Compose or Caddy/Traefik file.`;
+  }
   const lines: string[] = [
     `StackGuard Local Audit (${summary.mode}) — ${summary.filesAudited} file(s), avg score ${summary.averageScore}/100, ${summary.errors} error(s), ${summary.warnings} warning(s), ${summary.infos} info(s).`,
   ];

@@ -6,7 +6,7 @@
     <title>StackGuard vs Checkov (2026) | StackGuard</title>
     <meta
       name="description"
-      content="Compare StackGuard v0.4.3 vs Checkov: local 0-egress MCP, n8n, Docker Compose &amp; Caddy/Traefik AST auditing vs Python cloud IaC scanning."
+      content="Compare StackGuard v0.4.4 vs Checkov: local 0-egress MCP, n8n, Docker Compose &amp; Caddy/Traefik AST auditing vs Python cloud IaC scanning."
     />
     <link rel="canonical" href="https://stackguard.oriancy.com/vs/checkov.html" />
     <meta property="og:type" content="article" />
@@ -15,7 +15,7 @@
     <meta property="og:title" content="StackGuard vs Checkov (2026): Local AI Stack AST vs Cloud IaC" />
     <meta
       property="og:description"
-      content="Technical comparison of Checkov and StackGuard v0.4.3: Terraform/Kubernetes IaC vs 74 zero-egress local AST rules for MCP, n8n, Docker Compose &amp; Caddy/Traefik."
+      content="Technical comparison of Checkov and StackGuard v0.4.4: Terraform/Kubernetes IaC vs 74 zero-egress local AST rules for MCP, n8n, Docker Compose &amp; Caddy/Traefik."
     />
     <meta property="og:image" content="https://stackguard.oriancy.com/og.png" />
     <meta property="og:image:width" content="1200" />
@@ -24,7 +24,7 @@
     <meta name="twitter:title" content="StackGuard vs Checkov (2026): Local AI Stack AST vs Cloud IaC" />
     <meta
       name="twitter:description"
-      content="When to use Checkov for Terraform/K8s and when StackGuard v0.4.3 wins for MCP, n8n, Docker Compose, and Caddy/Traefik with zero egress."
+      content="When to use Checkov for Terraform/K8s and when StackGuard v0.4.4 wins for MCP, n8n, Docker Compose, and Caddy/Traefik with zero egress."
     />
     <meta name="twitter:image" content="https://stackguard.oriancy.com/og.png" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -37,7 +37,7 @@
     {
       "@type": "TechArticle",
       "headline": "StackGuard vs Checkov (2026): 0-Egress MCP, n8n & Docker AST vs Cloud IaC Scanning",
-      "description": "Verifiable technical comparison of Checkov and StackGuard v0.4.3 covering runtime footprint, MCP/n8n/Docker Compose/Caddy/Traefik coverage, offline execution, and licensing.",
+      "description": "Verifiable technical comparison of Checkov and StackGuard v0.4.4 covering runtime footprint, MCP/n8n/Docker Compose/Caddy/Traefik coverage, offline execution, and licensing.",
       "url": "https://stackguard.oriancy.com/vs/checkov.html",
       "datePublished": "2026-12-08",
       "dateModified": "2026-12-08",
@@ -61,7 +61,7 @@
       "name": "StackGuard",
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "Windows, macOS, Linux, Web",
-      "softwareVersion": "0.4.3",
+      "softwareVersion": "0.4.4",
       "url": "https://stackguard.oriancy.com/",
       "downloadUrl": "https://open-vsx.org/extension/oriancy/stackguard"
     },
@@ -90,7 +90,7 @@
           "name": "Does Checkov audit Cursor mcp.json, Claude Desktop configs, or n8n workflows?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "No. Checkov focuses on cloud Infrastructure-as-Code formats such as Terraform, CloudFormation, Kubernetes manifests, Helm, Bicep, and Dockerfiles. StackGuard v0.4.3 provides 18 dedicated MCP rules (MCP001-MCP018) and 22 n8n workflow rules (N8N001-N8N022) alongside 18 Docker Compose and 16 Caddy/Traefik rules."
+            "text": "No. Checkov focuses on cloud Infrastructure-as-Code formats such as Terraform, CloudFormation, Kubernetes manifests, Helm, Bicep, and Dockerfiles. StackGuard v0.4.4 provides 18 dedicated MCP rules (MCP001-MCP018) and 22 n8n workflow rules (N8N001-N8N022) alongside 18 Docker Compose and 16 Caddy/Traefik rules."
           }
         },
         {
@@ -103,7 +103,7 @@
         },
         {
           "@type": "Question",
-          "name": "Does npx @oriancy/stackguard@0.4.3 send files or telemetry to any cloud service?",
+          "name": "Does npx @oriancy/stackguard@0.4.4 send files or telemetry to any cloud service?",
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "No. StackGuard executes 100% locally in Node.js or in your browser with zero telemetry, zero API keys, and zero outbound network calls during scans."
@@ -145,10 +145,10 @@
       <nav class="breadcrumb-nav" aria-label="Breadcrumb">
         <a href="/">Home</a> &rsaquo; <a href="/stackguard-vs-checkov-semgrep.html">3-Way CI Matrix</a> &rsaquo; <span>StackGuard vs Checkov</span>
       </nav>
-      <p class="kicker">BOFU Architecture Comparison · StackGuard v0.4.3 · December 2026</p>
+      <p class="kicker">BOFU Architecture Comparison · StackGuard v0.4.4 · December 2026</p>
       <h1>StackGuard vs Checkov: 0-Egress MCP, n8n &amp; Docker AST vs Cloud IaC Scanning</h1>
       <p class="lead">
-        Checkov is a mature Apache-2.0 Python scanner for cloud IaC (Terraform, CloudFormation, Kubernetes, Helm). StackGuard v0.4.3 is a zero-dependency local AST auditor built specifically for self-hosted AI &amp; automation stacks: <code>mcp.json</code>, <code>*.n8n.json</code>, <code>docker-compose.yml</code>, and <code>Caddyfile</code>/<code>traefik.yml</code>.
+        Checkov is a mature Apache-2.0 Python scanner for cloud IaC (Terraform, CloudFormation, Kubernetes, Helm). StackGuard v0.4.4 is a zero-dependency local AST auditor built specifically for self-hosted AI &amp; automation stacks: <code>mcp.json</code>, <code>*.n8n.json</code>, <code>docker-compose.yml</code>, and <code>Caddyfile</code>/<code>traefik.yml</code>.
       </p>
 
       <div class="cta-row">
@@ -161,7 +161,7 @@
 
       <h2>Direct Verdict</h2>
       <div class="answer-capsule">
-        Use <strong>Checkov</strong> when auditing cloud provider IaC (Terraform HCL, AWS CloudFormation, Azure ARM/Bicep, Kubernetes manifests, Helm charts). Use <strong>StackGuard v0.4.3</strong> when securing self-hosted automation and agent stacks—catching <code>MCP001–MCP018</code> tool-poisoning and secret leaks, <code>N8N001–N8N022</code> webhook/SSRF/RCE flaws, <code>DKR001–DKR018</code> Compose exposures (including Docker UFW bypass and missing <code>N8N_ENCRYPTION_KEY</code>), and <code>PRX001–PRX016</code> Caddy/Traefik misconfigurations in milliseconds with zero network egress.
+        Use <strong>Checkov</strong> when auditing cloud provider IaC (Terraform HCL, AWS CloudFormation, Azure ARM/Bicep, Kubernetes manifests, Helm charts). Use <strong>StackGuard v0.4.4</strong> when securing self-hosted automation and agent stacks—catching <code>MCP001–MCP018</code> tool-poisoning and secret leaks, <code>N8N001–N8N022</code> webhook/SSRF/RCE flaws, <code>DKR001–DKR018</code> Compose exposures (including Docker UFW bypass and missing <code>N8N_ENCRYPTION_KEY</code>), and <code>PRX001–PRX016</code> Caddy/Traefik misconfigurations in milliseconds with zero network egress.
       </div>
 
       <h2>Factual Technical Matrix</h2>
@@ -171,7 +171,7 @@
             <tr>
               <th>Technical Dimension</th>
               <th>Checkov (Apache-2.0 / Prisma Cloud)</th>
-              <th>StackGuard v0.4.3 (MIT Core + Pro Pack)</th>
+              <th>StackGuard v0.4.4 (MIT Core + Pro Pack)</th>
             </tr>
           </thead>
           <tbody>
@@ -198,7 +198,7 @@
             <tr>
               <td><strong>Runtime &amp; Dependencies</strong></td>
               <td>Python runtime + virtualenv / pip dependencies</td>
-              <td><strong>Single bundled JS CLI (Node 20+)</strong> via <code>npx @oriancy/stackguard@0.4.3</code>, Homebrew, GitHub Action, or Open VSX <code>.vsix</code></td>
+              <td><strong>Single bundled JS CLI (Node 20+)</strong> via <code>npx @oriancy/stackguard@0.4.4</code>, Homebrew, GitHub Action, or Open VSX <code>.vsix</code></td>
             </tr>
             <tr>
               <td><strong>Offline / Zero-Egress</strong></td>
@@ -217,10 +217,10 @@
       <h2>Real CLI Output on a Self-Hosted Stack</h2>
       <p>Run StackGuard without installing Python or creating an account—directly via <code>npx</code> or Homebrew:</p>
       <pre class="code-block"># Audit current repo (MCP + n8n + Docker Compose + Caddy/Traefik) locally with zero egress
-npx @oriancy/stackguard@0.4.3 scan . --fail-on error
+npx @oriancy/stackguard@0.4.4 scan . --fail-on error
 
 # Generate GitHub Code Scanning SARIF 2.1.0 + client-ready print-PDF HTML dossier
-npx @oriancy/stackguard@0.4.3 scan . --sarif stackguard.sarif --html-out audit-report.html --client "Acme Ops"
+npx @oriancy/stackguard@0.4.4 scan . --sarif stackguard.sarif --html-out audit-report.html --client "Acme Ops"
 
 # Or install globally via Homebrew
 brew install oriancy/tap/stackguard &amp;&amp; stackguard scan . --fail-on error</pre>
@@ -229,21 +229,21 @@ brew install oriancy/tap/stackguard &amp;&amp; stackguard scan . --fail-on error
       <ul>
         <li><strong>Multi-account AWS / GCP / Azure Terraform:</strong> Checkov ships hundreds of cloud IAM, KMS, S3, and VPC checks. Keep Checkov for Terraform state and HCL.</li>
         <li><strong>Kubernetes &amp; Helm clusters:</strong> StackGuard does not parse K8s Deployments, RBAC manifests, or Helm templates.</li>
-        <li><strong>Running both together in CI:</strong> Teams that deploy Terraform infrastructure hosting Docker Compose + n8n + MCP agents run Checkov on <code>infra/*.tf</code> and <code>npx @oriancy/stackguard@0.4.3</code> on application compose, proxy, n8n, and MCP configs.</li>
+        <li><strong>Running both together in CI:</strong> Teams that deploy Terraform infrastructure hosting Docker Compose + n8n + MCP agents run Checkov on <code>infra/*.tf</code> and <code>npx @oriancy/stackguard@0.4.4</code> on application compose, proxy, n8n, and MCP configs.</li>
       </ul>
 
       <h2>Frequently Asked Questions</h2>
       <div class="faq-list">
         <div class="faq-item">
           <h3>Does Checkov audit Cursor mcp.json, Claude Desktop configs, or n8n workflows?</h3>
-          <p>No. Checkov focuses on cloud Infrastructure-as-Code formats such as Terraform, CloudFormation, Kubernetes manifests, Helm, Bicep, and Dockerfiles. StackGuard v0.4.3 provides 18 dedicated MCP rules (<code>MCP001–MCP018</code>) and 22 n8n workflow rules (<code>N8N001–N8N022</code>) alongside 18 Docker Compose and 16 Caddy/Traefik rules.</p>
+          <p>No. Checkov focuses on cloud Infrastructure-as-Code formats such as Terraform, CloudFormation, Kubernetes manifests, Helm, Bicep, and Dockerfiles. StackGuard v0.4.4 provides 18 dedicated MCP rules (<code>MCP001–MCP018</code>) and 22 n8n workflow rules (<code>N8N001–N8N022</code>) alongside 18 Docker Compose and 16 Caddy/Traefik rules.</p>
         </div>
         <div class="faq-item">
           <h3>Can StackGuard replace Checkov for AWS Terraform or Kubernetes repositories?</h3>
           <p>No. StackGuard intentionally does not parse Terraform HCL, CloudFormation, or Kubernetes YAML. Keep Checkov for multi-account cloud IaC and pair it with StackGuard for self-hosted AI agents, MCP servers, n8n workflows, Docker Compose, and Caddy/Traefik proxies.</p>
         </div>
         <div class="faq-item">
-          <h3>Does npx @oriancy/stackguard@0.4.3 send files or telemetry to any cloud service?</h3>
+          <h3>Does npx @oriancy/stackguard@0.4.4 send files or telemetry to any cloud service?</h3>
           <p>No. StackGuard executes 100% locally in Node.js or in your browser with zero telemetry, zero API keys, and zero outbound network calls during scans.</p>
         </div>
       </div>

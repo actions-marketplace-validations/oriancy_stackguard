@@ -207,6 +207,12 @@ fn format_audit_result_text(results: &[AuditResult], pro_enabled: bool) -> Strin
     let warns = summary.get("warnings").and_then(Value::as_u64).unwrap_or(0);
     let infos = summary.get("infos").and_then(Value::as_u64).unwrap_or(0);
 
+    if results.is_empty() {
+        return format!(
+            "StackGuard Local Audit ({mode}) — 0 file(s) audited — nothing was checked, so no score. Pass an MCP config, n8n export, Docker Compose or Caddy/Traefik file."
+        );
+    }
+
     let mut lines = vec![format!(
         "StackGuard Local Audit ({mode}) — {files_audited} file(s), avg score {avg}/100, {errs} error(s), {warns} warning(s), {infos} info(s)."
     )];
