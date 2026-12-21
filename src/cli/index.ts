@@ -218,13 +218,16 @@ function formatText(results: AuditResult[], baseDir: string, proEnabled: boolean
       lines.push(`  ${f.line}:${f.column}  ${f.severity.toUpperCase().padEnd(7)}  ${f.ruleId}  ${f.message}`);
     }
   }
-  const avgScore =
-    results.length > 0
-      ? Math.round(results.reduce((sum, r) => sum + r.score, 0) / results.length)
-      : 100;
-  lines.push(
-    `\nSummary: ${results.length} file(s) audited, ${total} finding(s) (${errorCount} error, ${warningCount} warning) · Avg score ${avgScore}/100.`,
-  );
+  if (results.length === 0) {
+    lines.push(
+      `\nSummary: 0 file(s) audited — nothing was checked, so no score. Pass an MCP config, n8n export, Docker Compose or Caddy/Traefik file.`,
+    );
+  } else {
+    const avgScore = Math.round(results.reduce((sum, r) => sum + r.score, 0) / results.length);
+    lines.push(
+      `\nSummary: ${results.length} file(s) audited, ${total} finding(s) (${errorCount} error, ${warningCount} warning) · Avg score ${avgScore}/100.`,
+    );
+  }
   if (!proEnabled && totalSuppressedPro > 0) {
     const allIds = [...suppressedIds].sort();
     const sampleIds = allIds.slice(0, 5);

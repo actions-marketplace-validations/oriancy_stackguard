@@ -47,7 +47,7 @@ test("stackguard --mcp handles initialize, tools/list, and ping cleanly", async 
   assert.equal(responses.length, 3);
   assert.equal(responses[0].id, 1);
   assert.equal(responses[0].result.serverInfo.name, "stackguard");
-  assert.equal(responses[0].result.serverInfo.version, "0.4.3");
+  assert.equal(responses[0].result.serverInfo.version, "0.4.4");
   assert.deepEqual(responses[1].result, {});
   const names = responses[2].result.tools.map((t) => t.name);
   assert.deepEqual(names, [

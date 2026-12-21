@@ -334,6 +334,43 @@ for (const fx of fixtures) {
   }
 }
 
+// Directory scans: n8n exports named after their workflow must be found, and an empty scan must not be scored
+for (const ws of [
+  {
+    name: "workspace_n8n_named_after_workflow",
+    file: "Lead sync.json",
+    content: JSON.stringify({
+      nodes: [
+        {
+          parameters: { path: "lead", authentication: "none" },
+          name: "Webhook",
+          type: "n8n-nodes-base.webhook",
+          typeVersion: 2,
+          position: [0, 0],
+        },
+      ],
+      connections: {},
+    }),
+    expected: "N8N001",
+  },
+  { name: "workspace_nothing_to_audit", file: "package.json", content: "{}", expected: "nothing was checked" },
+]) {
+  const dir = path.join(tmpDir, ws.name);
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, ws.file), ws.content, "utf8");
+  const args = ["scan", dir, "--free", "--fail-on", "none"];
+  const summaryOf = (out) => out.split("\n").filter((l) => /Summary:|N8N\d+/.test(l)).join("\n");
+  const nOut = summaryOf(spawnSync(process.execPath, [NODE_CLI, ...args], { encoding: "utf8" }).stdout);
+  const rOut = summaryOf(spawnSync(RUST_BIN, args, { encoding: "utf8" }).stdout);
+  if (nOut === rOut && nOut.includes(ws.expected)) {
+    console.log(`PASS [${ws.name}] same directory scan output`);
+    passed++;
+  } else {
+    console.error(`FAIL [${ws.name}]\nNODE: ${nOut}\nRUST: ${rOut}`);
+    failed++;
+  }
+}
+
 fs.rmSync(tmpDir, { recursive: true, force: true });
 console.log(`\nParity summary: ${passed}/${passed + failed} exact matches`);
 process.exit(failed > 0 ? 1 : 0);

@@ -1,4 +1,4 @@
-# StackGuard v0.4.3 — Organic Week 1 Launch & Distribution Kit (0 €)
+# StackGuard v0.4.4 — Organic Week 1 Launch & Distribution Kit (0 €)
 
 The free [browser scanner](https://stackguard.oriancy.com/#scanner) runs 74 rules locally (18 MCP, 22 n8n, 18 Docker Compose, 16 Caddy/Traefik). The [MIT core](https://github.com/oriancy/stackguard) is public. Describe the privacy guarantee precisely. Scanned files stay in the browser. The site uses Cloudflare Web Analytics.
 
@@ -20,7 +20,7 @@ Try the MCP sample in the browser, pin the package to an exact version and scan 
 
 In our December 16 sample of 154 public artifacts, MCP002 flagged unpinned `npx` packages in **11/18 MCP configs (61.1%)**. The other files were 120 n8n workflows and 16 infrastructure templates. One GitHub search explicitly included `npx`, so this sample can't estimate how common the problem is across MCP projects. The [benchmark](https://stackguard.oriancy.com/n8n-mcp-security-benchmark-2026.html) used v0.3.4.
 
-StackGuard v0.4.3 has a free [MIT core](https://github.com/oriancy/stackguard) and browser scanner. I sell a one-time Pro license ($29 Solo or $39.20 Founding Team) for the full rule set in the IDE and CLI, SARIF output and client reports.
+StackGuard v0.4.4 has a free [MIT core](https://github.com/oriancy/stackguard) and browser scanner. I sell a one-time Pro license ($29 Solo or $39.20 Founding Team) for the full rule set in the IDE and CLI, SARIF output and client reports.
 
 Which config would you expect to pass that the scanner flags? A redacted example would help me improve the rules.
 
@@ -44,7 +44,7 @@ Which config would you expect to pass that the scanner flags? A redacted example
   I wrote up the full 2026 production checklist with verification commands and `age` + Cloudflare R2 backup snippet here:
   https://stackguard.oriancy.com/n8n-security-audit-checklist.html
 
-  And if you want to test your own `*.n8n.json`, `docker-compose.yml`, and `Caddyfile` right now without uploading credentials to any server, I built **StackGuard v0.4.3** — a 100% client-side browser scanner (check DevTools Network tab: **0 bytes uploaded**):
+  And if you want to test your own `*.n8n.json`, `docker-compose.yml`, and `Caddyfile` right now without uploading credentials to any server, I built **StackGuard v0.4.4** — a 100% client-side browser scanner (check DevTools Network tab: **0 bytes uploaded**):
   - Dedicated n8n auditor (22 rules): https://stackguard.oriancy.com/n8n-workflow-security-audit.html
   - Full 74-rule stack scanner (n8n + Docker + Caddy/Traefik + MCP): https://stackguard.oriancy.com/#scanner
   - Local Homebrew CLI (`brew install oriancy/tap/stackguard && stackguard scan .`) & MIT repo: https://github.com/oriancy/stackguard
@@ -67,7 +67,7 @@ Which config would you expect to pass that the scanner flags? A redacted example
   - Public webhooks left on `authentication: "none"`, `allowUnauthorizedCerts: true`, or `$env` secrets in query strings.
   - Customer PII accidentally committed in `pinData` when versioning `*.n8n.json` in Git.
 
-  I put together a 2026 production audit checklist (including encrypted `age` + R2 backups) and a **100% in-browser, 0-upload AST scanner** (`v0.4.3`) that audits `*.n8n.json`, `docker-compose.yml`, and `Caddyfile`/`traefik.yml` locally in `< 10 ms`:
+  I put together a 2026 production audit checklist (including encrypted `age` + R2 backups) and a **100% in-browser, 0-upload AST scanner** (`v0.4.4`) that audits `*.n8n.json`, `docker-compose.yml`, and `Caddyfile`/`traefik.yml` locally in `< 10 ms`:
   - Checklist: https://stackguard.oriancy.com/n8n-security-audit-checklist.html
   - Free 0-upload n8n scanner: https://stackguard.oriancy.com/n8n-workflow-security-audit.html
   - Open-source MIT core / Homebrew CLI (`brew install oriancy/tap/stackguard && stackguard scan .`): https://github.com/oriancy/stackguard
@@ -76,7 +76,7 @@ Which config would you expect to pass that the scanner flags? A redacted example
 
 ### 3B. `r/mcp`
 - **Title:**
-  `Mapped OWASP Agentic risks to 18 static checks for .cursor/mcp.json & claude_desktop_config.json (0-upload browser scanner + Open VSX v0.4.3)`
+  `Mapped OWASP Agentic risks to 18 static checks for .cursor/mcp.json & claude_desktop_config.json (0-upload browser scanner + Open VSX v0.4.4)`
 - **Body:**
   Every time I review a shared `.cursor/mcp.json` or `claude_desktop_config.json`, the same 5 patterns show up:
   1. `npx -y @some/mcp-server` with no pinned version (silently executes latest upstream code on editor startup).
@@ -85,7 +85,7 @@ Which config would you expect to pass that the scanner flags? A redacted example
   4. Cleartext `http://` remote SSE servers or `0.0.0.0` listeners.
   5. Hidden `<IMPORTANT>` prompt-injection / tool-poisoning strings inside descriptions.
 
-  I mapped these directly to OWASP Agentic risk categories and built **StackGuard v0.4.3** (MIT Core + 0-upload browser linter + Open VSX extension):
+  I mapped these directly to OWASP Agentic risk categories and built **StackGuard v0.4.4** (MIT Core + 0-upload browser linter + Open VSX extension):
   - MCP & OWASP Agentic Checklist: https://stackguard.oriancy.com/mcp-owasp-agentic-checklist.html
   - Free 0-upload MCP scanner (`MCP001–MCP018`): https://stackguard.oriancy.com/mcp-security-scanner.html
   - Open VSX (`oriancy.stackguard`) & GitHub MIT source: https://github.com/oriancy/stackguard
@@ -101,7 +101,7 @@ Which config would you expect to pass that the scanner flags? A redacted example
   - `privileged: true`, writable `/var/run/docker.sock`, or missing `no-new-privileges:true`.
   - Traefik `api.insecure: true` / `exposedByDefault: true` or Caddy `admin 0.0.0.0:2019` and `file_server browse`.
 
-  I built **StackGuard v0.4.3** so you can audit `docker-compose.yml`, `Caddyfile`, and `traefik.yml`/`traefik.toml` locally without uploading your configs anywhere (literally disconnect Wi-Fi after page load and it keeps working):
+  I built **StackGuard v0.4.4** so you can audit `docker-compose.yml`, `Caddyfile`, and `traefik.yml`/`traefik.toml` locally without uploading your configs anywhere (literally disconnect Wi-Fi after page load and it keeps working):
   - Docker Compose Checker (18 rules): https://stackguard.oriancy.com/docker-compose-security-checker.html
   - Caddyfile & Traefik Hardening Linter (16 rules): https://stackguard.oriancy.com/caddy-traefik-hardening.html
   - Homebrew CLI (`brew install oriancy/tap/stackguard && stackguard scan .`) + MIT source: https://github.com/oriancy/stackguard
@@ -110,11 +110,11 @@ Which config would you expect to pass that the scanner flags? A redacted example
 
 ### 3D. `r/cursor`
 - **Title:**
-  `Shipped v0.4.3 of StackGuard on Open VSX: real-time 0-telemetry security Quick Fixes for .cursor/mcp.json, docker-compose.yml & n8n right inside Cursor`
+  `Shipped v0.4.4 of StackGuard on Open VSX: real-time 0-telemetry security Quick Fixes for .cursor/mcp.json, docker-compose.yml & n8n right inside Cursor`
 - **Body:**
   Cursor makes it super easy to wire up MCP servers and Docker Compose stacks—which also makes it super easy to accidentally commit a hardcoded key in `.cursor/mcp.json`, leave `npx -y` unpinned, or expose Postgres `5432` on `0.0.0.0`.
 
-  Just shipped **StackGuard v0.4.3** on Open VSX (`oriancy.stackguard`):
+  Just shipped **StackGuard v0.4.4** on Open VSX (`oriancy.stackguard`):
   ```bash
   cursor --install-extension oriancy.stackguard
   ```
@@ -194,7 +194,7 @@ Fixing Docker Compose is only layer 1. Modern AI automation repos typically comm
 
 ### Where Gitleaks & Trivy Stop — And Where Local AST Linting Starts
 
-| Layer / Threat | Gitleaks / TruffleHog | Trivy | StackGuard v0.4.3 |
+| Layer / Threat | Gitleaks / TruffleHog | Trivy | StackGuard v0.4.4 |
 |---|---|---|---|
 | Deep Git secret history | **Best in class** | Basic | Working tree only |
 | Container OS / Library CVEs | No | **Best in class** | No |
@@ -213,7 +213,7 @@ Keep **Gitleaks** for historical Git secrets and **Trivy** for container CVEs. A
   ```bash
   brew install oriancy/tap/stackguard && stackguard scan . --fail-on error
   ```
-- **Cursor / Windsurf / VSCodium (Open VSX `v0.4.3`):**
+- **Cursor / Windsurf / VSCodium (Open VSX `v0.4.4`):**
   ```bash
   cursor --install-extension oriancy.stackguard
   ```
@@ -231,7 +231,7 @@ Keep **Gitleaks** for historical Git secrets and **Trivy** for container CVEs. A
   `- [StackGuard](https://github.com/oriancy/stackguard) - 100% local, zero-upload static AST security linter (MIT core, Open VSX IDE extension, Homebrew CLI & browser scanner) for \`mcp.json\`, n8n workflows, Docker Compose, and Caddy/Traefik (18 dedicated MCP rules covering hardcoded keys, unpinned \`npx -y\`, \`--allow-all\`, \`~/.ssh\` mounts, and tool-poisoning patterns).`
 - **PR Title:** `Add StackGuard (local 0-upload static AST linter for mcp.json)`
 - **PR Body:**
-  Adds [StackGuard](https://github.com/oriancy/stackguard) (`v0.4.3`, MIT Core, Open VSX `oriancy.stackguard`) to the Security / Developer Tools section.
+  Adds [StackGuard](https://github.com/oriancy/stackguard) (`v0.4.4`, MIT Core, Open VSX `oriancy.stackguard`) to the Security / Developer Tools section.
   - 18 deterministic static AST checks specifically for `.cursor/mcp.json`, `.vscode/mcp.json`, and `claude_desktop_config.json` (`MCP001–MCP018`).
   - 100% local execution with 0 network egress (verifiable in source and browser scanner at `https://stackguard.oriancy.com/mcp-security-scanner.html`).
   - Installs via Open VSX (`oriancy.stackguard`) or Homebrew (`brew install oriancy/tap/stackguard`).
@@ -242,7 +242,7 @@ Keep **Gitleaks** for historical Git secrets and **Trivy** for container CVEs. A
   `- [StackGuard](https://github.com/oriancy/stackguard) - 100% local, zero-upload static security auditor for exported \`*.n8n.json\` workflows, \`docker-compose.yml\`, and Caddy/Traefik configs (22 n8n rules catching unauthenticated webhooks, command/SQL injection, TLS bypass, \`pinData\` leaks, and Docker UFW port 5678 traps).`
 - **PR Title:** `Add StackGuard (0-upload n8n workflow & Docker Compose security auditor)`
 - **PR Body:**
-  Adds [StackGuard](https://github.com/oriancy/stackguard) (`v0.4.3`, MIT Core) to the Tools / Security section.
+  Adds [StackGuard](https://github.com/oriancy/stackguard) (`v0.4.4`, MIT Core) to the Tools / Security section.
   - Audits exported `*.n8n.json` workflows (`N8N001–N8N022`), `docker-compose.yml` (`DKR001–DKR018`, including `N8N_ENCRYPTION_KEY` & UFW bypass), and `Caddyfile`/`traefik.yml` (`PRX001–PRX016`).
   - Includes a free 0-upload browser scanner (`https://stackguard.oriancy.com/n8n-workflow-security-audit.html`), Homebrew CLI, and Open VSX extension.
 
@@ -252,6 +252,6 @@ Keep **Gitleaks** for historical Git secrets and **Trivy** for container CVEs. A
   `- [StackGuard](https://github.com/oriancy/stackguard) - Local zero-upload static AST security linter for \`docker-compose.yml\`, \`Caddyfile\`, \`traefik.yml\`, n8n workflows, and MCP configs (catches 0.0.0.0 UFW bypasses, \`privileged: true\`, writable \`docker.sock\`, exposed Traefik/Caddy admin APIs; MIT core, Homebrew CLI, Open VSX extension).`
 - **PR Title:** `Add StackGuard (local static AST linter for docker-compose.yml & Caddy/Traefik)`
 - **PR Body:**
-  Adds [StackGuard](https://github.com/oriancy/stackguard) (`v0.4.3`, MIT Core) under Security / Linters.
+  Adds [StackGuard](https://github.com/oriancy/stackguard) (`v0.4.4`, MIT Core) under Security / Linters.
   - 34 combined Docker Compose + Caddy/Traefik rules (`DKR001–DKR018`, `PRX001–PRX016`) catching `0.0.0.0` UFW bypasses, `privileged: true`, `/var/run/docker.sock`, Traefik `api.insecure: true`, and Caddy exposed admin APIs.
   - 100% offline execution (`brew install oriancy/tap/stackguard && stackguard scan .`), Open VSX IDE Quick Fixes, and free 0-upload browser checker (`https://stackguard.oriancy.com/docker-compose-security-checker.html`).

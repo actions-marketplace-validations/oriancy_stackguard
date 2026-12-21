@@ -317,7 +317,7 @@
       "applicationCategory": "DeveloperApplication",
       "applicationSubCategory": "Security Linter",
       "operatingSystem": "Web, Windows, macOS, Linux",
-      "softwareVersion": "0.4.3",
+      "softwareVersion": "0.4.4",
       "url": "https://stackguard.oriancy.com/checker.html",
       "browserRequirements": "Modern browser with JavaScript enabled; runs 100% locally with zero network egress.",
       "description": "Free 100% client-side security checker for mcp.json and docker-compose.yml configurations. Runs StackGuard's deterministic TypeScript AST engine directly in your browser with 0 bytes uploaded and instant line-by-line remediation links.",
@@ -363,7 +363,7 @@
           "name": "Does this MCP and Docker Compose security checker upload my config to a server?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "No. The StackGuard v0.4.3 AST engine runs 100% inside your browser tab via scanner-bundle.js. Zero bytes of your mcp.json or docker-compose.yml ever leave your device, and no login or API key is required."
+            "text": "No. The StackGuard v0.4.4 AST engine runs 100% inside your browser tab via scanner-bundle.js. Zero bytes of your mcp.json or docker-compose.yml ever leave your device, and no login or API key is required."
           }
         },
         {
@@ -379,7 +379,7 @@
           "name": "How do I run the exact same checks in my local terminal or GitHub Actions CI?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Run npx @oriancy/stackguard@0.4.3 scan . locally in any repository, or add uses: oriancy/stackguard@v0.4.3 to your GitHub Actions workflow to block risky pull requests and upload SARIF 2.1.0 alerts to GitHub Code Scanning."
+            "text": "Run npx @oriancy/stackguard@0.4.4 scan . locally in any repository, or add uses: oriancy/stackguard@v0.4.4 to your GitHub Actions workflow to block risky pull requests and upload SARIF 2.1.0 alerts to GitHub Code Scanning."
           }
         },
         {
@@ -446,7 +446,7 @@
     </header>
 
     <main class="wrap">
-      <span class="kicker">v0.4.3 · 100% Client-Side AST Checker · 0 Egress · 0 Login</span>
+      <span class="kicker">v0.4.4 · 100% Client-Side AST Checker · 0 Egress · 0 Login</span>
       <h1>Audit your MCP, n8n, and Docker configs — for your stack or your clients.</h1>
       <p class="lead">
         Scan before production. All 74 rules are free in the browser, with a <strong>/100 security score</strong>
@@ -762,7 +762,7 @@
               <h3>1. Local CLI (npm / npx)</h3>
               <button type="button" class="copy-btn" data-copy-target="snippet-npx">Copy</button>
             </div>
-            <pre id="snippet-npx" class="code-block">npx @oriancy/stackguard@0.4.3 scan .</pre>
+            <pre id="snippet-npx" class="code-block">npx @oriancy/stackguard@0.4.4 scan .</pre>
           </div>
 
           <div class="copy-card">
@@ -770,7 +770,7 @@
               <h3>2. GitHub Actions PR Gate (SARIF 2.1.0)</h3>
               <button type="button" class="copy-btn" data-copy-target="snippet-gha">Copy</button>
             </div>
-            <pre id="snippet-gha" class="code-block">- uses: oriancy/stackguard@v0.4.3
+            <pre id="snippet-gha" class="code-block">- uses: oriancy/stackguard@v0.4.4
   with:
     path: .
     fail-on: error
@@ -797,7 +797,7 @@
           <div class="checker-pro-col">
             <strong>Pro ($29 Solo / $39.20 Team Founding — One-Time)</strong>
             <ul>
-              <li><strong>All 74 rules</strong> in IDE &amp; CLI (<code>npx @oriancy/stackguard@0.4.3</code>)</li>
+              <li><strong>All 74 rules</strong> in IDE &amp; CLI (<code>npx @oriancy/stackguard@0.4.4</code>)</li>
               <li>Automated GitHub / GitLab <strong>CI SARIF 2.1.0</strong> PR gates</li>
               <li><strong>Client Compliance HTML/PDF Report</strong> (SOC 2 / ISO / DORA, SHA-256) · <a href="/sample-audit-report.html">Preview sample report &rarr;</a></li>
             </ul>
@@ -838,7 +838,7 @@
         <div class="faq-item">
           <h3>Does this MCP and Docker Compose security checker upload my config to a server?</h3>
           <p>
-            No. The StackGuard v0.4.3 AST engine runs 100% inside your browser tab via <code>scanner-bundle.js</code>. Zero bytes of your <code>mcp.json</code> or <code>docker-compose.yml</code> ever leave your device, and no login or API key is required.
+            No. The StackGuard v0.4.4 AST engine runs 100% inside your browser tab via <code>scanner-bundle.js</code>. Zero bytes of your <code>mcp.json</code> or <code>docker-compose.yml</code> ever leave your device, and no login or API key is required.
           </p>
         </div>
         <div class="faq-item">
@@ -850,7 +850,7 @@
         <div class="faq-item">
           <h3>How do I run the exact same checks in my local terminal or GitHub Actions CI?</h3>
           <p>
-            Run <code>npx @oriancy/stackguard@0.4.3 scan .</code> locally in any repository, or add <code>uses: oriancy/stackguard@v0.4.3</code> to your GitHub Actions workflow to fail risky pull requests and publish SARIF 2.1.0 alerts to GitHub Code Scanning.
+            Run <code>npx @oriancy/stackguard@0.4.4 scan .</code> locally in any repository, or add <code>uses: oriancy/stackguard@v0.4.4</code> to your GitHub Actions workflow to fail risky pull requests and publish SARIF 2.1.0 alerts to GitHub Code Scanning.
           </p>
         </div>
         <div class="faq-item">
@@ -863,9 +863,9 @@
 
       <section class="capture-band ep-proof-band" aria-label="Offline CLI and GitHub MIT Core">
         <div class="capture-copy">
-          <p class="capture-kicker">OFFLINE CLI &amp; CI GATE · MIT CORE v0.4.3</p>
+          <p class="capture-kicker">OFFLINE CLI &amp; CI GATE · MIT CORE v0.4.4</p>
           <h2>Automate this 74-rule check in your terminal or GitHub Actions</h2>
-          <p>Run <code>npx @oriancy/stackguard@0.4.3 scan .</code> locally, inspect the <a href="/sample-audit-report.html">white-label PDF audit sample</a>, or star the open-source MIT engine on GitHub.</p>
+          <p>Run <code>npx @oriancy/stackguard@0.4.4 scan .</code> locally, inspect the <a href="/sample-audit-report.html">white-label PDF audit sample</a>, or star the open-source MIT engine on GitHub.</p>
         </div>
         <div class="ep-proof-actions">
           <a class="capture-submit ep-proof-cta" href="https://github.com/oriancy/stackguard" target="_blank" rel="noopener">Star MIT Core on GitHub ↗</a>
@@ -896,8 +896,8 @@
     </footer>
 
     <script defer src="/scanner-bundle.js"></script>
-    <script defer src="/waitlist.js?v=0.4.3-cro1"></script>
-    <script defer src="/audit-pack.js?v=0.4.3-cro1"></script>
-    <script defer src="/checker-ui.js?v=0.4.3-sev1"></script>
+    <script defer src="/waitlist.js?v=0.4.4-cro1"></script>
+    <script defer src="/audit-pack.js?v=0.4.4-cro1"></script>
+    <script defer src="/checker-ui.js?v=0.4.4-sev1"></script>
   </body>
 </html>

@@ -21,7 +21,7 @@
     <meta name="twitter:title" content="n8n Self-Hosted Security Checklist: Docker UFW, Reverse Proxy &amp; StackGuard" />
     <meta
       name="twitter:description"
-      content="Stop Docker UFW bypasses, unauthenticated webhooks, SSRF, and missing N8N_ENCRYPTION_KEY with one local npx @oriancy/stackguard@0.4.3 audit."
+      content="Stop Docker UFW bypasses, unauthenticated webhooks, SSRF, and missing N8N_ENCRYPTION_KEY with one local npx @oriancy/stackguard@0.4.4 audit."
     />
     <meta name="twitter:image" content="https://stackguard.oriancy.com/og.png" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -58,7 +58,7 @@
       "name": "StackGuard",
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "Windows, macOS, Linux, Web",
-      "softwareVersion": "0.4.3",
+      "softwareVersion": "0.4.4",
       "url": "https://stackguard.oriancy.com/",
       "downloadUrl": "https://open-vsx.org/extension/oriancy/stackguard"
     },
@@ -103,7 +103,7 @@
           "name": "How do I audit my n8n Docker Compose, Caddyfile, and exported workflows in one pass?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Run npx @oriancy/stackguard@0.4.3 scan . --fail-on error in the directory containing docker-compose.yml, Caddyfile or traefik.yml, and your exported *.n8n.json workflows. All 56 Docker, Proxy, and n8n rules execute locally with zero upload."
+            "text": "Run npx @oriancy/stackguard@0.4.4 scan . --fail-on error in the directory containing docker-compose.yml, Caddyfile or traefik.yml, and your exported *.n8n.json workflows. All 56 Docker, Proxy, and n8n rules execute locally with zero upload."
           }
         }
       ]
@@ -142,10 +142,10 @@
       <nav class="breadcrumb-nav" aria-label="Breadcrumb">
         <a href="/">Home</a> &rsaquo; <a href="/n8n-workflow-security-audit.html">n8n Security</a> &rsaquo; <span>Self-Hosted Security Checklist</span>
       </nav>
-      <p class="kicker">BOFU Hardening Runbook · n8n + Docker + UFW + Caddy · StackGuard v0.4.3</p>
+      <p class="kicker">BOFU Hardening Runbook · n8n + Docker + UFW + Caddy · StackGuard v0.4.4</p>
       <h1>n8n Self-Hosted Security Checklist: Docker UFW, Reverse Proxy &amp; StackGuard Audit</h1>
       <p class="lead">
-        Most self-hosted n8n breaches happen across three seams: Docker bypassing UFW to expose Postgres/Redis, misconfigured Caddy/Traefik TLS headers, and unauthenticated or SSRF-vulnerable n8n workflows. Verify all three layers locally in one pass with <code>npx @oriancy/stackguard@0.4.3</code>.
+        Most self-hosted n8n breaches happen across three seams: Docker bypassing UFW to expose Postgres/Redis, misconfigured Caddy/Traefik TLS headers, and unauthenticated or SSRF-vulnerable n8n workflows. Verify all three layers locally in one pass with <code>npx @oriancy/stackguard@0.4.4</code>.
       </p>
 
       <div class="cta-row">
@@ -158,10 +158,10 @@
 
       <h2>1. One-Command Full-Stack Audit</h2>
       <pre class="code-block"># Scan docker-compose.yml + Caddyfile/traefik.yml + exported *.n8n.json workflows locally
-npx @oriancy/stackguard@0.4.3 scan . --fail-on error
+npx @oriancy/stackguard@0.4.4 scan . --fail-on error
 
 # Generate client-ready SOC 2 / ISO 27001 / DORA print-PDF report
-npx @oriancy/stackguard@0.4.3 scan . --html-out n8n-security-audit.html --client "Production VPS"</pre>
+npx @oriancy/stackguard@0.4.4 scan . --html-out n8n-security-audit.html --client "Production VPS"</pre>
 
       <h2>2. Layer-by-Layer Security Checklist (Verified StackGuard Rules)</h2>
       <div class="vs-table-wrap">
@@ -214,7 +214,7 @@ ss -tulpn | grep -E ':(5432|6379|5678)\b'
 # Expected output: empty (or strictly 127.0.0.1 if tunnelled locally)
 
 # Pair with StackBlueprint's pinned Postgres 17 + Redis 7 + Caddy production starter
-git clone https://github.com/oriancy/n8n-production-starter.git &amp;&amp; npx @oriancy/stackguard@0.4.3 scan n8n-production-starter</pre>
+git clone https://github.com/oriancy/n8n-production-starter.git &amp;&amp; npx @oriancy/stackguard@0.4.4 scan n8n-production-starter</pre>
 
       <h2>Frequently Asked Questions</h2>
       <div class="faq-list">
@@ -228,7 +228,7 @@ git clone https://github.com/oriancy/n8n-production-starter.git &amp;&amp; npx @
         </div>
         <div class="faq-item">
           <h3>How do I audit my n8n Docker Compose, Caddyfile, and exported workflows in one pass?</h3>
-          <p>Run <code>npx @oriancy/stackguard@0.4.3 scan . --fail-on error</code> in your deployment repo. All 56 Docker, Proxy, and n8n AST rules run locally in milliseconds with zero cloud upload.</p>
+          <p>Run <code>npx @oriancy/stackguard@0.4.4 scan . --fail-on error</code> in your deployment repo. All 56 Docker, Proxy, and n8n AST rules run locally in milliseconds with zero cloud upload.</p>
         </div>
       </div>
 

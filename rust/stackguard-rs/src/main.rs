@@ -370,20 +370,23 @@ fn format_text(results: &[AuditResult], base_dir: &Path, pro_enabled: bool) -> S
         }
     }
 
-    let avg_score = if results.is_empty() {
-        100
+    if results.is_empty() {
+        lines.push(
+            "\nSummary: 0 file(s) audited — nothing was checked, so no score. Pass an MCP config, n8n export, Docker Compose or Caddy/Traefik file."
+                .to_string(),
+        );
     } else {
         let sum: u64 = results.iter().map(|r| u64::from(r.score)).sum();
-        ((sum as f64) / (results.len() as f64)).round() as u32
-    };
-    lines.push(format!(
-        "\nSummary: {} file(s) audited, {} finding(s) ({} error, {} warning) · Avg score {}/100.",
-        results.len(),
-        total,
-        error_count,
-        warning_count,
-        avg_score
-    ));
+        let avg_score = ((sum as f64) / (results.len() as f64)).round() as u32;
+        lines.push(format!(
+            "\nSummary: {} file(s) audited, {} finding(s) ({} error, {} warning) · Avg score {}/100.",
+            results.len(),
+            total,
+            error_count,
+            warning_count,
+            avg_score
+        ));
+    }
 
     if !pro_enabled && total_suppressed_pro > 0 {
         let mut all_ids: Vec<String> = suppressed_ids.into_iter().collect();

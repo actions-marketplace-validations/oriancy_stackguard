@@ -156,7 +156,7 @@
         <a href="/">Home</a> &rsaquo; <span>StackGuard vs Trivy &amp; Hadolint</span>
       </nav>
       
-    <p class="kicker">Factual Engineering Comparison · v0.4.3 · Updated December 2026</p>
+    <p class="kicker">Factual Engineering Comparison · v0.4.4 · Updated December 2026</p>
     <h1>StackGuard vs. Trivy &amp; Hadolint: Honest Container &amp; AI Stack Comparison</h1>
     <div class="answer-capsule">
       <strong>Executive Verdict:</strong> Use <strong>Hadolint</strong> to lint <code>Dockerfile</code> instructions with ShellCheck, use <strong>Trivy</strong> to scan built container images for OS/package CVEs, and use <strong>StackGuard</strong> to statically audit the runtime glue they do not deeply cover: <code>docker-compose.yml</code> hardening (18 rules), <code>mcp.json</code> (18 rules), n8n workflows (22 rules), and Caddy/Traefik reverse proxies (16 rules) with 0-upload local execution.
@@ -209,8 +209,8 @@ hadolint Dockerfile
 # 2. Scan built container images for OS/library CVEs (Trivy)
 trivy image --severity HIGH,CRITICAL ghcr.io/your-org/app:1.4.0
 
-# 3. Audit Docker Compose, MCP, n8n, and Caddy/Traefik configs locally (StackGuard v0.4.3)
-npx @oriancy/stackguard@0.4.3 scan . --free --sarif-out stackguard.sarif</code></pre>
+# 3. Audit Docker Compose, MCP, n8n, and Caddy/Traefik configs locally (StackGuard v0.4.4)
+npx @oriancy/stackguard@0.4.4 scan . --free --sarif-out stackguard.sarif</code></pre>
 
     <h2>Frequently Asked Questions</h2>
     <div class="faq-list">

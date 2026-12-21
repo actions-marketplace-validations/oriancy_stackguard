@@ -14,11 +14,11 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 const CLI = path.join(ROOT, "dist", "cli.js");
 
-test("stackguard-cli --version and --help report dynamic package.json version 0.4.3", () => {
+test("stackguard-cli --version and --help report dynamic package.json version 0.4.4", () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8"));
   const ver = execFileSync(process.execPath, [CLI, "--version"], { encoding: "utf8" }).trim();
   assert.equal(ver, pkg.version);
-  assert.equal(ver, "0.4.3");
+  assert.equal(ver, "0.4.4");
 
   const help = execFileSync(process.execPath, [CLI, "--help"], { encoding: "utf8" });
   assert.ok(help.includes(`StackGuard CLI v${pkg.version}`), "help includes dynamic version");
@@ -258,5 +258,40 @@ test("Zero sebastienborne42 or broken legacy VS Marketplace references in core r
       !content.includes("itemName=sebastienborne42.stackguard"),
       `${rel} must not contain broken legacy VS Marketplace publisher URL`,
     );
+  }
+});
+
+test("directory scan finds n8n exports named after their workflow and never scores an empty scan", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "stackguard-n8n-"));
+  try {
+    fs.writeFileSync(path.join(dir, "package.json"), JSON.stringify({ name: "x" }));
+    const empty = spawnSync(process.execPath, [CLI, "scan", dir], { encoding: "utf8" });
+    assert.equal(empty.status, 0);
+    assert.match(empty.stdout, /0 file\(s\) audited — nothing was checked/);
+    assert.doesNotMatch(empty.stdout, /100\/100/);
+
+    fs.writeFileSync(
+      path.join(dir, "Lead sync.json"),
+      JSON.stringify({
+        name: "Lead sync",
+        nodes: [
+          {
+            parameters: { path: "lead", httpMethod: "POST", authentication: "none" },
+            name: "Webhook",
+            type: "n8n-nodes-base.webhook",
+            typeVersion: 2,
+            position: [0, 0],
+          },
+        ],
+        connections: {},
+      }),
+    );
+    const found = spawnSync(process.execPath, [CLI, "scan", dir], { encoding: "utf8" });
+    assert.equal(found.status, 1);
+    assert.match(found.stdout, /Lead sync\.json \[N8N\]/);
+    assert.match(found.stdout, /N8N001/);
+    assert.match(found.stdout, /1 file\(s\) audited/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
   }
 });

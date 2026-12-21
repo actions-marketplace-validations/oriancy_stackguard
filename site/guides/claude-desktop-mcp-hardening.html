@@ -15,7 +15,7 @@
     <meta property="og:title" content="Claude Desktop claude_desktop_config.json Hardening Guide | StackGuard" />
     <meta
       property="og:description"
-      content="Audit claude_desktop_config.json offline with npx @oriancy/stackguard@0.4.3 to prevent secret leaks, full-home filesystem mounts, and unpinned MCP packages."
+      content="Audit claude_desktop_config.json offline with npx @oriancy/stackguard@0.4.4 to prevent secret leaks, full-home filesystem mounts, and unpinned MCP packages."
     />
     <meta property="og:image" content="https://stackguard.oriancy.com/og.png" />
     <meta property="og:image:width" content="1200" />
@@ -37,7 +37,7 @@
     {
       "@type": "TechArticle",
       "headline": "Hardening claude_desktop_config.json & Local MCP Servers (2026)",
-      "description": "Step-by-step security runbook for auditing Claude Desktop claude_desktop_config.json files on macOS and Windows using StackGuard v0.4.3 local AST checks.",
+      "description": "Step-by-step security runbook for auditing Claude Desktop claude_desktop_config.json files on macOS and Windows using StackGuard v0.4.4 local AST checks.",
       "url": "https://stackguard.oriancy.com/guides/claude-desktop-mcp-hardening.html",
       "datePublished": "2026-12-08",
       "dateModified": "2026-12-08",
@@ -61,7 +61,7 @@
       "name": "StackGuard",
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "Windows, macOS, Linux, Web",
-      "softwareVersion": "0.4.3",
+      "softwareVersion": "0.4.4",
       "url": "https://stackguard.oriancy.com/",
       "downloadUrl": "https://open-vsx.org/extension/oriancy/stackguard"
     },
@@ -90,7 +90,7 @@
           "name": "Where is claude_desktop_config.json stored on macOS and Windows?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "On macOS, Claude Desktop reads ~/Library/Application Support/Claude/claude_desktop_config.json. On Windows, it reads %APPDATA%\\Claude\\claude_desktop_config.json. Both paths can be scanned directly offline with npx @oriancy/stackguard@0.4.3."
+            "text": "On macOS, Claude Desktop reads ~/Library/Application Support/Claude/claude_desktop_config.json. On Windows, it reads %APPDATA%\\Claude\\claude_desktop_config.json. Both paths can be scanned directly offline with npx @oriancy/stackguard@0.4.4."
           }
         },
         {
@@ -145,7 +145,7 @@
       <nav class="breadcrumb-nav" aria-label="Breadcrumb">
         <a href="/">Home</a> &rsaquo; <a href="/mcp-security-scanner.html">MCP Security</a> &rsaquo; <span>Claude Desktop MCP Hardening</span>
       </nav>
-      <p class="kicker">BOFU Hardening Guide · Claude Desktop · StackGuard v0.4.3</p>
+      <p class="kicker">BOFU Hardening Guide · Claude Desktop · StackGuard v0.4.4</p>
       <h1>Hardening <code>claude_desktop_config.json</code> &amp; Local MCP Servers</h1>
       <p class="lead">
         Claude Desktop launches every server in <code>claude_desktop_config.json</code> directly on your workstation as a local subprocess. One unpinned <code>uvx</code>/<code>npx</code> package, an overly broad home-directory mount, or a TLS override exposes local credentials without warning. Audit your config locally in 1 second with zero uploads.
@@ -161,13 +161,13 @@
 
       <h2>1. Scan Your Local <code>claude_desktop_config.json</code> Offline</h2>
       <pre class="code-block"># macOS
-npx @oriancy/stackguard@0.4.3 scan "$HOME/Library/Application Support/Claude/claude_desktop_config.json"
+npx @oriancy/stackguard@0.4.4 scan "$HOME/Library/Application Support/Claude/claude_desktop_config.json"
 
 # Windows PowerShell
-npx @oriancy/stackguard@0.4.3 scan "$env:APPDATA\Claude\claude_desktop_config.json"
+npx @oriancy/stackguard@0.4.4 scan "$env:APPDATA\Claude\claude_desktop_config.json"
 
 # Export an executive HTML/PDF report for endpoint compliance reviews
-npx @oriancy/stackguard@0.4.3 scan "$HOME/Library/Application Support/Claude/claude_desktop_config.json" \
+npx @oriancy/stackguard@0.4.4 scan "$HOME/Library/Application Support/Claude/claude_desktop_config.json" \
   --html-out claude-mcp-audit.html</pre>
 
       <h2>2. Top 6 Local MCP Misconfigurations &amp; Exact Fixes</h2>
@@ -238,7 +238,7 @@ npx @oriancy/stackguard@0.4.3 scan "$HOME/Library/Application Support/Claude/cla
       <div class="faq-list">
         <div class="faq-item">
           <h3>Where is claude_desktop_config.json stored on macOS and Windows?</h3>
-          <p>On macOS: <code>~/Library/Application Support/Claude/claude_desktop_config.json</code>. On Windows: <code>%APPDATA%\Claude\claude_desktop_config.json</code>. Scan either file offline with <code>npx @oriancy/stackguard@0.4.3</code>.</p>
+          <p>On macOS: <code>~/Library/Application Support/Claude/claude_desktop_config.json</code>. On Windows: <code>%APPDATA%\Claude\claude_desktop_config.json</code>. Scan either file offline with <code>npx @oriancy/stackguard@0.4.4</code>.</p>
         </div>
         <div class="faq-item">
           <h3>Why is exposing your home directory (~) to a Claude Desktop filesystem MCP server dangerous?</h3>
