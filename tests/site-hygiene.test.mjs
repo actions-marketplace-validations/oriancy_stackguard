@@ -441,3 +441,16 @@ test("Show HN et les pages publiques distinguent les fichiers MCP des autres art
     assert.ok(!text.replaceAll(claim, "").includes(`${rule.affectedPct}%`));
   }
 });
+
+test("Anti-regression: zero dead archived YouTube links across site/ and live CLI/GitHub proof on index + checker", () => {
+  const archivedYtRe = /youtu\.be\/(?:-yrVAMUxhJs|RsEZzICthsw|8jOFdbDI9ns|aECKQB-i4E0)|youtube\.com\/embed\/(?:-yrVAMUxhJs|RsEZzICthsw|8jOFdbDI9ns|aECKQB-i4E0)|@stackblueprint-hq/i;
+  for (const file of listSiteTextFiles(SITE_DIR).filter((f) => f.endsWith(".html"))) {
+    const html = fs.readFileSync(file, "utf8");
+    assert.doesNotMatch(html, archivedYtRe, `Dead archived YouTube reference found in ${path.relative(ROOT, file)}`);
+  }
+  for (const page of ["site/index.html", "site/checker.html"]) {
+    const html = fs.readFileSync(path.join(ROOT, page), "utf8");
+    assert.ok(html.includes("https://github.com/oriancy/stackguard"), `${page} missing GitHub MIT Core CTA`);
+    assert.ok(html.includes(`npx @oriancy/stackguard@${PRODUCT_VERSION} scan .`), `${page} missing offline CLI snippet`);
+  }
+});
