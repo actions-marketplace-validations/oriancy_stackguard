@@ -57,6 +57,34 @@ function isPrefetchOrPreview(request) {
   return /\b(?:prefetch|prerender|preview)\b/i.test(sp);
 }
 
+function hasHumanCheckoutSignal(request, incomingUrl) {
+  if (incomingUrl.searchParams.get("intent") === "click") return true;
+  if ((request.headers.get("sec-fetch-user") || "").trim() === "?1") return true;
+  const rawRef = request.headers.get("referer") || "";
+  if (rawRef) {
+    try {
+      const refUrl = new URL(rawRef);
+      if (refUrl.protocol === "https:" && refUrl.hostname.toLowerCase() === "stackguard.oriancy.com") {
+        return true;
+      }
+    } catch {
+      // ignore invalid referer
+    }
+  }
+  return false;
+}
+
+function buildCheckoutConfirmHtml(incomingUrl) {
+  const confirmUrl = new URL(incomingUrl.href);
+  confirmUrl.searchParams.set("intent", "click");
+  const safePath = `${confirmUrl.pathname}${confirmUrl.search}`
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>StackGuard Pro Checkout · Oriancy</title></head><body style="font-family:system-ui,sans-serif;max-width:480px;margin:64px auto;padding:20px;line-height:1.5;color:#141413;background:#F7F5F0"><h1 style="font-size:1.35rem;margin-bottom:12px">Continue to StackGuard Pro Checkout</h1><p>Click below to open Polar.sh (Merchant of Record · VAT invoice · 14-day refund · instant license key).</p><p style="margin-top:20px"><a href="${safePath}" rel="nofollow noopener" style="display:inline-block;padding:12px 20px;background:#141413;color:#F7F5F0;text-decoration:none;border-radius:8px;font-weight:600">Continue to Polar.sh &rarr;</a></p><p style="margin-top:16px"><a href="/#pricing" style="color:#4A4A46">Back to stackguard.oriancy.com</a></p></body></html>`;
+}
+
 function isPolarHost(hostname) {
   return hostname === "buy.polar.sh" || hostname === "polar.sh";
 }
@@ -314,6 +342,15 @@ export default {
       }
       if (isBotOrScanner(request, destination, url)) {
         return new Response(null, { status: 403, headers });
+      }
+      if (isPolarHost(new URL(destination).hostname)) {
+        if (method === "HEAD") {
+          return new Response(null, { status: 204, headers });
+        }
+        if (request.cf && !hasHumanCheckoutSignal(request, url)) {
+          headers.set("Content-Type", "text/html; charset=utf-8");
+          return new Response(buildCheckoutConfirmHtml(url), { status: 200, headers });
+        }
       }
       headers.set("Location", buildRedirectLocation(destination, url, request));
       return new Response(null, { status: 302, headers });
