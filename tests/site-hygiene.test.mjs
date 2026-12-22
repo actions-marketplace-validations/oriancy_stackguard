@@ -306,9 +306,10 @@ test("site-worker /go/* bloque les robots et redirige les visiteurs en GET et HE
       }
       for (const ua of browsers) {
         const redirect = await worker.fetch(request(ua));
-        assert.equal(redirect.status, 302, `${method} /go/${route} · ${ua}`);
-        assert.ok(redirect.headers.has("Location"));
-        if (route === "agency") {
+        const isPolarHead = polarRoutes.has(route) && method === "HEAD";
+        assert.equal(redirect.status, isPolarHead ? 204 : 302, `${method} /go/${route} · ${ua}`);
+        assert.equal(redirect.headers.has("Location"), !isPolarHead);
+        if (route === "agency" && !isPolarHead) {
           const location = new URL(redirect.headers.get("Location"));
           assert.equal(location.searchParams.get("utm_content"), "agency", `${method} /go/agency · ${ua}`);
           assert.equal(location.searchParams.get("discount_code"), "FOUNDING");
