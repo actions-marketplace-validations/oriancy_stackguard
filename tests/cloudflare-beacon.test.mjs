@@ -496,3 +496,27 @@ test("T-01 /go/* : 403 sur &amp; brut, attribution ?s=sg-* (utm_source/medium/ca
   assert.equal(crossLoc.searchParams.get("utm_source"), null);
   assert.equal(crossLoc.searchParams.get("utm_campaign"), null);
 });
+
+test("Polar Checkout Leak gate: HEAD -> 204, bare edge GET without Sec-Fetch-User/Referer/intent -> 200 interstitial, human click -> 302", async () => {
+  const { default: worker } = await import("../deploy/site-worker/index.mjs");
+  const browserHeaders = { "user-agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/131.0.0.0" };
+
+  const rHead = await worker.fetch(new Request("https://stackguard.oriancy.com/go/team", { method: "HEAD", headers: browserHeaders }));
+  assert.equal(rHead.status, 204);
+  assert.equal(rHead.headers.get("Location"), null);
+
+  const bareEdgeReq = new Request("https://stackguard.oriancy.com/go/team?s=sg-home", { headers: browserHeaders });
+  Object.defineProperty(bareEdgeReq, "cf", { value: { colo: "CDG" } });
+  const rBare = await worker.fetch(bareEdgeReq);
+  assert.equal(rBare.status, 200);
+  assert.equal(rBare.headers.get("Location"), null);
+  assert.match(await rBare.text(), /intent=click/);
+
+  const humanEdgeReq = new Request("https://stackguard.oriancy.com/go/team?s=sg-home", {
+    headers: { ...browserHeaders, "sec-fetch-user": "?1" },
+  });
+  Object.defineProperty(humanEdgeReq, "cf", { value: { colo: "CDG" } });
+  const rHuman = await worker.fetch(humanEdgeReq);
+  assert.equal(rHuman.status, 302);
+  assert.match(rHuman.headers.get("Location") || "", /^https:\/\/buy\.polar\.sh\//);
+});
