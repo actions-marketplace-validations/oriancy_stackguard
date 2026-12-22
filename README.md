@@ -50,6 +50,7 @@ The MIT CLI, browser scanner and core IDE rules run locally. The site uses Cloud
 
 - **Free browser scanner & sample deliverables:** [stackguard.oriancy.com/#scanner](https://stackguard.oriancy.com/?s=gh-sg#scanner) · [Sample HTML/PDF Report](https://stackguard.oriancy.com/sample-audit-report.html)
 - **Direct 1-click Pro Pack licensing (zero subscription):** [Pro Solo — `$29`](https://stackguard.oriancy.com/go/solo?s=gh-sg) · [Pro Team — `$39.20` Founding (`-20%`, reg. `$49`)](https://stackguard.oriancy.com/go/team?s=gh-sg) · [Compare all tiers](https://stackguard.oriancy.com/?s=gh-sg#pricing)
+- **Done-For-You n8n Workflow Security Fix (`€49` flat, 3 business days, refunded if late):** [Order fixed n8n workflow + audit report](https://oriancy.com/services.html#securite-n8n)
 - **Billing terms:** One-time purchase processed via Polar.sh (Merchant of Record, VAT/Sales Tax invoice, 14-day refund policy, 14-day offline license cache).
 
 <details>

@@ -641,9 +641,17 @@
       latestAuditSummary = formatAuditSummary(report);
       var preview = document.getElementById("checker-pdf-summary-preview");
       if (preview) {
-        preview.textContent = latestAuditSummary
-          ? "Local audit snapshot: " + latestAuditSummary
-          : "Run an audit above to generate your local score summary.";
+        if (latestAuditSummary && report && Array.isArray(report.findings) && report.findings.length > 0) {
+          var errors = report.findings.filter(function (f) { return f.severity === "error"; }).length;
+          var extra = report.mode === "n8n"
+            ? " · Need this n8n workflow fixed in 3 business days? €49 flat (services.html#securite-n8n)."
+            : " · Block across all repos in CI (SARIF) & export white-label client PDF with Pro ($29 Solo / $39.20 Team once).";
+          preview.textContent = "Caught " + report.findings.length + " issue(s) (" + errors + " critical) · " + latestAuditSummary + extra;
+        } else {
+          preview.textContent = latestAuditSummary
+            ? "Local audit snapshot: " + latestAuditSummary
+            : "Run an audit above to generate your local score summary.";
+        }
       }
     }
 
