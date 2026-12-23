@@ -90,6 +90,43 @@
         "}"
       ].join("\n")
     },
+    vulnN8n: {
+      id: "vulnN8n",
+      label: "Load vulnerable n8n workflow",
+      mode: "n8n",
+      fileName: "workflow.n8n.json",
+      content:
+        (typeof window !== "undefined" &&
+          window.StackGuardScanner &&
+          window.StackGuardScanner.SAMPLE_PAYLOADS &&
+          (typeof window.StackGuardScanner.SAMPLE_PAYLOADS.n8n === "string"
+            ? window.StackGuardScanner.SAMPLE_PAYLOADS.n8n
+            : window.StackGuardScanner.SAMPLE_PAYLOADS.n8n && window.StackGuardScanner.SAMPLE_PAYLOADS.n8n.content)) ||
+        JSON.stringify(
+          {
+            name: "Agency Lead Intake",
+            nodes: [
+              {
+                name: "Public Webhook",
+                type: "n8n-nodes-base.webhook",
+                parameters: { httpMethod: "POST", path: "intake", authentication: "none" }
+              },
+              {
+                name: "Call OpenAI",
+                type: "n8n-nodes-base.httpRequest",
+                parameters: {
+                  url: "http://api.internal.local/v1/chat",
+                  headerParameters: {
+                    parameters: [{ name: "Authorization", value: "Bearer sk-demo-hardcoded-n8n-token-1234567890" }]
+                  }
+                }
+              }
+            ]
+          },
+          null,
+          2
+        )
+    },
     hardened: {
       id: "hardened",
       label: "Load hardened config",
@@ -637,22 +674,98 @@
       return "StackGuard " + target + " audit: " + score + "/100 (" + risk + ") · " + total + " findings (0 files uploaded)";
     }
 
+    function updateProBar(report) {
+      var bar = document.getElementById("checker-pro-bar");
+      if (!bar) return;
+      var meta = bar.querySelector(".autofix-bar-meta");
+      if (!meta) return;
+      var findings = (report && Array.isArray(report.findings)) ? report.findings : [];
+      var proIds = [];
+      var seen = Object.create(null);
+      var proCount = 0;
+      for (var i = 0; i < findings.length; i++) {
+        if (findings[i].tier === "pro") {
+          proCount += 1;
+          if (!seen[findings[i].ruleId]) {
+            seen[findings[i].ruleId] = true;
+            proIds.push(findings[i].ruleId);
+          }
+        }
+      }
+      meta.textContent = "";
+      if (proCount > 0) {
+        var sampleIds = proIds.slice(0, 4).join(", ") + (proIds.length > 4 ? ", +" + (proIds.length - 4) + " more" : "");
+        meta.appendChild(
+          el("strong", "", proCount + " of " + findings.length + " findings above are Pro-only in IDE & CLI")
+        );
+        meta.appendChild(
+          document.createTextNode(" (" + sampleIds + ") \u2014 unlock all 74 rules + CI SARIF + client PDF (1-time, 14-day refund):")
+        );
+      } else {
+        meta.appendChild(el("strong", "", "Automate all 74 rules in IDE + CI/CD SARIF gates"));
+        meta.appendChild(document.createTextNode(" (1-time, 0 egress, 14-day refund):"));
+      }
+
+      var existingN8nBtn = bar.querySelector('[data-cta="checker-bar-n8n-fix"]');
+      if (report && report.targetType === "n8n" && findings.length > 0) {
+        if (!existingN8nBtn) {
+          var n8nBtn = el("a", "btn btn-secondary btn-sm", "Done-for-you n8n Fix (\u20ac49)");
+          n8nBtn.setAttribute("href", "https://oriancy.com/services.html#securite-n8n");
+          n8nBtn.setAttribute("rel", "noopener");
+          n8nBtn.setAttribute("data-cta", "checker-bar-n8n-fix");
+          bar.appendChild(n8nBtn);
+        }
+      } else if (existingN8nBtn) {
+        existingN8nBtn.remove();
+      }
+    }
+
     function updateAuditPdfPreview(report) {
       latestAuditSummary = formatAuditSummary(report);
       var preview = document.getElementById("checker-pdf-summary-preview");
       if (preview) {
+        preview.textContent = "";
         if (latestAuditSummary && report && Array.isArray(report.findings) && report.findings.length > 0) {
           var errors = report.findings.filter(function (f) { return f.severity === "error"; }).length;
-          var extra = report.mode === "n8n"
-            ? " · Need this n8n workflow fixed in 3 business days? €49 flat (services.html#securite-n8n)."
-            : " · Block across all repos in CI (SARIF) & export white-label client PDF with Pro ($29 Solo / $39.20 Team once).";
-          preview.textContent = "Caught " + report.findings.length + " issue(s) (" + errors + " critical) · " + latestAuditSummary + extra;
+          var proCount = report.findings.filter(function (f) { return f.tier === "pro"; }).length;
+          preview.appendChild(
+            document.createTextNode(
+              "Caught " +
+                report.findings.length +
+                " issue(s) (" +
+                errors +
+                " critical" +
+                (proCount > 0 ? ", " + proCount + " Pro-only in IDE/CLI" : "") +
+                ") \u00b7 " +
+                latestAuditSummary +
+                " \u00b7 "
+            )
+          );
+          if (report.targetType === "n8n") {
+            preview.appendChild(document.createTextNode("Need this n8n workflow hardened in 3 business days? "));
+            var n8nLink = el("a", "", "Order \u20ac49 flat n8n Security Fix \u2192");
+            n8nLink.setAttribute("href", "https://oriancy.com/services.html#securite-n8n");
+            n8nLink.setAttribute("rel", "noopener");
+            preview.appendChild(n8nLink);
+          } else {
+            preview.appendChild(document.createTextNode("Block across all repos in CI (SARIF) & export client PDF: "));
+            var soloLink = el("a", "", "Pro Solo ($29)");
+            soloLink.setAttribute("href", "/go/solo?s=sg-checker");
+            soloLink.setAttribute("rel", "nofollow noopener");
+            preview.appendChild(soloLink);
+            preview.appendChild(document.createTextNode(" \u00b7 "));
+            var teamLink = el("a", "", "Pro Team ($39.20 Founding -20%) \u2192");
+            teamLink.setAttribute("href", "/go/team?s=sg-checker");
+            teamLink.setAttribute("rel", "nofollow noopener");
+            preview.appendChild(teamLink);
+          }
         } else {
           preview.textContent = latestAuditSummary
             ? "Local audit snapshot: " + latestAuditSummary
             : "Run an audit above to generate your local score summary.";
         }
       }
+      updateProBar(report);
     }
 
     window.OriancyWaitlistSummary = function () {
