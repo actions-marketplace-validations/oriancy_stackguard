@@ -168,18 +168,27 @@ function summarizeResults(results: AuditResult[], proEnabled: boolean) {
   let warnings = 0;
   let infos = 0;
   let suppressedProCount = 0;
+  const suppressedIdSet = new Set<string>();
   for (const r of results) {
     suppressedProCount += r.suppressedProCount;
+    for (const id of r.suppressedProRuleIds ?? []) suppressedIdSet.add(id);
     for (const f of r.findings) {
       if (f.severity === "error") errors++;
       else if (f.severity === "warning") warnings++;
       else infos++;
     }
   }
+  const suppressedProRuleIds = [...suppressedIdSet].sort();
   const avgScore =
     results.length > 0
       ? Math.round(results.reduce((sum, r) => sum + r.score, 0) / results.length)
       : 100;
+  const sampleIds = suppressedProRuleIds.slice(0, 5);
+  const remaining = suppressedProRuleIds.length - sampleIds.length;
+  const idLabel =
+    sampleIds.length > 0
+      ? ` (${sampleIds.join(", ")}${remaining > 0 ? `, +${remaining} more` : ""})`
+      : "";
   return {
     filesAudited: results.length,
     averageScore: avgScore,
@@ -187,10 +196,11 @@ function summarizeResults(results: AuditResult[], proEnabled: boolean) {
     warnings,
     infos,
     suppressedProCount,
+    suppressedProRuleIds,
     mode: proEnabled ? "pro" : "free-offline",
     ...(suppressedProCount > 0 && !proEnabled
       ? {
-          proHint: `${suppressedProCount} additional Pro finding(s) detected. Test all 74 rules free in-browser at https://stackguard.oriancy.com/checker.html or set STACKGUARD_LICENSE_KEY.`,
+          proHint: `${suppressedProCount} additional Pro finding(s) detected${idLabel}. Unlock all ${RULE_CATALOG.length} rules, CI SARIF & client PDF ($29 Solo / $39.20 Team FOUNDING -20%, one-time) at https://stackguard.oriancy.com/?s=mcp&discount_code=FOUNDING#pricing or set STACKGUARD_LICENSE_KEY.`,
         }
       : {}),
   };

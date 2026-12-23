@@ -73,9 +73,10 @@ test("checker.html has valid SEO metadata, WebApplication + FAQPage JSON-LD, CSP
   assert.ok(html.includes(POLAR_TEAM_ABS), "checker.html JSON-LD offer url must be the absolute /go/team URL");
   assert.ok(!html.includes("https://buy.polar.sh"), "checker.html must not expose direct Polar checkout links");
 
-  // 3 one-click preset buttons
+  // 4 one-click preset buttons (MCP, Docker, Nginx, n8n) + hardened
   assert.ok(html.includes('data-checker-sample="vulnMcp"'));
   assert.ok(html.includes('data-checker-sample="vulnDocker"'));
+  assert.ok(html.includes('data-checker-sample="vulnN8n"'));
   assert.ok(html.includes('data-checker-sample="hardened"'));
 
   // CSP compliance: zero inline JS scripts (only application/ld+json) & zero inline event handlers
@@ -140,6 +141,12 @@ test("checker-ui.js sample payloads trigger exact critical MCP & Docker AST rule
   for (const id of ["DKR001", "DKR002", "DKR003", "DKR004", "DKR009", "DKR011", "DKR015", "DKR017"]) {
     assert.ok(dockerIds.has(id), `Vulnerable docker-compose.yml sample must trigger ${id}`);
   }
+
+  const n8nReport = scanner.scanConfig(samples.vulnN8n.content, "auto");
+  assert.equal(n8nReport.targetType, "n8n");
+  assert.equal(n8nReport.bytesSentOverNetwork, 0);
+  assert.equal(n8nReport.riskLabel, "CRITICAL");
+  assert.ok(n8nReport.findings.some((f) => f.tier === "pro"), "Vulnerable n8n sample must surface Pro-only findings");
 
   const cleanReport = scanner.scanConfig(samples.hardened.content, "auto");
   assert.equal(cleanReport.targetType, "docker");

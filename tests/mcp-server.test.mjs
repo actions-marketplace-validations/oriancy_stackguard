@@ -124,6 +124,14 @@ test("stackguard --mcp audits vulnerable mcp.json and docker-compose.yml locally
     const mcpAudit = responses[0].result;
     assert.ok(!mcpAudit.isError);
     assert.ok(mcpAudit.structuredContent.summary.errors >= 1);
+    assert.ok(Array.isArray(mcpAudit.structuredContent.summary.suppressedProRuleIds));
+    if (mcpAudit.structuredContent.summary.suppressedProCount > 0) {
+      assert.ok(mcpAudit.structuredContent.summary.suppressedProRuleIds.length >= 1);
+      assert.ok(
+        mcpAudit.structuredContent.summary.proHint.includes("https://stackguard.oriancy.com/?s=mcp&discount_code=FOUNDING#pricing"),
+        "MCP proHint must route directly to tracked pricing with FOUNDING discount",
+      );
+    }
     assert.ok(mcpAudit.content[0].text.includes("MCP001"));
     assert.ok(!/quartet/i.test(mcpAudit.content[0].text), "MCP output must never mention Quartet");
 

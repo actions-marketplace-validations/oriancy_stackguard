@@ -82,7 +82,14 @@ function buildCheckoutConfirmHtml(incomingUrl) {
     .replace(/"/g, "&quot;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>StackGuard Pro Checkout · Oriancy</title></head><body style="font-family:system-ui,sans-serif;max-width:480px;margin:64px auto;padding:20px;line-height:1.5;color:#141413;background:#F7F5F0"><h1 style="font-size:1.35rem;margin-bottom:12px">Continue to StackGuard Pro Checkout</h1><p>Click below to open Polar.sh (Merchant of Record · VAT invoice · 14-day refund · instant license key).</p><p style="margin-top:20px"><a href="${safePath}" rel="nofollow noopener" style="display:inline-block;padding:12px 20px;background:#141413;color:#F7F5F0;text-decoration:none;border-radius:8px;font-weight:600">Continue to Polar.sh &rarr;</a></p><p style="margin-top:16px"><a href="/#pricing" style="color:#4A4A46">Back to stackguard.oriancy.com</a></p></body></html>`;
+  const isSolo = /^\/go\/(?:pro-)?solo$/i.test(incomingUrl.pathname);
+  const planTitle = isSolo
+    ? "StackGuard Pro Solo — $29 One-Time (3 seats)"
+    : "StackGuard Pro Team — $39.20 Founding (-20%, 10 seats)";
+  const planPerks = isSolo
+    ? "All 74 local IDE &amp; CLI rules · CI SARIF 2.1.0 · Client PDF audit reports · Perpetual license, 0 subscription."
+    : "All 74 local IDE &amp; CLI rules · 10 workstation/CI activations · White-label client PDF &amp; SARIF · 4 hardening playbooks · Code FOUNDING auto-applied.";
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${planTitle} · Oriancy</title></head><body style="font-family:system-ui,sans-serif;max-width:520px;margin:56px auto;padding:20px;line-height:1.55;color:#141413;background:#F7F5F0"><h1 style="font-size:1.35rem;margin-bottom:8px">Continue to Polar.sh Checkout</h1><p style="font-weight:600;margin:0 0 8px">${planTitle}</p><p style="margin:0 0 14px;color:#3A3A36">${planPerks}</p><p style="margin:0 0 20px;font-size:0.92rem;color:#4A4A46">Polar.sh Merchant of Record · Instant VAT/Sales Tax invoice · 14-day no-questions-asked refund · Instant license key by email.</p><p style="margin-top:20px"><a href="${safePath}" rel="nofollow noopener" style="display:inline-block;padding:12px 22px;background:#141413;color:#F7F5F0;text-decoration:none;border-radius:8px;font-weight:600">Continue to Polar.sh &rarr;</a></p><p style="margin-top:16px"><a href="/#pricing" style="color:#4A4A46">Back to stackguard.oriancy.com</a></p></body></html>`;
 }
 
 function isPolarHost(hostname) {
